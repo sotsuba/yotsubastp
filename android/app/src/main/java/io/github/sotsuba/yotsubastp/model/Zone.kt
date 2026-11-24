@@ -1,4 +1,4 @@
-package io.github.sotsuba.yotsubastp.geometry
+package io.github.sotsuba.yotsubastp.model
 
 typealias ZoneId = String
 

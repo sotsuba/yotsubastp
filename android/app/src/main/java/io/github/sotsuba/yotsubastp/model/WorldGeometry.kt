@@ -1,4 +1,4 @@
-package io.github.sotsuba.yotsubastp.geometry
+package io.github.sotsuba.yotsubastp.model
 
 data class WorldPoint(val x: Float, val y: Float)
 

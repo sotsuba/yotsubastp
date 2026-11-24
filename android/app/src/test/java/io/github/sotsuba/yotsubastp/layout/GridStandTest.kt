@@ -1,7 +1,11 @@
-package io.github.sotsuba.yotsubastp.geometry
+package io.github.sotsuba.yotsubastp.layout
 
-import org.junit.Test
+import io.github.sotsuba.yotsubastp.model.WorldPoint
+import io.github.sotsuba.yotsubastp.model.WorldRect
+import io.github.sotsuba.yotsubastp.model.Zone
+import io.github.sotsuba.yotsubastp.model.ZoneCategory
 import org.junit.Assert.assertEquals
+import org.junit.Test
 
 class GridStandTest {
     private val zone = Zone("z", "Zone", ZoneCategory.STANDARD)

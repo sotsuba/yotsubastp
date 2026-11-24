@@ -1,7 +1,8 @@
 package io.github.sotsuba.yotsubastp.ui
 
 import androidx.lifecycle.SavedStateHandle
-import io.github.sotsuba.yotsubastp.inventory.SeatStatus
+import io.github.sotsuba.yotsubastp.model.SeatStatus
+import io.github.sotsuba.yotsubastp.selection.Rejection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

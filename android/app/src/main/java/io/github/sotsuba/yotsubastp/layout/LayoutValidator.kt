@@ -1,4 +1,8 @@
-package io.github.sotsuba.yotsubastp.geometry
+package io.github.sotsuba.yotsubastp.layout
+
+import io.github.sotsuba.yotsubastp.model.SeatId
+import io.github.sotsuba.yotsubastp.model.StadiumLayout
+import io.github.sotsuba.yotsubastp.model.WorldRect
 
 object LayoutValidator {
     /** Throws [IllegalArgumentException] describing the first problem found. */

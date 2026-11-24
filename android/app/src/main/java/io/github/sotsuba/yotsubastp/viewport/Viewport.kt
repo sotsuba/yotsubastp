@@ -1,7 +1,7 @@
 package io.github.sotsuba.yotsubastp.viewport
 
-import io.github.sotsuba.yotsubastp.geometry.WorldPoint
-import io.github.sotsuba.yotsubastp.geometry.WorldRect
+import io.github.sotsuba.yotsubastp.model.WorldPoint
+import io.github.sotsuba.yotsubastp.model.WorldRect
 
 /** A point in screen pixels  */
 data class ScreenPoint(val x: Float, val y: Float)

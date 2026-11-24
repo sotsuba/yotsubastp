@@ -1,4 +1,9 @@
-package io.github.sotsuba.yotsubastp.geometry
+package io.github.sotsuba.yotsubastp.layout
+
+import io.github.sotsuba.yotsubastp.model.Seat
+import io.github.sotsuba.yotsubastp.model.WorldPoint
+import io.github.sotsuba.yotsubastp.model.WorldRect
+import io.github.sotsuba.yotsubastp.model.Zone
 
 /** Spec of a rectangular block of seats. Seats are numbered row-major from 1: label = "$labelPrefix-$n". */
 data class GridStand(

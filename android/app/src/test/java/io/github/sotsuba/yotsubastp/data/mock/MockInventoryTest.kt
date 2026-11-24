@@ -1,7 +1,7 @@
-package io.github.sotsuba.yotsubastp.inventory
+package io.github.sotsuba.yotsubastp.data.mock
 
-import io.github.sotsuba.yotsubastp.geometry.DefaultStadium
-import io.github.sotsuba.yotsubastp.geometry.TinyLayout
+import io.github.sotsuba.yotsubastp.fixtures.TinyLayout
+import io.github.sotsuba.yotsubastp.model.SeatStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue

@@ -1,5 +1,8 @@
-package io.github.sotsuba.yotsubastp.geometry
+package io.github.sotsuba.yotsubastp.layout
 
+import io.github.sotsuba.yotsubastp.model.SeatId
+import io.github.sotsuba.yotsubastp.model.StadiumLayout
+import io.github.sotsuba.yotsubastp.model.WorldPoint
 import kotlin.math.max
 
 /** Maps a world point to the nearest seat within a tolerance of its bounds. Pure, works for any layout. */

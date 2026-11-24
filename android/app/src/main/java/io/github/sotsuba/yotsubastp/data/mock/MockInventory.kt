@@ -1,7 +1,8 @@
-package io.github.sotsuba.yotsubastp.inventory
+package io.github.sotsuba.yotsubastp.data.mock
 
-import io.github.sotsuba.yotsubastp.geometry.SeatId
-import io.github.sotsuba.yotsubastp.geometry.StadiumLayout
+import io.github.sotsuba.yotsubastp.model.SeatId
+import io.github.sotsuba.yotsubastp.model.SeatStatus
+import io.github.sotsuba.yotsubastp.model.StadiumLayout
 import kotlin.random.Random
 
 /** Deterministic fake inventory for any layout: ~25% booked, ~5% locked, rest available. */
