@@ -3,4 +3,11 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="map_background">#FF1E2A38</color>
+    <color name="map_field">#FF2F6B3A</color>
+    <color name="map_aisle">#FF2A3A4D</color>
+    <color name="map_zone_standard">#FF2F4A6B</color>
+    <color name="map_zone_vip">#FF6B5A2A</color>
+    <color name="map_zone_standing">#FF4F3A6B</color>
+    <color name="map_seat_outline">#FFE6EDF5</color>
+    <color name="map_label">#B3FFFFFF</color>
 </resources>
