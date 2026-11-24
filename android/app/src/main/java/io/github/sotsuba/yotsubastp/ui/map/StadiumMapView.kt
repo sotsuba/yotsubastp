@@ -6,7 +6,13 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.util.AttributeSet
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
+import android.animation.ValueAnimator
+import android.view.animation.DecelerateInterpolator
+import kotlin.math.pow
 import androidx.core.content.ContextCompat
 import io.github.sotsuba.yotsubastp.R
 import io.github.sotsuba.yotsubastp.geometry.SeatId
@@ -14,6 +20,7 @@ import io.github.sotsuba.yotsubastp.geometry.StadiumLayout
 import io.github.sotsuba.yotsubastp.geometry.WorldRect
 import io.github.sotsuba.yotsubastp.geometry.ZoneCategory
 import io.github.sotsuba.yotsubastp.inventory.SeatStatus
+import io.github.sotsuba.yotsubastp.viewport.ScreenPoint
 import io.github.sotsuba.yotsubastp.viewport.Viewport
 
 /** Draws a [StadiumLayout] */
@@ -51,6 +58,11 @@ class StadiumMapView @JvmOverloads constructor(
         isFakeBoldText = true
     }
 
+    private val seatLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ContextCompat.getColor(context, R.color.map_label)
+        textAlign = Paint.Align.CENTER
+    }
+
     private class ZoneDraw(
         val rect: RectF,
         val paint: Paint,
@@ -68,6 +80,9 @@ class StadiumMapView @JvmOverloads constructor(
     private var aisleRects: List<RectF> = emptyList()
     private var zoneDraws: List<ZoneDraw> = emptyList()
     private var seatRects: List<RectF> = emptyList()
+    private var seatLabels: List<String> = emptyList() // aligned with seatRects, built once per layout
+    private var seatLabelBaselineOffset = 0f // from seat center y to text baseline
+    private var seatWorldSize = 0f
 
     // Aligned with seatRects (same index as layout.seats); rebuilt on every render.
     private var seatStatuses: List<SeatStatus> = emptyList()
@@ -82,12 +97,25 @@ class StadiumMapView @JvmOverloads constructor(
             fieldRect = layout.field.toRectF()
             aisleRects = layout.aisles.map { it.toRectF() }
             seatRects = layout.seats.map { it.bounds.toRectF() }
+            buildSeatLabels(layout)
             zoneDraws = buildZoneDraws(layout)
             fit()
         }
         seatStatuses = layout.seats.map { statuses[it.id] ?: SeatStatus.AVAILABLE }
         buildLockedCrosses()
         invalidate()
+    }
+
+    private fun buildSeatLabels(layout: StadiumLayout) {
+        seatLabels = layout.seats.map { it.label }
+        seatWorldSize = seatRects.firstOrNull()?.width() ?: 0f
+        val widest = seatLabels.maxByOrNull { it.length }
+        if (widest == null || seatWorldSize <= 0f) return
+        seatLabelPaint.textSize = REF_TEXT_SIZE
+        val atRef = seatLabelPaint.measureText(widest)
+        val size = minOf(seatWorldSize * 0.9f / atRef * REF_TEXT_SIZE, seatWorldSize * 0.5f)
+        seatLabelPaint.textSize = size
+        seatLabelBaselineOffset = -(seatLabelPaint.ascent() + seatLabelPaint.descent()) / 2f
     }
 
     private fun buildLockedCrosses() {
@@ -129,13 +157,99 @@ class StadiumMapView @JvmOverloads constructor(
         }
 
     private fun fit() {
+        zoomAnimator?.cancel()
         val bounds = worldBounds
         val padding = PADDING_DP * density
-        viewport = if (bounds != null && width > 2 * padding && height > 2 * padding) {
-            Viewport.fit(width.toFloat(), height.toFloat(), bounds, padding)
+        if (bounds != null && width > 2 * padding && height > 2 * padding) {
+            val fit = Viewport.fit(width.toFloat(), height.toFloat(), bounds, padding)
+            minScale = fit.scale
+            maxScale = if (seatWorldSize > 0f) MAX_SEAT_DP * density / seatWorldSize else fit.scale
+            viewport = fit
         } else {
-            null
+            viewport = null
         }
+    }
+
+    // --- gestures: pan, pinch, double-tap zoom. Viewport math lives in Viewport; the view only wires events. ---
+
+    private var minScale = 1f // fit
+    private var maxScale = 1f // seat ≈ MAX_SEAT_DP on screen
+    private var zoomAnimator: ValueAnimator? = null
+    private var lastPinchFocus: ScreenPoint? = null
+
+    private fun applyViewport(vp: Viewport) {
+        val bounds = worldBounds ?: return
+        viewport = vp.clamp(width.toFloat(), height.toFloat(), bounds)
+        invalidate()
+    }
+
+    private val scaleDetector = ScaleGestureDetector(
+        context,
+        object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                zoomAnimator?.cancel()
+                lastPinchFocus = ScreenPoint(detector.focusX, detector.focusY)
+                return true
+            }
+
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                val vp = viewport ?: return false
+                val previous = lastPinchFocus ?: ScreenPoint(detector.focusX, detector.focusY)
+                val current = ScreenPoint(detector.focusX, detector.focusY)
+                // anchor from the previous focus, offset from the current focus: zoom and two-finger pan in one step
+                applyViewport(vp.zoomAround(previous, detector.scaleFactor, minScale, maxScale, current))
+                lastPinchFocus = current
+                return true
+            }
+        },
+    )
+
+    private val gestureDetector = GestureDetector(
+        context,
+        object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent) = true
+
+            override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
+                if (scaleDetector.isInProgress) return false // the pinch already pans via its focus
+                val vp = viewport ?: return false
+                applyViewport(vp.panBy(-distanceX, -distanceY))
+                return true
+            }
+
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                animateZoom(ScreenPoint(e.x, e.y), DOUBLE_TAP_FACTOR)
+                return true
+            }
+        },
+    )
+
+    private fun animateZoom(focus: ScreenPoint, factor: Float) {
+        val start = viewport ?: return
+        val target = (start.scale * factor).coerceIn(minScale, maxOf(minScale, maxScale))
+        val total = target / start.scale
+        if (total == 1f) return
+        zoomAnimator?.cancel()
+        zoomAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = ZOOM_ANIM_MS
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                val f = total.pow(it.animatedValue as Float) // geometric: constant perceived zoom speed
+                applyViewport(start.zoomAround(focus, f, minScale, maxScale))
+            }
+            start()
+        }
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) zoomAnimator?.cancel()
+        scaleDetector.onTouchEvent(event)
+        gestureDetector.onTouchEvent(event)
+        return true
+    }
+
+    override fun onDetachedFromWindow() {
+        zoomAnimator?.cancel()
+        super.onDetachedFromWindow()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -162,6 +276,13 @@ class StadiumMapView @JvmOverloads constructor(
         }
         canvas.drawPath(lockedCrosses, lockedPaint)
 
+        // level of detail: seat labels only when a seat is large enough on screen (layout-independent)
+        if (seatWorldSize * vp.scale >= LABEL_MIN_SEAT_DP * density) {
+            seatRects.forEachIndexed { i, r ->
+                canvas.drawText(seatLabels[i], r.centerX(), r.centerY() + seatLabelBaselineOffset, seatLabelPaint)
+            }
+        }
+
         for (z in zoneDraws) {
             labelPaint.textSize = z.labelSize
             if (z.rotated) {
@@ -183,5 +304,9 @@ class StadiumMapView @JvmOverloads constructor(
         const val SEAT_STROKE_DP = 1f
         const val CROSS_INSET = 0.2f
         const val REF_TEXT_SIZE = 100f
+        const val LABEL_MIN_SEAT_DP = 28f
+        const val MAX_SEAT_DP = 96f
+        const val DOUBLE_TAP_FACTOR = 2f
+        const val ZOOM_ANIM_MS = 250L
     }
 }
