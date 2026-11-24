@@ -1,5 +1,6 @@
 package io.github.sotsuba.yotsubastp.viewport
 
+import io.github.sotsuba.yotsubastp.geometry.TinyLayout
 import io.github.sotsuba.yotsubastp.geometry.WorldPoint
 import io.github.sotsuba.yotsubastp.geometry.WorldRect
 import org.junit.Assert.assertEquals
@@ -57,5 +58,83 @@ class ViewportTest {
         val world = WorldRect(100f, -50f, 800f, 950f)
         val vp = Viewport.fit(520f, 360f, world, padding = 16f)
         assertCenteredAndVisible(vp, 520f, 360f, world, 16f)
+    }
+
+    // --- pan / zoom / clamp (M1.4) ---
+    private val world = WorldRect(0f, 0f, 700f, 1000f)
+    private val viewW = 360f
+    private val viewH = 520f
+
+    @Test fun panByShiftsOffsetOnly() {
+        val vp = Viewport(2f, 10f, 20f).panBy(5f, -8f)
+        assertEquals(Viewport(2f, 15f, 12f), vp)
+    }
+
+    @Test fun zoomKeepsFocalWorldPointFixedWhenNotClamped() {
+        val vp = Viewport(1f, 30f, 40f)
+        val focus = ScreenPoint(200f, 150f)
+        val before = vp.screenToWorld(focus)
+        val zoomed = vp.zoomAround(focus, 2.5f, minScale = 0.5f, maxScale = 10f)
+        assertEquals(2.5f, zoomed.scale, eps)
+        val after = zoomed.screenToWorld(focus)
+        assertEquals(before.x, after.x, eps)
+        assertEquals(before.y, after.y, eps)
+    }
+
+    @Test fun zoomScaleNeverLeavesMinMax() {
+        var vp = Viewport(1f, 0f, 0f)
+        repeat(20) { vp = vp.zoomAround(ScreenPoint(100f, 100f), 1.7f, 0.5f, 4f) }
+        assertEquals(4f, vp.scale, eps)
+        repeat(40) { vp = vp.zoomAround(ScreenPoint(100f, 100f), 0.6f, 0.5f, 4f) }
+        assertEquals(0.5f, vp.scale, eps)
+    }
+
+    @Test fun zoomWithMovedFocusPansByTheFocusDelta() {
+        // pinch: fingers' center moves from `from` to `to` while zooming; world point under `from` lands under `to`
+        val vp = Viewport(1f, 0f, 0f)
+        val from = ScreenPoint(100f, 100f)
+        val to = ScreenPoint(130f, 90f)
+        val anchor = vp.screenToWorld(from)
+        val zoomed = vp.zoomAround(from, 2f, 0.5f, 10f, to)
+        val landed = zoomed.worldToScreen(anchor)
+        assertEquals(to.x, landed.x, eps)
+        assertEquals(to.y, landed.y, eps)
+    }
+
+    @Test fun clampLimitsExtremePan() {
+        val zoomed = Viewport.fit(viewW, viewH, world).zoomAround(ScreenPoint(180f, 260f), 4f, 0.1f, 10f)
+        for ((dx, dy) in listOf(5000f to 5000f, -5000f to -5000f, 5000f to -5000f)) {
+            val c = zoomed.panBy(dx, dy).clamp(viewW, viewH, world)
+            // view stays fully covered: no empty edge, map never leaves
+            val tl = c.worldToScreen(WorldPoint(world.left, world.top))
+            val br = c.worldToScreen(WorldPoint(world.right, world.bottom))
+            assertTrue(tl.x <= eps && tl.y <= eps)
+            assertTrue(br.x >= viewW - eps && br.y >= viewH - eps)
+        }
+    }
+
+    @Test fun clampLeavesInBoundsViewportAndCentersSmallMap() {
+        val zoomed = Viewport.fit(viewW, viewH, world).zoomAround(ScreenPoint(180f, 260f), 4f, 0.1f, 10f)
+        val inside = zoomed.panBy(-10f, -10f).clamp(viewW, viewH, world)
+        assertEquals(zoomed.panBy(-10f, -10f), inside) // already valid, untouched
+        val fit = Viewport.fit(viewW, viewH, world)
+        val recentered = fit.panBy(40f, -40f).clamp(viewW, viewH, world) // smaller than view: recentered
+        assertEquals(fit.offsetX, recentered.offsetX, eps)
+        assertEquals(fit.offsetY, recentered.offsetY, eps)
+    }
+
+    @Test fun fitClampZoomOnLandscapeTinyLayout() {
+        val b = TinyLayout.layout().worldBounds
+        val fit = Viewport.fit(viewW, viewH, b, padding = 16f)
+        assertCenteredAndVisible(fit, viewW, viewH, b, 16f)
+        val zoomed = fit.zoomAround(ScreenPoint(50f, 50f), 100f, fit.scale, fit.scale * 8f)
+        assertEquals(fit.scale * 8f, zoomed.scale, eps)
+        val c = zoomed.panBy(9999f, 9999f).clamp(viewW, viewH, b)
+        val tl = c.worldToScreen(WorldPoint(b.left, b.top))
+        val br = c.worldToScreen(WorldPoint(b.right, b.bottom))
+        assertTrue(tl.x <= eps && tl.y <= eps)
+        assertTrue(br.x >= viewW - eps && br.y >= viewH - eps)
+        // below fit scale is refused by min
+        assertEquals(fit.scale, fit.zoomAround(ScreenPoint(0f, 0f), 0.1f, fit.scale, fit.scale * 8f).scale, eps)
     }
 }
