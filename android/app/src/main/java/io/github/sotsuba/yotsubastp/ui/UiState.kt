@@ -1,8 +1,8 @@
 package io.github.sotsuba.yotsubastp.ui
 
-import io.github.sotsuba.yotsubastp.geometry.SeatId
-import io.github.sotsuba.yotsubastp.geometry.StadiumLayout
-import io.github.sotsuba.yotsubastp.inventory.SeatStatus
+import io.github.sotsuba.yotsubastp.model.SeatId
+import io.github.sotsuba.yotsubastp.model.SeatStatus
+import io.github.sotsuba.yotsubastp.model.StadiumLayout
 
 /** Everything the map needs to draw: immutable layout, inventory, and the local selection. */
 data class UiState(

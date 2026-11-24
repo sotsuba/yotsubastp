@@ -2,15 +2,15 @@ package io.github.sotsuba.yotsubastp.ui
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import io.github.sotsuba.yotsubastp.geometry.DefaultStadium
-import io.github.sotsuba.yotsubastp.geometry.SeatId
-import io.github.sotsuba.yotsubastp.geometry.StadiumLayout
-import io.github.sotsuba.yotsubastp.inventory.MockInventory
-import io.github.sotsuba.yotsubastp.inventory.SeatStatus
+import io.github.sotsuba.yotsubastp.data.mock.DefaultStadium
+import io.github.sotsuba.yotsubastp.data.mock.MockInventory
+import io.github.sotsuba.yotsubastp.model.SeatId
+import io.github.sotsuba.yotsubastp.model.SeatStatus
+import io.github.sotsuba.yotsubastp.selection.Rejection
+import io.github.sotsuba.yotsubastp.selection.SeatSelection
+import io.github.sotsuba.yotsubastp.model.StadiumLayout
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-
-enum class Rejection { UNKNOWN_SEAT, BOOKED, LOCKED }
 
 class StadiumViewModel @JvmOverloads constructor(
     private val saved: SavedStateHandle,
@@ -25,14 +25,9 @@ class StadiumViewModel @JvmOverloads constructor(
 
     /** Toggles selection of an AVAILABLE seat; returns why it was refused, or null when it worked. */
     fun toggle(id: SeatId): Rejection? {
+        SeatSelection.rejection(statuses, id)?.let { return it }
         val state = _uiState.value
-        when (statuses[id]) {
-            null -> return Rejection.UNKNOWN_SEAT
-            SeatStatus.BOOKED -> return Rejection.BOOKED
-            SeatStatus.LOCKED -> return Rejection.LOCKED
-            SeatStatus.AVAILABLE -> Unit
-        }
-        val selected = if (id in state.selectedIds) state.selectedIds - id else state.selectedIds + id
+        val selected = SeatSelection.toggled(state.selectedIds, id)
         saved[KEY_SELECTED] = ArrayList(selected)
         _uiState.value = state.copy(selectedIds = selected)
         return null

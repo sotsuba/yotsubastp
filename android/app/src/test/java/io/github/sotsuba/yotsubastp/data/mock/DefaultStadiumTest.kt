@@ -1,7 +1,9 @@
-package io.github.sotsuba.yotsubastp.geometry
+package io.github.sotsuba.yotsubastp.data.mock
 
-import org.junit.Test
+import io.github.sotsuba.yotsubastp.fixtures.TinyLayout
+import io.github.sotsuba.yotsubastp.layout.LayoutValidator
 import org.junit.Assert.assertEquals
+import org.junit.Test
 
 class DefaultStadiumTest {
     private val layout = DefaultStadium.layout()

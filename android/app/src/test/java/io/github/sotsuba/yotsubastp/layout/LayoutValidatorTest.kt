@@ -1,7 +1,10 @@
-package io.github.sotsuba.yotsubastp.geometry
+package io.github.sotsuba.yotsubastp.layout
 
-import org.junit.Test
+import io.github.sotsuba.yotsubastp.fixtures.TinyLayout
+import io.github.sotsuba.yotsubastp.model.StadiumLayout
+import io.github.sotsuba.yotsubastp.model.WorldRect
 import org.junit.Assert.assertThrows
+import org.junit.Test
 
 class LayoutValidatorTest {
     private val base = TinyLayout.layout()

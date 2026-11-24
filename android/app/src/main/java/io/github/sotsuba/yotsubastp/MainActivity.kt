@@ -1,16 +1,16 @@
 package io.github.sotsuba.yotsubastp
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import android.widget.Toast
-import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import io.github.sotsuba.yotsubastp.ui.Rejection
+import io.github.sotsuba.yotsubastp.selection.Rejection
 import io.github.sotsuba.yotsubastp.ui.StadiumViewModel
 import io.github.sotsuba.yotsubastp.ui.map.StadiumMapView
 import kotlinx.coroutines.launch

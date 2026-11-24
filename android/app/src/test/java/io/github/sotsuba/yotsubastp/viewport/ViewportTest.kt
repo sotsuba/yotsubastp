@@ -1,8 +1,8 @@
 package io.github.sotsuba.yotsubastp.viewport
 
-import io.github.sotsuba.yotsubastp.geometry.TinyLayout
-import io.github.sotsuba.yotsubastp.geometry.WorldPoint
-import io.github.sotsuba.yotsubastp.geometry.WorldRect
+import io.github.sotsuba.yotsubastp.fixtures.TinyLayout
+import io.github.sotsuba.yotsubastp.model.WorldPoint
+import io.github.sotsuba.yotsubastp.model.WorldRect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -1,4 +1,12 @@
-package io.github.sotsuba.yotsubastp.geometry
+package io.github.sotsuba.yotsubastp.data.mock
+
+import io.github.sotsuba.yotsubastp.layout.GridStand
+import io.github.sotsuba.yotsubastp.layout.buildStand
+import io.github.sotsuba.yotsubastp.model.StadiumLayout
+import io.github.sotsuba.yotsubastp.model.WorldPoint
+import io.github.sotsuba.yotsubastp.model.WorldRect
+import io.github.sotsuba.yotsubastp.model.Zone
+import io.github.sotsuba.yotsubastp.model.ZoneCategory
 
 /** The one layout the exam ships: 700 x 1000 portrait world, vertical field, 200 seats. */
 object DefaultStadium {

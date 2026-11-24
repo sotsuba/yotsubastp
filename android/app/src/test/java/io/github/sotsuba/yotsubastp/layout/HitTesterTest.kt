@@ -1,5 +1,8 @@
-package io.github.sotsuba.yotsubastp.geometry
+package io.github.sotsuba.yotsubastp.layout
 
+import io.github.sotsuba.yotsubastp.data.mock.DefaultStadium
+import io.github.sotsuba.yotsubastp.fixtures.TinyLayout
+import io.github.sotsuba.yotsubastp.model.WorldPoint
 import io.github.sotsuba.yotsubastp.viewport.ScreenPoint
 import io.github.sotsuba.yotsubastp.viewport.Viewport
 import org.junit.Assert.assertEquals

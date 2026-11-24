@@ -1,4 +1,4 @@
-package io.github.sotsuba.yotsubastp.geometry
+package io.github.sotsuba.yotsubastp.model
 
 /** Immutable physical layout of a venue. Contains no inventory, pricing or selection state. */
 data class StadiumLayout(

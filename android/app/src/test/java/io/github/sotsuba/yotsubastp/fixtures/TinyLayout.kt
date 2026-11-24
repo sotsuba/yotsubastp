@@ -1,4 +1,12 @@
-package io.github.sotsuba.yotsubastp.geometry
+package io.github.sotsuba.yotsubastp.fixtures
+
+import io.github.sotsuba.yotsubastp.layout.GridStand
+import io.github.sotsuba.yotsubastp.layout.buildStand
+import io.github.sotsuba.yotsubastp.model.StadiumLayout
+import io.github.sotsuba.yotsubastp.model.WorldPoint
+import io.github.sotsuba.yotsubastp.model.WorldRect
+import io.github.sotsuba.yotsubastp.model.Zone
+import io.github.sotsuba.yotsubastp.model.ZoneCategory
 
 /** Landscape 300 x 200 world, 2 zones, 12 seats: proves nothing assumes the default venue. */
 object TinyLayout {
