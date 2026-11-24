@@ -3,14 +3,17 @@ package io.github.sotsuba.yotsubastp.ui.map
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
 import io.github.sotsuba.yotsubastp.R
+import io.github.sotsuba.yotsubastp.geometry.SeatId
 import io.github.sotsuba.yotsubastp.geometry.StadiumLayout
 import io.github.sotsuba.yotsubastp.geometry.WorldRect
 import io.github.sotsuba.yotsubastp.geometry.ZoneCategory
+import io.github.sotsuba.yotsubastp.inventory.SeatStatus
 import io.github.sotsuba.yotsubastp.viewport.Viewport
 
 /** Draws a [StadiumLayout] */
@@ -37,6 +40,11 @@ class StadiumMapView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         color = ContextCompat.getColor(context, R.color.map_seat_outline)
     }
+    private val bookedPaint = fillPaint(R.color.map_seat_booked)
+    private val lockedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = ContextCompat.getColor(context, R.color.map_seat_locked)
+    }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.map_label)
         textAlign = Paint.Align.CENTER
@@ -61,9 +69,13 @@ class StadiumMapView @JvmOverloads constructor(
     private var zoneDraws: List<ZoneDraw> = emptyList()
     private var seatRects: List<RectF> = emptyList()
 
+    // Aligned with seatRects (same index as layout.seats); rebuilt on every render.
+    private var seatStatuses: List<SeatStatus> = emptyList()
+    private val lockedCrosses = Path() // all locked seats, rebuilt only when statuses are set
+
     private var viewport: Viewport? = null
 
-    fun render(layout: StadiumLayout) {
+    fun render(layout: StadiumLayout, statuses: Map<SeatId, SeatStatus>) {
         if (layout.id != layoutId) {
             layoutId = layout.id
             worldBounds = layout.worldBounds
@@ -73,7 +85,21 @@ class StadiumMapView @JvmOverloads constructor(
             zoneDraws = buildZoneDraws(layout)
             fit()
         }
+        seatStatuses = layout.seats.map { statuses[it.id] ?: SeatStatus.AVAILABLE }
+        buildLockedCrosses()
         invalidate()
+    }
+
+    private fun buildLockedCrosses() {
+        lockedCrosses.rewind()
+        seatRects.forEachIndexed { i, r ->
+            if (seatStatuses[i] != SeatStatus.LOCKED) return@forEachIndexed
+            val inset = r.width() * CROSS_INSET
+            lockedCrosses.moveTo(r.left + inset, r.top + inset)
+            lockedCrosses.lineTo(r.right - inset, r.bottom - inset)
+            lockedCrosses.moveTo(r.right - inset, r.top + inset)
+            lockedCrosses.lineTo(r.left + inset, r.bottom - inset)
+        }
     }
 
     private fun buildZoneDraws(layout: StadiumLayout): List<ZoneDraw> =
@@ -129,7 +155,12 @@ class StadiumMapView @JvmOverloads constructor(
         for (z in zoneDraws) canvas.drawRect(z.rect, z.paint)
 
         seatPaint.strokeWidth = SEAT_STROKE_DP * density / vp.scale // constant on-screen width
-        for (r in seatRects) canvas.drawRect(r, seatPaint)
+        lockedPaint.strokeWidth = seatPaint.strokeWidth
+        seatRects.forEachIndexed { i, r ->
+            if (seatStatuses[i] == SeatStatus.BOOKED) canvas.drawRect(r, bookedPaint)
+            else canvas.drawRect(r, seatPaint) // available and locked keep the outline
+        }
+        canvas.drawPath(lockedCrosses, lockedPaint)
 
         for (z in zoneDraws) {
             labelPaint.textSize = z.labelSize
@@ -150,6 +181,7 @@ class StadiumMapView @JvmOverloads constructor(
     private companion object {
         const val PADDING_DP = 16f
         const val SEAT_STROKE_DP = 1f
+        const val CROSS_INSET = 0.2f
         const val REF_TEXT_SIZE = 100f
     }
 }
