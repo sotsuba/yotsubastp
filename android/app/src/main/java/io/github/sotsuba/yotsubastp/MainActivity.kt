@@ -5,11 +5,19 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import io.github.sotsuba.yotsubastp.geometry.DefaultStadium
-import io.github.sotsuba.yotsubastp.inventory.MockInventory
+import android.widget.Toast
+import androidx.activity.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import io.github.sotsuba.yotsubastp.ui.Rejection
+import io.github.sotsuba.yotsubastp.ui.StadiumViewModel
 import io.github.sotsuba.yotsubastp.ui.map.StadiumMapView
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
+    private val viewModel: StadiumViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -19,7 +27,16 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        val layout = DefaultStadium.layout()
-        findViewById<StadiumMapView>(R.id.stadiumMap).render(layout, MockInventory(layout))
+        val mapView = findViewById<StadiumMapView>(R.id.stadiumMap)
+        mapView.onSeatTap = { id ->
+            when (viewModel.toggle(id)) {
+                Rejection.BOOKED -> Toast.makeText(this, R.string.seat_booked, Toast.LENGTH_SHORT).show()
+                Rejection.LOCKED -> Toast.makeText(this, R.string.seat_locked, Toast.LENGTH_SHORT).show()
+                Rejection.UNKNOWN_SEAT, null -> Unit
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.uiState.collect(mapView::render) }
+        }
     }
 }

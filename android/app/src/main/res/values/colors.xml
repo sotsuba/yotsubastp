@@ -10,6 +10,7 @@
     <color name="map_zone_standing">#FF4F3A6B</color>
     <color name="map_seat_outline">#FFE6EDF5</color>
     <color name="map_seat_booked">#FF6E7680</color>
+    <color name="map_seat_selected">#FF3DDC84</color>
     <color name="map_seat_locked">#FFE8A33D</color>
     <color name="map_label">#B3FFFFFF</color>
 </resources>

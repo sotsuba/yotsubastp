@@ -15,11 +15,13 @@ import android.view.animation.DecelerateInterpolator
 import kotlin.math.pow
 import androidx.core.content.ContextCompat
 import io.github.sotsuba.yotsubastp.R
+import io.github.sotsuba.yotsubastp.geometry.HitTester
 import io.github.sotsuba.yotsubastp.geometry.SeatId
 import io.github.sotsuba.yotsubastp.geometry.StadiumLayout
 import io.github.sotsuba.yotsubastp.geometry.WorldRect
 import io.github.sotsuba.yotsubastp.geometry.ZoneCategory
 import io.github.sotsuba.yotsubastp.inventory.SeatStatus
+import io.github.sotsuba.yotsubastp.ui.UiState
 import io.github.sotsuba.yotsubastp.viewport.ScreenPoint
 import io.github.sotsuba.yotsubastp.viewport.Viewport
 
@@ -48,6 +50,7 @@ class StadiumMapView @JvmOverloads constructor(
         color = ContextCompat.getColor(context, R.color.map_seat_outline)
     }
     private val bookedPaint = fillPaint(R.color.map_seat_booked)
+    private val selectedPaint = fillPaint(R.color.map_seat_selected)
     private val lockedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         color = ContextCompat.getColor(context, R.color.map_seat_locked)
@@ -86,11 +89,18 @@ class StadiumMapView @JvmOverloads constructor(
 
     // Aligned with seatRects (same index as layout.seats); rebuilt on every render.
     private var seatStatuses: List<SeatStatus> = emptyList()
+    private var seatSelected: List<Boolean> = emptyList()
+    private var hitTester: HitTester? = null
+
+    /** Called with the seat under a confirmed single tap; the view makes no selection decisions. */
+    var onSeatTap: ((SeatId) -> Unit)? = null
     private val lockedCrosses = Path() // all locked seats, rebuilt only when statuses are set
 
     private var viewport: Viewport? = null
 
-    fun render(layout: StadiumLayout, statuses: Map<SeatId, SeatStatus>) {
+    fun render(state: UiState) {
+        val layout = state.layout
+        val statuses = state.statuses
         if (layout.id != layoutId) {
             layoutId = layout.id
             worldBounds = layout.worldBounds
@@ -98,10 +108,12 @@ class StadiumMapView @JvmOverloads constructor(
             aisleRects = layout.aisles.map { it.toRectF() }
             seatRects = layout.seats.map { it.bounds.toRectF() }
             buildSeatLabels(layout)
+            hitTester = HitTester(layout)
             zoneDraws = buildZoneDraws(layout)
             fit()
         }
         seatStatuses = layout.seats.map { statuses[it.id] ?: SeatStatus.AVAILABLE }
+        seatSelected = layout.seats.map { it.id in state.selectedIds }
         buildLockedCrosses()
         invalidate()
     }
@@ -216,6 +228,14 @@ class StadiumMapView @JvmOverloads constructor(
                 return true
             }
 
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                val vp = viewport ?: return false
+                val tolerance = TAP_TOLERANCE_DP * density / vp.scale // dp on screen → world units
+                val id = hitTester?.seatAt(vp.screenToWorld(ScreenPoint(e.x, e.y)), tolerance) ?: return false
+                onSeatTap?.invoke(id)
+                return true
+            }
+
             override fun onDoubleTap(e: MotionEvent): Boolean {
                 animateZoom(ScreenPoint(e.x, e.y), DOUBLE_TAP_FACTOR)
                 return true
@@ -272,7 +292,10 @@ class StadiumMapView @JvmOverloads constructor(
         lockedPaint.strokeWidth = seatPaint.strokeWidth
         seatRects.forEachIndexed { i, r ->
             if (seatStatuses[i] == SeatStatus.BOOKED) canvas.drawRect(r, bookedPaint)
-            else canvas.drawRect(r, seatPaint) // available and locked keep the outline
+            else {
+                if (seatSelected[i]) canvas.drawRect(r, selectedPaint) // selected = fill + outline
+                canvas.drawRect(r, seatPaint) // available and locked keep the outline
+            }
         }
         canvas.drawPath(lockedCrosses, lockedPaint)
 
@@ -306,6 +329,7 @@ class StadiumMapView @JvmOverloads constructor(
         const val REF_TEXT_SIZE = 100f
         const val LABEL_MIN_SEAT_DP = 28f
         const val MAX_SEAT_DP = 96f
+        const val TAP_TOLERANCE_DP = 12f
         const val DOUBLE_TAP_FACTOR = 2f
         const val ZOOM_ANIM_MS = 250L
     }
