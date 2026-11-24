@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">YotsubaSTP</string>
+    <string name="seat_booked">This seat is already booked</string>
+    <string name="seat_locked">This seat is temporarily locked</string>
 </resources>
