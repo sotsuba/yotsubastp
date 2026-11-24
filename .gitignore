@@ -1,0 +1,17 @@
+# Repo-wide. Each component (android/, backend/, ...) has its own .gitignore.
+
+# Secrets - never commit (ADR 020)
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+!.env.example
+
+# IDE/Gradle state if the repo root is opened by mistake (open android/ instead)
+/.idea/
+/.gradle/
+
+# OS / editors
+.DS_Store
+Thumbs.db
