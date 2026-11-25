@@ -137,4 +137,14 @@ class ViewportTest {
         // below fit scale is refused by min
         assertEquals(fit.scale, fit.zoomAround(ScreenPoint(0f, 0f), 0.1f, fit.scale, fit.scale * 8f).scale, eps)
     }
+
+    @Test fun fitAndClampRespectTopOverlay() {
+        val top = 100f
+        val fit = Viewport.fit(viewW, viewH, world, padding = 0f, top = top)
+        val topEdge = fit.worldToScreen(io.github.sotsuba.yotsubastp.model.WorldPoint(world.left, world.top)).y
+        assertTrue(topEdge >= top - 0.01f) // whole map sits below the overlay
+        val zoomed = fit.zoomAround(ScreenPoint(180f, 300f), 4f, 0.1f, 10f)
+        val c = zoomed.panBy(0f, 9999f).clamp(viewW, viewH, world, top)
+        assertEquals(top, c.worldToScreen(io.github.sotsuba.yotsubastp.model.WorldPoint(world.left, world.top)).y, 0.01f)
+    }
 }

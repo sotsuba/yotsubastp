@@ -32,6 +32,15 @@ class StadiumMapView @JvmOverloads constructor(
     private var currentMinScale = 1f // fit
     private var currentMaxScale = 1f // seat ≈ MAX_SEAT_DP on screen
 
+    /** Height (px) of the overlay covering the top of the map; fit and pan limits use the area below it. */
+    var topInsetPx = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            fit()
+            invalidate()
+        }
+
     /** Called with the seat under a confirmed single tap. */
     var onSeatTap: ((SeatId) -> Unit)? = null
 
@@ -44,7 +53,7 @@ class StadiumMapView @JvmOverloads constructor(
 
             override fun updateViewport(vp: Viewport) {
                 val bounds = worldBounds ?: return
-                currentViewport = vp.clamp(width.toFloat(), height.toFloat(), bounds)
+                currentViewport = vp.clamp(width.toFloat(), height.toFloat(), bounds, topInsetPx)
                 invalidate()
             }
 
@@ -76,8 +85,8 @@ class StadiumMapView @JvmOverloads constructor(
         gestures.cancelAnimation()
         val bounds = worldBounds
         val padding = PADDING_DP * density
-        if (bounds != null && width > 2 * padding && height > 2 * padding) {
-            val fit = Viewport.fit(width.toFloat(), height.toFloat(), bounds, padding)
+        if (bounds != null && width > 2 * padding && height - topInsetPx > 2 * padding) {
+            val fit = Viewport.fit(width.toFloat(), height.toFloat(), bounds, padding, topInsetPx)
             val seat = renderer.seatWorldSize
             currentMinScale = fit.scale
             currentMaxScale = if (seat > 0f) MAX_SEAT_DP * density / seat else fit.scale

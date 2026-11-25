@@ -37,29 +37,34 @@ data class Viewport(val scale: Float, val offsetX: Float, val offsetY: Float) {
 
     /**
      * Keeps the map from leaving the screen. On an axis where the scaled map is smaller than the view it is
-     * centered; otherwise the view must stay fully covered by the map (no empty edge).
+     * centered; otherwise the visible area must stay fully covered by the map (no empty edge).
+     * [top] = height of an overlay at the top edge: the visible area starts below it.
      */
-    fun clamp(viewW: Float, viewH: Float, worldBounds: WorldRect): Viewport =
+    fun clamp(viewW: Float, viewH: Float, worldBounds: WorldRect, top: Float = 0f): Viewport =
         Viewport(
             scale,
-            clampAxis(offsetX, viewW, worldBounds.left, worldBounds.right),
-            clampAxis(offsetY, viewH, worldBounds.top, worldBounds.bottom),
+            clampAxis(offsetX, 0f, viewW, worldBounds.left, worldBounds.right),
+            clampAxis(offsetY, top, viewH, worldBounds.top, worldBounds.bottom),
         )
 
-    private fun clampAxis(offset: Float, viewSize: Float, worldMin: Float, worldMax: Float): Float {
-        val lo = viewSize - worldMax * scale // map's far edge at the view's far edge
-        val hi = -worldMin * scale // map's near edge at the view's near edge
+    private fun clampAxis(offset: Float, start: Float, end: Float, worldMin: Float, worldMax: Float): Float {
+        val lo = end - worldMax * scale // map's far edge at the visible area's far edge
+        val hi = start - worldMin * scale // map's near edge at the visible area's near edge
         return if (lo >= hi) (lo + hi) / 2f else offset.coerceIn(lo, hi)
     }
 
     companion object {
-        /** Largest scale that shows all of [worldBounds] inside the view minus [padding] on each side, centered. */
-        fun fit(viewW: Float, viewH: Float, worldBounds: WorldRect, padding: Float = 0f): Viewport {
+        /**
+         * Largest scale that shows all of [worldBounds] inside the view minus [padding] on each side, centered.
+         * [top] = height of an overlay at the top edge: fitting uses the area below it.
+         */
+        fun fit(viewW: Float, viewH: Float, worldBounds: WorldRect, padding: Float = 0f, top: Float = 0f): Viewport {
+            val areaH = viewH - top
             val availW = viewW - 2f * padding
-            val availH = viewH - 2f * padding
+            val availH = areaH - 2f * padding
             val scale = minOf(availW / worldBounds.width, availH / worldBounds.height)
             val offsetX = (viewW - worldBounds.width * scale) / 2f - worldBounds.left * scale
-            val offsetY = (viewH - worldBounds.height * scale) / 2f - worldBounds.top * scale
+            val offsetY = top + (areaH - worldBounds.height * scale) / 2f - worldBounds.top * scale
             return Viewport(scale, offsetX, offsetY)
         }
     }
