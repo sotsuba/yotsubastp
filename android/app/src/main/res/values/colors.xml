@@ -62,4 +62,13 @@
     <color name="map_seat_label_on_selected">#FF101C7A</color>
     <color name="map_dim_overlay">#B8121319</color>
     <color name="map_highlight">#FFFFC107</color>
+    <!-- Tier colors from the prototype (TIER): gate pill on passes. -->
+    <color name="tier_floor">#E8501F</color>
+    <color name="tier_lower">#4F63F0</color>
+    <color name="tier_upper">#D98200</color>
+    <!-- Mini pass (prototype .mini-pass): near-black card, light text. -->
+    <color name="pass_background">#17181F</color>
+    <color name="pass_text">#F2F0F7</color>
+    <color name="pass_text_muted">#99F2F0F7</color>
+    <color name="pass_divider">#24FFFFFF</color>
 </resources>

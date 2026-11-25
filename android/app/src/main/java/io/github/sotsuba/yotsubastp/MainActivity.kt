@@ -13,8 +13,12 @@ import io.github.sotsuba.yotsubastp.data.LastEventStore
 import io.github.sotsuba.yotsubastp.nav.NavOp
 import io.github.sotsuba.yotsubastp.nav.NavRules
 import io.github.sotsuba.yotsubastp.nav.Route
+import io.github.sotsuba.yotsubastp.ui.MapInfo
 import io.github.sotsuba.yotsubastp.ui.Navigation
 import io.github.sotsuba.yotsubastp.ui.PlaceholderFragment
+import io.github.sotsuba.yotsubastp.ui.RouteScreen
+import io.github.sotsuba.yotsubastp.ui.events.EventsFragment
+import io.github.sotsuba.yotsubastp.ui.events.TicketsFragment
 import io.github.sotsuba.yotsubastp.ui.map.SeatMapFragment
 
 /**
@@ -46,7 +50,7 @@ class MainActivity : AppCompatActivity(), Navigation {
         when (val op = NavRules.open(currentRoute(), route)) {
             is NavOp.Push -> fm.commit {
                 setReorderingAllowed(true)
-                replace(R.id.navHost, PlaceholderFragment.newInstance(op.route))
+                replace(R.id.navHost, screenFor(op.route))
                 addToBackStack(op.route.encode())
             }
             is NavOp.ResetTo -> {
@@ -63,9 +67,18 @@ class MainActivity : AppCompatActivity(), Navigation {
         }
     }
 
+    override fun currentMap(): MapInfo? =
+        (supportFragmentManager.findFragmentByTag(TAG_MAP) as? SeatMapFragment)?.let { MapInfo(it.eventId, it.selectedCount) }
+
+    private fun screenFor(route: Route): Fragment = when (route) {
+        Route.Events -> EventsFragment()
+        Route.Tickets -> TicketsFragment()
+        else -> PlaceholderFragment.newInstance(route) // event detail (M2.16), waiting room (M2.17)
+    }
+
     private fun currentRoute(): Route? = when (val top: Fragment? = supportFragmentManager.findFragmentById(R.id.navHost)) {
         is SeatMapFragment -> Route.SeatMap(top.eventId)
-        is PlaceholderFragment -> top.route
+        is RouteScreen -> top.route
         else -> null
     }
 

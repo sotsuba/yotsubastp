@@ -33,4 +33,19 @@ class FormatsTest {
     fun `a malformed date is shown as is`() {
         assertEquals("soon · 20:00", EventDateFormat.format("soon", "20:00", Locale.US))
     }
+
+    @Test
+    fun `days until counts calendar days`() {
+        assertEquals(28, CatalogDates.daysUntil("2026-12-24", "2026-11-26"))
+        assertEquals(1, CatalogDates.daysUntil("2026-11-27", "2026-11-26"))
+        assertEquals(0, CatalogDates.daysUntil("2026-11-26", "2026-11-26"))
+        assertEquals(-1, CatalogDates.daysUntil("2026-11-25", "2026-11-26"))
+        assertEquals(null, CatalogDates.daysUntil("bad", "2026-11-26"))
+    }
+
+    @Test
+    fun `date badge in both languages`() {
+        assertEquals("24" to "DEC", CatalogDates.dayAndMonth("2026-12-24", Locale.US))
+        assertEquals("9" to "Th1", CatalogDates.dayAndMonth("2027-01-09", vi))
+    }
 }

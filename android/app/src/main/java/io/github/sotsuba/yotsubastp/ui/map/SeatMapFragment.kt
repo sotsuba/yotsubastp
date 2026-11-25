@@ -50,6 +50,9 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
             initializer { StadiumViewModel(createSavedStateHandle(), EventData.of(CatalogRepository.get(requireContext()), eventId)) }
         }
     }
+    /** Seats selected for this event (the Events screen asks before a switch drops them). */
+    val selectedCount: Int get() = viewModel.uiState.value.selectedIds.size
+
     private var legend: LegendBinder? = null
     private var legendExpanded: Boolean? = null // survives while the view is destroyed (fragment on the back stack)
 

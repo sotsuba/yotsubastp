@@ -9,6 +9,16 @@ import java.util.Locale
 /** Implemented by the host activity; screens ask it to open a route and never touch the FragmentManager. */
 interface Navigation {
     fun navigate(route: Route)
+
+    /** The seat map under the current screen (event + how many seats are selected), or null before it exists. */
+    fun currentMap(): MapInfo?
+}
+
+data class MapInfo(val eventId: String, val selectedCount: Int)
+
+/** A screen fragment that knows its own route (the navigator compares it to avoid stacking a screen twice). */
+interface RouteScreen {
+    val route: Route
 }
 
 fun Fragment.navigation(): Navigation = requireActivity() as Navigation

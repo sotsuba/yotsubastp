@@ -12,11 +12,11 @@ import io.github.sotsuba.yotsubastp.data.CatalogRepository
 import io.github.sotsuba.yotsubastp.nav.Route
 
 /**
- * Stand-in for the Events, event detail and tickets screens until their milestones (M2.15, M2.16, M2.19) replace it.
- * Shows the route's title and a back arrow; back returns to the map.
+ * Stand-in for the event detail (M2.16) and waiting room (M2.17) screens until their milestones replace it.
+ * Shows the route's title and a back arrow; the waiting room also offers "Skip waiting room (demo)" to the event's map.
  */
-class PlaceholderFragment : Fragment(R.layout.fragment_placeholder) {
-    val route: Route by lazy { requireNotNull(Route.decode(requireArguments().getString(ARG_ROUTE).orEmpty())) }
+class PlaceholderFragment : Fragment(R.layout.fragment_placeholder), RouteScreen {
+    override val route: Route by lazy { requireNotNull(Route.decode(requireArguments().getString(ARG_ROUTE).orEmpty())) }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val toolbar = view.findViewById<MaterialToolbar>(R.id.toolbar)
@@ -24,7 +24,13 @@ class PlaceholderFragment : Fragment(R.layout.fragment_placeholder) {
             Route.Events -> getString(R.string.events_title)
             Route.Tickets -> getString(R.string.my_tickets)
             is Route.EventDetail -> CatalogRepository.get(requireContext()).event(r.eventId).title
+            is Route.WaitingRoom -> getString(R.string.waiting_room_title)
             is Route.SeatMap -> ""
+        }
+        val skip = view.findViewById<View>(R.id.skipWaitingRoom)
+        (route as? Route.WaitingRoom)?.let { r ->
+            skip.visibility = View.VISIBLE
+            skip.setOnClickListener { navigation().navigate(Route.SeatMap(r.eventId)) }
         }
         toolbar.setNavigationOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
         ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
