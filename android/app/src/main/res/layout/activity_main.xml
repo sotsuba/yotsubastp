@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
@@ -11,12 +12,34 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Top-start corner; root padding (system-bar insets) keeps it clear of bars and cutouts. -->
-    <include
-        layout="@layout/view_legend"
-        android:layout_width="wrap_content"
+    <!-- Top overlay: filter chips, then legend at the start corner. Root padding (system-bar insets) keeps it clear of bars and cutouts. -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="top|start"
-        android:layout_margin="8dp" />
+        android:layout_gravity="top"
+        android:orientation="vertical">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <!-- Chips ("All" + one per layout zone) are added at runtime in MainActivity. -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/zoneChips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true" />
+        </HorizontalScrollView>
+
+        <include
+            layout="@layout/view_legend"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="8dp" />
+    </LinearLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
