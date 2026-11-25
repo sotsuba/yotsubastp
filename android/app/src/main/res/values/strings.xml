@@ -21,5 +21,6 @@
     </plurals>
     <string name="sheet_empty">Tap seats on the map to select them</string>
     <string name="sheet_item_detail">%1$s · %2$s VND</string>
+    <string name="sheet_locate_desc">Locate seat %1$s on the map</string>
     <string name="sheet_remove_desc">Remove seat %1$s</string>
 </resources>

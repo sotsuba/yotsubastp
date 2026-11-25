@@ -41,6 +41,24 @@ class ViewportTest {
         assertEquals(40f, mid.offsetY, eps)
     }
 
+    @Test fun centerOnPutsWorldPointAtVisibleCenter() {
+        val visible = ScreenRect(0f, 100f, 400f, 700f) // center (200, 400)
+        val vp = Viewport(2f, 5f, 5f).centerOn(WorldPoint(30f, 40f), visible)
+        val s = vp.worldToScreen(WorldPoint(30f, 40f))
+        assertEquals(200f, s.x, eps)
+        assertEquals(400f, s.y, eps)
+        assertEquals(2f, vp.scale, eps)
+    }
+
+    @Test fun centerOnWithNewScaleKeepsPointCentered() {
+        val visible = ScreenRect(10f, 20f, 110f, 220f)
+        val vp = Viewport(1f, 0f, 0f).centerOn(WorldPoint(7f, 9f), visible, newScale = 4f)
+        val s = vp.worldToScreen(WorldPoint(7f, 9f))
+        assertEquals(60f, s.x, eps)
+        assertEquals(120f, s.y, eps)
+        assertEquals(4f, vp.scale, eps)
+    }
+
     private fun assertCenteredAndVisible(vp: Viewport, viewW: Float, viewH: Float, world: WorldRect, padding: Float) {
         val tl = vp.worldToScreen(WorldPoint(world.left, world.top))
         val br = vp.worldToScreen(WorldPoint(world.right, world.bottom))
