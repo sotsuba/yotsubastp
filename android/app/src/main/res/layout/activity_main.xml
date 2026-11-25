@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Top overlay. filterBar (chips + search) is the map's top inset and takes the status-bar inset as padding.
+    <!-- Top overlay. filterBar (price filter) is the map's top inset and takes the status-bar inset as padding.
          The legend/reset row floats over the map corners and is not part of the inset, so collapsing the legend never re-fits the map. -->
     <LinearLayout
         android:id="@+id/topOverlay"
@@ -30,61 +30,12 @@
             android:orientation="vertical"
             android:paddingBottom="8dp">
 
-            <HorizontalScrollView
+            <include
+                layout="@layout/view_price_filter"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:scrollbars="none">
-
-                <!-- Chips ("All" + one per layout zone) are added at runtime in MainActivity. -->
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/zoneChips"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="12dp"
-                    app:selectionRequired="true"
-                    app:singleLine="true"
-                    app:singleSelection="true" />
-            </HorizontalScrollView>
-
-            <LinearLayout
-                android:id="@+id/searchRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="12dp"
-                android:background="@drawable/bg_search_field"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="4dp">
-
-                <EditText
-                    android:id="@+id/seatSearch"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:autofillHints="@null"
-                    android:background="@null"
-                    android:drawableStart="@drawable/ic_search"
-                    android:drawablePadding="10dp"
-                    android:hint="@string/filter_search_hint"
-                    android:imeOptions="actionSearch|flagNoExtractUi"
-                    android:importantForAutofill="no"
-                    android:inputType="textCapCharacters|textNoSuggestions"
-                    android:maxLines="1"
-                    android:minHeight="48dp"
-                    android:textColor="@color/md_on_surface"
-                    android:textColorHint="@color/md_on_surface_variant"
-                    android:textSize="14sp" />
-
-                <Button
-                    android:id="@+id/clearFilter"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/filter_clear"
-                    android:visibility="gone" />
-            </LinearLayout>
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="4dp" />
         </LinearLayout>
 
         <!-- Legend at the start corner, reset button at the end corner (clear of the bottom sheet). -->
@@ -98,15 +49,12 @@
                 android:layout_height="wrap_content"
                 android:layout_margin="8dp" />
 
-            <ImageButton
-                android:id="@+id/resetView"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+            <include
+                layout="@layout/view_map_controls"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:layout_gravity="top|end"
-                android:layout_margin="8dp"
-                android:background="@drawable/bg_overlay_card"
-                android:contentDescription="@string/reset_view"
-                android:src="@drawable/ic_reset_view" />
+                android:layout_margin="8dp" />
         </FrameLayout>
     </LinearLayout>
 
@@ -123,15 +71,33 @@
         app:behavior_peekHeight="72dp"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
-        <TextView
-            android:id="@+id/sheetSummary"
+        <!-- Collapsed sheet = this row: count + total, and the "Hold seats" CTA. -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="72dp"
             android:gravity="center_vertical"
-            android:paddingHorizontal="20dp"
-            android:textColor="@color/md_on_surface"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="16dp">
+
+            <TextView
+                android:id="@+id/sheetSummary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="2"
+                android:textColor="@color/md_on_surface"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/holdSeats"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:minHeight="48dp"
+                android:text="@string/hold_seats" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/sheetEmpty"
@@ -150,6 +116,23 @@
             android:overScrollMode="ifContentScrolls"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
     </LinearLayout>
+
+    <!-- Last tapped seat; anchored above the sheet so it moves with it. -->
+    <TextView
+        android:id="@+id/selectionChip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_selection_chip"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:textColor="@color/md_on_primary"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_anchor="@id/selectionSheet"
+        app:layout_anchorGravity="top|center_horizontal" />
 
     <TextView
         android:id="@+id/emptyState"

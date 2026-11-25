@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accessible seat (MapRenderer): light-blue dot with a person. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp"
+    android:height="18dp"
+    android:viewportWidth="18"
+    android:viewportHeight="18">
+    <path
+        android:fillColor="@color/map_seat_accessible"
+        android:pathData="M2,9a7,7 0 1,0 14,0a7,7 0 1,0 -14,0z" />
+    <path
+        android:fillColor="@color/map_seat_glyph"
+        android:pathData="M7.5,6.3a1.5,1.5 0 1,0 3.0,0a1.5,1.5 0 1,0 -3.0,0zM6.6,8.6h4.8a1,1 0 0 1 1,1v3.2h-1.4v2.6h-1.2v-2.6h-1.6v2.6h-1.2v-2.6h-1.4v-3.2a1,1 0 0 1 1,-1z" />
+</vector>

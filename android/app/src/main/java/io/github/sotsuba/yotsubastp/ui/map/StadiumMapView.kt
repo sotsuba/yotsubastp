@@ -7,6 +7,9 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import io.github.sotsuba.yotsubastp.layout.HitTester
+import io.github.sotsuba.yotsubastp.layout.SectionHitTester
+import io.github.sotsuba.yotsubastp.layout.SectionShapes
+import io.github.sotsuba.yotsubastp.model.LayoutSection
 import io.github.sotsuba.yotsubastp.model.SeatId
 import io.github.sotsuba.yotsubastp.model.WorldPoint
 import io.github.sotsuba.yotsubastp.model.WorldRect
@@ -31,6 +34,7 @@ class StadiumMapView @JvmOverloads constructor(
     private var layoutId: String? = null
     private var worldBounds: WorldRect? = null
     private var hitTester: HitTester? = null
+    private var sectionTester: SectionHitTester? = null
     private var seatBounds: Map<SeatId, WorldRect> = emptyMap()
     private var highlightAnimator: ValueAnimator? = null
     private var currentViewport: Viewport? = null
@@ -82,6 +86,7 @@ class StadiumMapView @JvmOverloads constructor(
             worldBounds = layout.worldBounds
             renderer.bindLayout(layout)
             hitTester = HitTester(layout)
+            sectionTester = SectionHitTester(layout)
             seatBounds = layout.seats.associate { it.id to it.bounds }
             clearHighlight()
             fit()
@@ -92,9 +97,37 @@ class StadiumMapView @JvmOverloads constructor(
 
     private fun tapAt(point: ScreenPoint) {
         val vp = currentViewport ?: return
+        // Zoomed out, seats are too small to tap: a tap on a section zooms into it instead (prototype "zoom-in" cursor).
+        if (seatDp(vp) < SECTION_ZOOM_BELOW_DP) {
+            sectionTester?.sectionAt(vp.screenToWorld(point))?.let {
+                zoomToSection(it)
+                return
+            }
+        }
         val tolerance = TAP_TOLERANCE_DP * density / vp.scale // dp on screen → world units
         val id = hitTester?.seatAt(vp.screenToWorld(point), tolerance) ?: return
         onSeatTap?.invoke(id)
+    }
+
+    private fun seatDp(vp: Viewport) = renderer.seatWorldSize * vp.scale / density
+
+    /** Animates so the section fills the visible area, zoomed in enough that its seats are tappable. */
+    private fun zoomToSection(section: LayoutSection) {
+        val bounds = worldBounds ?: return
+        val box = SectionShapes.bounds(section.outline)
+        val fit = Viewport.fit(width.toFloat(), height.toFloat(), box, SECTION_PADDING_DP * density, topInsetPx, bottomInsetPx)
+        val seatSize = renderer.seatWorldSize
+        val tappable = if (seatSize > 0f) (SECTION_ZOOM_BELOW_DP + 4f) * density / seatSize else fit.scale
+        val scale = minOf(maxOf(fit.scale, tappable), currentMaxScale)
+        val visible = ScreenRect(0f, topInsetPx, width.toFloat(), height - bottomInsetPx)
+        val center = WorldPoint((box.left + box.right) / 2f, (box.top + box.bottom) / 2f)
+        val target = Viewport(scale, 0f, 0f).centerOn(center, visible, scale).clamp(width.toFloat(), height.toFloat(), bounds, topInsetPx, bottomInsetPx)
+        gestures.animateTo(target)
+    }
+
+    /** Zoom button: animated zoom by [factor] around the center of the area not covered by overlays. */
+    fun zoomBy(factor: Float) {
+        gestures.zoomBy(ScreenPoint(width / 2f, (topInsetPx + height - bottomInsetPx) / 2f), factor)
     }
 
     /** Animates back to the fitted viewport (~300 ms). Selection and filter are untouched. */
@@ -179,5 +212,7 @@ class StadiumMapView @JvmOverloads constructor(
         const val LOCATE_SEAT_DP = 48f // seat size on screen after locate, if not already larger
         const val HIGHLIGHT_MS = 1500L
         const val TAP_TOLERANCE_DP = 12f
+        const val SECTION_ZOOM_BELOW_DP = 20f // seats smaller than this on screen: a tap zooms to the section
+        const val SECTION_PADDING_DP = 24f
     }
 }

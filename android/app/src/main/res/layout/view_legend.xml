@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Seat-state legend: collapsible card. Each item = symbol (same shape + color as the map) + label.
-     Available/Booked/Locked toggle FilterState.hiddenStatuses (LegendBinder); Selected is info only. -->
+<!-- Legend: collapsible card with two groups. Ticket types (color + glyph, as on the map) toggle FilterState.hiddenTypes;
+     Booked/Locked toggle hiddenStatuses; Selected is info only (LegendBinder). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/legend"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_overlay_card"
-    android:minWidth="152dp"
+    android:minWidth="176dp"
     android:orientation="vertical"
     android:paddingBottom="2dp">
 
@@ -16,7 +16,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/selectableItemBackground"
-        app:drawableEndCompat="@drawable/ic_collapse"
         android:drawablePadding="8dp"
         android:gravity="center_vertical"
         android:minHeight="48dp"
@@ -25,7 +24,8 @@
         android:text="@string/legend_title"
         android:textColor="@color/md_on_surface"
         android:textSize="13sp"
-        android:textStyle="bold" />
+        android:textStyle="bold"
+        app:drawableEndCompat="@drawable/ic_collapse" />
 
     <LinearLayout
         android:id="@+id/legendItems"
@@ -34,31 +34,53 @@
         android:orientation="vertical"
         android:paddingHorizontal="2dp">
 
+        <TextView style="@style/LegendGroup" android:text="@string/legend_group_type" />
+
         <TextView
-            android:id="@+id/legendAvailable"
+            android:id="@+id/legendStandard"
             style="@style/LegendItem"
-            app:drawableStartCompat="@drawable/ic_seat_available"
-            android:text="@string/legend_available" />
+            android:text="@string/legend_type_standard"
+            app:drawableStartCompat="@drawable/ic_type_standard" />
+
+        <TextView
+            android:id="@+id/legendResale"
+            style="@style/LegendItem"
+            android:text="@string/legend_type_resale"
+            app:drawableStartCompat="@drawable/ic_type_resale" />
+
+        <TextView
+            android:id="@+id/legendVip"
+            style="@style/LegendItem"
+            android:text="@string/legend_type_vip"
+            app:drawableStartCompat="@drawable/ic_type_vip" />
+
+        <TextView
+            android:id="@+id/legendAccessible"
+            style="@style/LegendItem"
+            android:text="@string/legend_type_accessible"
+            app:drawableStartCompat="@drawable/ic_type_accessible" />
+
+        <TextView style="@style/LegendGroup" android:text="@string/legend_group_status" />
 
         <TextView
             android:id="@+id/legendSelected"
             style="@style/LegendItem"
             android:background="@null"
             android:contentDescription="@string/legend_selected_desc"
-            app:drawableStartCompat="@drawable/ic_seat_selected"
-            android:text="@string/legend_selected" />
+            android:text="@string/legend_selected"
+            app:drawableStartCompat="@drawable/ic_seat_selected" />
 
         <TextView
             android:id="@+id/legendBooked"
             style="@style/LegendItem"
-            app:drawableStartCompat="@drawable/ic_seat_booked"
-            android:text="@string/legend_booked" />
+            android:text="@string/legend_booked"
+            app:drawableStartCompat="@drawable/ic_seat_booked" />
 
         <TextView
             android:id="@+id/legendLocked"
             style="@style/LegendItem"
-            app:drawableStartCompat="@drawable/ic_seat_locked"
-            android:text="@string/legend_locked" />
+            android:text="@string/legend_locked"
+            app:drawableStartCompat="@drawable/ic_seat_locked" />
 
         <TextView
             android:layout_width="match_parent"

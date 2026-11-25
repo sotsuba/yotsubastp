@@ -27,3 +27,6 @@ data class LayoutSection(
 )
 
 data class Stage(val rect: WorldRect, val label: String)
+
+/** Entrance gate: [id] drawn at [center]. */
+data class LayoutGate(val id: String, val center: WorldPoint)

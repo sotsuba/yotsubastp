@@ -20,4 +20,20 @@ class SeatSelectionTest {
         assertEquals(setOf("z", "a"), once)
         assertEquals(setOf("z"), SeatSelection.toggled(once, "a"))
     }
+
+    private val open = mapOf("a" to SeatStatus.AVAILABLE, "b" to SeatStatus.AVAILABLE, "c" to SeatStatus.AVAILABLE)
+
+    @Test fun addingBeyondTheLimitIsRefused() {
+        assertNull(SeatSelection.rejection(open, "b", setOf("a"), limit = 2))
+        assertEquals(Rejection.LIMIT_REACHED, SeatSelection.rejection(open, "c", setOf("a", "b"), limit = 2))
+        assertEquals(Rejection.LIMIT_REACHED, SeatSelection.rejection(open, "a", emptySet(), limit = 0))
+    }
+
+    @Test fun removingIsAllowedAtTheLimit() {
+        assertNull(SeatSelection.rejection(open, "a", setOf("a", "b"), limit = 2))
+    }
+
+    @Test fun statusRejectionsWinOverTheLimit() {
+        assertEquals(Rejection.BOOKED, SeatSelection.rejection(statuses, "b", setOf("a"), limit = 1))
+    }
 }

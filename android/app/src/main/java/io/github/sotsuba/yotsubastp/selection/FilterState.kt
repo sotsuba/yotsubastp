@@ -1,22 +1,28 @@
 package io.github.sotsuba.yotsubastp.selection
 
-import io.github.sotsuba.yotsubastp.model.Seat
+import io.github.sotsuba.yotsubastp.model.SeatOffer
 import io.github.sotsuba.yotsubastp.model.SeatStatus
-import io.github.sotsuba.yotsubastp.model.ZoneId
+import io.github.sotsuba.yotsubastp.model.TicketType
 
 /**
- * Local view filter: zone chip + seat-label search + statuses hidden from the legend. Never touches selection or inventory.
- * [zoneId] null = all zones; blank [query] = no text filter; empty [hiddenStatuses] = every status shown.
+ * Local view filter: statuses and ticket types hidden from the legend, and a price range.
+ * Never touches selection or inventory. Empty hidden sets and null [priceRange] = no restriction. Ticket type and price only describe seats that are on sale (offer has a type):
+ * booked and locked seats are never dimmed by them.
  */
 data class FilterState(
-    val zoneId: ZoneId? = null,
-    val query: String = "",
     val hiddenStatuses: Set<SeatStatus> = emptySet(),
+    val hiddenTypes: Set<TicketType> = emptySet(),
+    val priceRange: PriceRange? = null,
 ) {
-    val isEmpty: Boolean get() = zoneId == null && query.isBlank() && hiddenStatuses.isEmpty()
+    val isEmpty: Boolean
+        get() = hiddenStatuses.isEmpty() && hiddenTypes.isEmpty() && priceRange == null
 
-    fun matches(seat: Seat, status: SeatStatus): Boolean =
-        status !in hiddenStatuses &&
-            (zoneId == null || seat.zoneId == zoneId) &&
-            (query.isBlank() || seat.label.contains(query.trim(), ignoreCase = true))
+    fun matches(offer: SeatOffer): Boolean {
+        val type = offer.type
+        return offer.status !in hiddenStatuses &&
+            (type == null || (type !in hiddenTypes && (priceRange == null || offer.priceVnd in priceRange)))
+    }
+
+    /** Status-only form, for seats without an offer (no type, no price). */
+    fun matches(status: SeatStatus) = matches(SeatOffer(status))
 }
