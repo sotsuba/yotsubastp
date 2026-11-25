@@ -47,6 +47,10 @@ class MapRenderer(private val context: Context) {
     private val bookedPaint = fillPaint(R.color.map_seat_booked)
     private val selectedPaint = fillPaint(R.color.map_seat_selected)
     private val lockedPaint = strokePaint(R.color.map_seat_locked)
+    private val dimSeatPaint = strokePaint(R.color.map_seat_outline).apply { alpha = DIM_ALPHA }
+    private val dimBookedPaint = fillPaint(R.color.map_seat_booked).apply { alpha = DIM_ALPHA }
+    private val dimLockedPaint = strokePaint(R.color.map_seat_locked).apply { alpha = DIM_ALPHA }
+    private val dimSeatLabelPaint = textPaint(bold = false).apply { alpha = DIM_ALPHA }
     private val zoneLabelPaint = textPaint(bold = true)
     private val seatLabelPaint = textPaint(bold = false)
 
@@ -75,8 +79,10 @@ class MapRenderer(private val context: Context) {
     // Per-state, aligned with seatRects.
     private var seatStatuses: List<SeatStatus> = emptyList()
     private var seatSelected: List<Boolean> = emptyList()
+    private var seatDimmed: List<Boolean> = emptyList() // filter miss and not selected
     private var layout: StadiumLayout? = null
-    private val lockedCrosses = Path() // all locked seats, rebuilt only when state is bound
+    private val lockedCrosses = Path() // locked, non-dimmed seats, rebuilt only when state is bound
+    private val dimLockedCrosses = Path() // locked, dimmed seats
 
     fun bindLayout(layout: StadiumLayout) {
         this.layout = layout
@@ -91,6 +97,7 @@ class MapRenderer(private val context: Context) {
         val seats = layout?.seats ?: return
         seatStatuses = seats.map { state.statuses[it.id] ?: SeatStatus.AVAILABLE }
         seatSelected = seats.map { it.id in state.selectedIds }
+        seatDimmed = seats.mapIndexed { i, seat -> !seatSelected[i] && !state.filter.matches(seat) }
         buildLockedCrosses()
     }
 
@@ -116,20 +123,25 @@ class MapRenderer(private val context: Context) {
     private fun drawSeats(canvas: Canvas, vp: Viewport) {
         seatPaint.strokeWidth = SEAT_STROKE_DP * density / vp.scale // constant on-screen width
         lockedPaint.strokeWidth = seatPaint.strokeWidth
+        dimSeatPaint.strokeWidth = seatPaint.strokeWidth
+        dimLockedPaint.strokeWidth = seatPaint.strokeWidth
         seatRects.forEachIndexed { i, r ->
+            val dim = seatDimmed[i]
             if (seatStatuses[i] == SeatStatus.BOOKED) {
-                canvas.drawRect(r, bookedPaint)
+                canvas.drawRect(r, if (dim) dimBookedPaint else bookedPaint)
             } else {
                 if (seatSelected[i]) canvas.drawRect(r, selectedPaint) // selected = fill + outline
-                canvas.drawRect(r, seatPaint) // available and locked keep the outline
+                canvas.drawRect(r, if (dim) dimSeatPaint else seatPaint) // available and locked keep the outline
             }
         }
         canvas.drawPath(lockedCrosses, lockedPaint)
+        canvas.drawPath(dimLockedCrosses, dimLockedPaint)
     }
 
     private fun drawSeatLabels(canvas: Canvas) {
         seatRects.forEachIndexed { i, r ->
-            canvas.drawText(seatLabels[i], r.centerX(), r.centerY() + seatLabelBaselineOffset, seatLabelPaint)
+            val paint = if (seatDimmed[i]) dimSeatLabelPaint else seatLabelPaint
+            canvas.drawText(seatLabels[i], r.centerX(), r.centerY() + seatLabelBaselineOffset, paint)
         }
     }
 
@@ -156,18 +168,21 @@ class MapRenderer(private val context: Context) {
         val atRef = seatLabelPaint.measureText(widest)
         val size = minOf(seatWorldSize * 0.9f / atRef * REF_TEXT_SIZE, seatWorldSize * 0.5f)
         seatLabelPaint.textSize = size
+        dimSeatLabelPaint.textSize = size
         seatLabelBaselineOffset = -(seatLabelPaint.ascent() + seatLabelPaint.descent()) / 2f
     }
 
     private fun buildLockedCrosses() {
         lockedCrosses.rewind()
+        dimLockedCrosses.rewind()
         seatRects.forEachIndexed { i, r ->
             if (seatStatuses[i] != SeatStatus.LOCKED) return@forEachIndexed
+            val path = if (seatDimmed[i]) dimLockedCrosses else lockedCrosses
             val inset = r.width() * CROSS_INSET
-            lockedCrosses.moveTo(r.left + inset, r.top + inset)
-            lockedCrosses.lineTo(r.right - inset, r.bottom - inset)
-            lockedCrosses.moveTo(r.right - inset, r.top + inset)
-            lockedCrosses.lineTo(r.left + inset, r.bottom - inset)
+            path.moveTo(r.left + inset, r.top + inset)
+            path.lineTo(r.right - inset, r.bottom - inset)
+            path.moveTo(r.right - inset, r.top + inset)
+            path.lineTo(r.left + inset, r.bottom - inset)
         }
     }
 
@@ -202,6 +217,7 @@ class MapRenderer(private val context: Context) {
     private companion object {
         const val SEAT_STROKE_DP = 1f
         const val CROSS_INSET = 0.2f
+        const val DIM_ALPHA = 64 // 0-255
         const val REF_TEXT_SIZE = 100f
         const val LABEL_MIN_SEAT_DP = 28f
     }

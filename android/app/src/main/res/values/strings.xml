@@ -3,6 +3,9 @@
     <string name="seat_booked">This seat is already booked</string>
     <string name="seat_locked">This seat is temporarily locked</string>
     <string name="filter_all_zones">All</string>
+    <string name="filter_search_hint">Search seat label</string>
+    <string name="filter_clear">Clear</string>
+    <string name="filter_empty">No seats match this filter</string>
     <string name="legend_available">Available</string>
     <string name="legend_selected">Selected</string>
     <string name="legend_booked">Booked</string>

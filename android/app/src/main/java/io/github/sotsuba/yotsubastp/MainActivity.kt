@@ -2,12 +2,15 @@ package io.github.sotsuba.yotsubastp
 
 import android.os.Bundle
 import android.view.View
+import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -42,11 +45,19 @@ class MainActivity : AppCompatActivity() {
         }
         val zoneChips = findViewById<ChipGroup>(R.id.zoneChips)
         val chipIds = buildZoneChips(zoneChips, viewModel.uiState.value.layout.zones)
+        val search = findViewById<EditText>(R.id.seatSearch)
+        val clear = findViewById<View>(R.id.clearFilter)
+        val emptyState = findViewById<View>(R.id.emptyState)
+        search.doAfterTextChanged { viewModel.setQuery(it?.toString().orEmpty()) }
+        clear.setOnClickListener { viewModel.clearFilter() }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
                     mapView.render(state)
                     chipIds[state.filter.zoneId]?.let { if (zoneChips.checkedChipId != it) zoneChips.check(it) }
+                    if (search.text.toString() != state.filter.query) search.setText(state.filter.query) // restore / clear
+                    clear.isVisible = !state.filter.isEmpty
+                    emptyState.isVisible = state.matchCount == 0
                 }
             }
         }
