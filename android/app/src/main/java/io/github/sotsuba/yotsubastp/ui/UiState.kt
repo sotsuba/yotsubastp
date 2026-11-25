@@ -17,7 +17,9 @@ data class UiState(
     val filter: FilterState = FilterState(),
 ) {
     /** Seats matching [filter]; 0 drives the empty state. */
-    val matchCount: Int = layout.seats.count(filter::matches)
+    val matchCount: Int = layout.seats.count { filter.matches(it, statusOf(it.id)) }
+
+    fun statusOf(id: SeatId): SeatStatus = statuses[id] ?: SeatStatus.AVAILABLE
 
     /** Selected seats in layout order (zone, then row/column), no duplicates; independent of the filter. */
     val selectedSeats: List<SelectedSeat> = run {

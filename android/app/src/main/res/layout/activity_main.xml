@@ -12,7 +12,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Top overlay: filter chips, then legend at the start corner. Root padding (system-bar insets) keeps it clear of bars and cutouts. -->
+    <!-- Top overlay. filterBar (chips + search) is the map's top inset and takes the status-bar inset as padding.
+         The legend/reset row floats over the map corners and is not part of the inset, so collapsing the legend never re-fits the map. -->
     <LinearLayout
         android:id="@+id/topOverlay"
         android:layout_width="match_parent"
@@ -20,61 +21,70 @@
         android:layout_gravity="top"
         android:orientation="vertical">
 
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none">
-
-            <!-- Chips ("All" + one per layout zone) are added at runtime in MainActivity. -->
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/zoneChips"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="8dp"
-                app:selectionRequired="true"
-                app:singleLine="true"
-                app:singleSelection="true" />
-        </HorizontalScrollView>
-
         <LinearLayout
-            android:id="@+id/searchRow"
+            android:id="@+id/filterBar"
+            tools:ignore="InconsistentLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:layout_marginTop="4dp"
-            android:background="@drawable/legend_background"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="12dp">
+            android:background="@drawable/bg_filter_bar"
+            android:orientation="vertical"
+            android:paddingBottom="8dp">
 
-            <EditText
-                android:id="@+id/seatSearch"
-                android:layout_width="0dp"
+            <HorizontalScrollView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:autofillHints="@null"
-                android:background="@null"
-                android:drawableStart="@drawable/ic_search"
-                android:drawablePadding="8dp"
-                android:hint="@string/filter_search_hint"
-                android:imeOptions="actionSearch|flagNoExtractUi"
-                android:importantForAutofill="no"
-                android:inputType="textCapCharacters|textNoSuggestions"
-                android:maxLines="1"
-                android:minHeight="48dp"
-                android:textColor="@color/legend_text"
-                android:textColorHint="@color/map_label"
-                android:textSize="14sp" />
+                android:scrollbars="none">
 
-            <Button
-                android:id="@+id/clearFilter"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
+                <!-- Chips ("All" + one per layout zone) are added at runtime in MainActivity. -->
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/zoneChips"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="12dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true" />
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:id="@+id/searchRow"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/filter_clear"
-                android:textColor="@color/legend_text"
-                android:visibility="gone" />
+                android:layout_marginHorizontal="12dp"
+                android:background="@drawable/bg_search_field"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="4dp">
+
+                <EditText
+                    android:id="@+id/seatSearch"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:autofillHints="@null"
+                    android:background="@null"
+                    android:drawableStart="@drawable/ic_search"
+                    android:drawablePadding="10dp"
+                    android:hint="@string/filter_search_hint"
+                    android:imeOptions="actionSearch|flagNoExtractUi"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:maxLines="1"
+                    android:minHeight="48dp"
+                    android:textColor="@color/md_on_surface"
+                    android:textColorHint="@color/md_on_surface_variant"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/clearFilter"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/filter_clear"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Legend at the start corner, reset button at the end corner (clear of the bottom sheet). -->
@@ -94,7 +104,7 @@
                 android:layout_height="48dp"
                 android:layout_gravity="top|end"
                 android:layout_margin="8dp"
-                android:background="@drawable/legend_background"
+                android:background="@drawable/bg_overlay_card"
                 android:contentDescription="@string/reset_view"
                 android:src="@drawable/ic_reset_view" />
         </FrameLayout>
@@ -118,8 +128,8 @@
             android:layout_width="match_parent"
             android:layout_height="72dp"
             android:gravity="center_vertical"
-            android:paddingHorizontal="16dp"
-            android:textColor="@color/legend_text"
+            android:paddingHorizontal="20dp"
+            android:textColor="@color/md_on_surface"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -127,10 +137,10 @@
             android:id="@+id/sheetEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="16dp"
+            android:paddingHorizontal="20dp"
             android:paddingBottom="16dp"
             android:text="@string/sheet_empty"
-            android:textColor="@color/map_label"
+            android:textColor="@color/md_on_surface_variant"
             android:textSize="14sp" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -146,10 +156,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:background="@drawable/legend_background"
+        android:background="@drawable/bg_overlay_card"
         android:padding="16dp"
         android:text="@string/filter_empty"
-        android:textColor="@color/legend_text"
+        android:textColor="@color/md_on_surface"
         android:textSize="16sp"
         android:visibility="gone" />
 

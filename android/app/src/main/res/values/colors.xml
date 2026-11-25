@@ -1,20 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="map_background">#FF1E2A38</color>
-    <color name="map_field">#FF2F6B3A</color>
-    <color name="map_aisle">#FF2A3A4D</color>
-    <color name="map_zone_standard">#FF2F4A6B</color>
-    <color name="map_zone_vip">#FF6B5A2A</color>
-    <color name="map_zone_standing">#FF4F3A6B</color>
-    <color name="map_seat_outline">#FFE6EDF5</color>
-    <color name="map_seat_booked">#FF6E7680</color>
-    <color name="map_seat_selected">#FF3DDC84</color>
+    <!-- M3 dark color roles, from design/prototype (.dark-scr tokens). The app is dark-only. -->
+    <color name="md_primary">#FFBCC2FF</color>
+    <color name="md_on_primary">#FF101C7A</color>
+    <color name="md_primary_container">#FF2A3699</color>
+    <color name="md_on_primary_container">#FFDFE0FF</color>
+    <color name="md_secondary">#FFC3C5DD</color>
+    <color name="md_on_secondary">#FF2C2F42</color>
+    <color name="md_secondary_container">#FF3E4154</color>
+    <color name="md_on_secondary_container">#FFDFE1F9</color>
+    <color name="md_tertiary">#FFFFB0C8</color>
+    <color name="md_on_tertiary">#FF5E1133</color>
+    <color name="md_tertiary_container">#FF7A1340</color>
+    <color name="md_on_tertiary_container">#FFFFD9E2</color>
+    <color name="md_error">#FFFFB4AB</color>
+    <color name="md_on_error">#FF690005</color>
+    <color name="md_error_container">#FF93000A</color>
+    <color name="md_on_error_container">#FFFFDAD6</color>
+    <color name="md_surface">#FF0E0F14</color>
+    <color name="md_surface_container_low">#FF17181F</color>
+    <color name="md_surface_container_high">#FF25262E</color>
+    <color name="md_on_surface">#FFE9E7F0</color>
+    <color name="md_surface_variant">#FF46464F</color>
+    <color name="md_on_surface_variant">#FFB9B7C4</color>
+    <color name="md_outline">#FF8F8E99</color>
+    <color name="md_outline_variant">#FF3A3A44</color>
+    <color name="md_inverse_surface">#FFE4E1E9</color>
+    <color name="md_inverse_on_surface">#FF303036</color>
+    <color name="md_inverse_primary">#FF3B4BC8</color>
+
+    <!-- Translucent surfaces over the map (no backdrop blur at minSdk 24). -->
+    <color name="surface_overlay">#E61B1C24</color>
+    <color name="surface_sheet">#F51B1C24</color>
+    <color name="system_bar_scrim">#B30E0F14</color>
+
+    <!-- Map palette (dark). Seat colors are shared with the legend drawables. -->
+    <color name="map_background">#FF121319</color>
+    <color name="map_field">#FF14291F</color>
+    <color name="map_aisle">#FF17181F</color>
+    <color name="map_zone_outline">#FF2C2D37</color>
+    <color name="map_zone_standard">#FF1A1D2E</color>
+    <color name="map_zone_vip">#FF28231A</color>
+    <color name="map_zone_standing">#FF281A23</color>
+    <color name="map_label">#B3E9E7F0</color>
+    <color name="map_seat_available">#FF3D5AFE</color>
+    <color name="map_seat_selected">#FFBCC2FF</color>
+    <color name="map_seat_selected_outline">#FFF2F0F7</color>
+    <color name="map_seat_selected_mark">#FF101C7A</color>
+    <color name="map_seat_booked">#FF6A6977</color>
+    <color name="map_seat_booked_mark">#FF121319</color>
+    <color name="map_seat_locked">#FF33343E</color>
+    <color name="map_seat_locked_mark">#FFF9A825</color>
+    <color name="map_seat_label">#FFF2F0F7</color>
+    <color name="map_seat_label_on_selected">#FF101C7A</color>
+    <color name="map_dim_overlay">#B8121319</color>
     <color name="map_highlight">#FFFFC107</color>
-    <color name="map_seat_locked">#FFE8A33D</color>
-    <color name="map_label">#B3FFFFFF</color>
-    <color name="legend_scrim">#CC1E2A38</color>
-    <color name="legend_text">#FFFFFFFF</color>
-    <color name="sheet_background">#FF2B3B4F</color>
 </resources>

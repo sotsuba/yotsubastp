@@ -1,38 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Seat-state legend. Each item is one TextView: swatch (drawableStart) + label + contentDescription. -->
+<!-- Seat-state legend: collapsible card. Each item = symbol (same shape + color as the map) + label.
+     Available/Booked/Locked toggle FilterState.hiddenStatuses (LegendBinder); Selected is info only. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/legend"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:background="@drawable/legend_background"
+    android:background="@drawable/bg_overlay_card"
+    android:minWidth="152dp"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:paddingBottom="2dp">
 
     <TextView
-        android:id="@+id/legendAvailable"
-        style="@style/LegendItem"
-        android:contentDescription="@string/legend_available_desc"
-        android:drawableStart="@drawable/legend_available"
-        android:text="@string/legend_available" />
+        android:id="@+id/legendHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        app:drawableEndCompat="@drawable/ic_collapse"
+        android:drawablePadding="8dp"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:text="@string/legend_title"
+        android:textColor="@color/md_on_surface"
+        android:textSize="13sp"
+        android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/legendSelected"
-        style="@style/LegendItem"
-        android:contentDescription="@string/legend_selected_desc"
-        android:drawableStart="@drawable/legend_selected"
-        android:text="@string/legend_selected" />
+    <LinearLayout
+        android:id="@+id/legendItems"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="2dp">
 
-    <TextView
-        android:id="@+id/legendBooked"
-        style="@style/LegendItem"
-        android:contentDescription="@string/legend_booked_desc"
-        android:drawableStart="@drawable/legend_booked"
-        android:text="@string/legend_booked" />
+        <TextView
+            android:id="@+id/legendAvailable"
+            style="@style/LegendItem"
+            app:drawableStartCompat="@drawable/ic_seat_available"
+            android:text="@string/legend_available" />
 
-    <TextView
-        android:id="@+id/legendLocked"
-        style="@style/LegendItem"
-        android:contentDescription="@string/legend_locked_desc"
-        android:drawableStart="@drawable/legend_locked"
-        android:text="@string/legend_locked" />
+        <TextView
+            android:id="@+id/legendSelected"
+            style="@style/LegendItem"
+            android:background="@null"
+            android:contentDescription="@string/legend_selected_desc"
+            app:drawableStartCompat="@drawable/ic_seat_selected"
+            android:text="@string/legend_selected" />
+
+        <TextView
+            android:id="@+id/legendBooked"
+            style="@style/LegendItem"
+            app:drawableStartCompat="@drawable/ic_seat_booked"
+            android:text="@string/legend_booked" />
+
+        <TextView
+            android:id="@+id/legendLocked"
+            style="@style/LegendItem"
+            app:drawableStartCompat="@drawable/ic_seat_locked"
+            android:text="@string/legend_locked" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:paddingHorizontal="10dp"
+            android:paddingBottom="6dp"
+            android:text="@string/legend_hint"
+            android:textColor="@color/md_on_surface_variant"
+            android:textSize="11sp" />
+    </LinearLayout>
 </LinearLayout>

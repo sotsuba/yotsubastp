@@ -1,10 +1,12 @@
 package io.github.sotsuba.yotsubastp
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -22,6 +24,7 @@ import com.google.android.material.chip.ChipGroup
 import io.github.sotsuba.yotsubastp.model.Zone
 import io.github.sotsuba.yotsubastp.model.ZoneId
 import io.github.sotsuba.yotsubastp.selection.Rejection
+import io.github.sotsuba.yotsubastp.ui.LegendBinder
 import io.github.sotsuba.yotsubastp.ui.SelectedSeatAdapter
 import io.github.sotsuba.yotsubastp.ui.StadiumViewModel
 import io.github.sotsuba.yotsubastp.ui.map.StadiumMapView
@@ -31,22 +34,32 @@ import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
     private val viewModel: StadiumViewModel by viewModels()
+    private lateinit var legend: LegendBinder
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Dark-only app: light system-bar icons regardless of the system light/dark setting.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(getColor(R.color.system_bar_scrim)),
+        )
         setContentView(R.layout.activity_main)
         val mapView = findViewById<StadiumMapView>(R.id.stadiumMap)
         val sheet = findViewById<View>(R.id.selectionSheet)
         val topOverlay = findViewById<View>(R.id.topOverlay)
         // Portrait: filter bar + legend overlay the top of the map. Landscape: they are a side panel next to it.
         val overlaysMap = resources.getBoolean(R.bool.controls_overlay_map)
+        val filterBar: View? = findViewById(R.id.filterBar) // portrait only
+        var statusBarTop = 0
         val peekBase = BottomSheetBehavior.from(sheet).peekHeight
         // No padding on the root: CoordinatorLayout would shift the sheet by it. Insets go to the overlay and the sheet.
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            statusBarTop = bars.top
             if (overlaysMap) {
-                topOverlay.setPadding(bars.left, bars.top, bars.right, 0)
+                // filter bar background runs behind the status bar; the floating legend row keeps side insets
+                topOverlay.setPadding(bars.left, 0, bars.right, 0)
+                filterBar?.let { it.setPadding(it.paddingLeft, bars.top, it.paddingRight, it.paddingBottom) }
                 sheet.setPadding(bars.left, 0, bars.right, bars.bottom)
             } else {
                 topOverlay.setPadding(bars.left, bars.top, 0, bars.bottom)
@@ -81,14 +94,20 @@ class MainActivity : AppCompatActivity() {
         findViewById<RecyclerView>(R.id.selectedList).adapter = adapter
         // Expanded sheet is at most 60% of the available height.
         findViewById<View>(R.id.main).addOnLayoutChangeListener { v, _, top, _, bottom, _, _, _, _ ->
-            BottomSheetBehavior.from(sheet).maxHeight = ((bottom - top - if (overlaysMap) topOverlay.paddingTop else 0) * SHEET_MAX_FRACTION).toInt()
+            BottomSheetBehavior.from(sheet).maxHeight = ((bottom - top - if (overlaysMap) statusBarTop else 0) * SHEET_MAX_FRACTION).toInt()
         }
         val zoneChips = findViewById<ChipGroup>(R.id.zoneChips)
         val chipIds = buildZoneChips(zoneChips, viewModel.uiState.value.layout.zones)
-        if (overlaysMap) {
-            // whole overlay (chips, search, legend row): the fitted map starts below the legend, never under it
-            topOverlay.addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, _ -> mapView.topInsetPx = bottom.toFloat() }
+        if (overlaysMap && filterBar != null) {
+            // Only the filter bar is the top inset. The legend card floats over the map's top-start corner (empty in the
+            // default layout) and is collapsible, so expanding/collapsing it never re-fits the map.
+            filterBar.addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, _ -> mapView.topInsetPx = (topOverlay.top + bottom).toFloat() }
         }
+        legend = LegendBinder(
+            root = findViewById(R.id.legend),
+            expanded = savedInstanceState?.getBoolean(KEY_LEGEND_EXPANDED) ?: true,
+            onToggleStatus = viewModel::toggleStatus,
+        )
         val search = findViewById<EditText>(R.id.seatSearch)
         val clear = findViewById<View>(R.id.clearFilter)
         val emptyState = findViewById<View>(R.id.emptyState)
@@ -100,7 +119,8 @@ class MainActivity : AppCompatActivity() {
                     mapView.render(state)
                     chipIds[state.filter.zoneId]?.let { if (zoneChips.checkedChipId != it) zoneChips.check(it) }
                     if (search.text.toString() != state.filter.query) search.setText(state.filter.query) // restore / clear
-                    clear.isVisible = !state.filter.isEmpty
+                    clear.isVisible = !state.filter.isEmpty // zone, query or hidden statuses
+                    legend.render(state.filter.hiddenStatuses)
                     summary.text = resources.getQuantityString(
                         R.plurals.sheet_summary, state.selectedSeats.size, state.selectedSeats.size, formatVnd(state.totalVnd),
                     )
@@ -110,6 +130,11 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_LEGEND_EXPANDED, legend.expanded)
     }
 
     /** Adds "All" + one chip per zone, wired to [StadiumViewModel.setZone]; returns zoneId (null = All) -> chip id. */
@@ -132,5 +157,6 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val SHEET_MAX_FRACTION = 0.6f
+        const val KEY_LEGEND_EXPANDED = "legend_expanded"
     }
 }
