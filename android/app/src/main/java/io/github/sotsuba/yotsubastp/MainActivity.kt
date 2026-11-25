@@ -45,6 +45,9 @@ class MainActivity : AppCompatActivity() {
         }
         val zoneChips = findViewById<ChipGroup>(R.id.zoneChips)
         val chipIds = buildZoneChips(zoneChips, viewModel.uiState.value.layout.zones)
+        // Filter bar (chips + search) overlays the map top: fit and pan limits use the area below it.
+        val searchRow = findViewById<View>(R.id.searchRow)
+        searchRow.addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, _ -> mapView.topInsetPx = bottom.toFloat() }
         val search = findViewById<EditText>(R.id.seatSearch)
         val clear = findViewById<View>(R.id.clearFilter)
         val emptyState = findViewById<View>(R.id.emptyState)
