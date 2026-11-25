@@ -11,4 +11,12 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- Top-start corner; root padding (system-bar insets) keeps it clear of bars and cutouts. -->
+    <include
+        layout="@layout/view_legend"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="8dp" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

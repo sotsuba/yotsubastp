@@ -6,9 +6,11 @@ import io.github.sotsuba.yotsubastp.data.mock.DefaultStadium
 import io.github.sotsuba.yotsubastp.data.mock.MockInventory
 import io.github.sotsuba.yotsubastp.model.SeatId
 import io.github.sotsuba.yotsubastp.model.SeatStatus
+import io.github.sotsuba.yotsubastp.model.StadiumLayout
+import io.github.sotsuba.yotsubastp.model.ZoneId
+import io.github.sotsuba.yotsubastp.selection.FilterState
 import io.github.sotsuba.yotsubastp.selection.Rejection
 import io.github.sotsuba.yotsubastp.selection.SeatSelection
-import io.github.sotsuba.yotsubastp.model.StadiumLayout
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -19,7 +21,7 @@ class StadiumViewModel @JvmOverloads constructor(
     private val statuses = MockInventory(layout)
 
     private val _uiState = MutableStateFlow(
-        UiState(layout, statuses, restoreSelection(layout)),
+        UiState(layout, statuses, restoreSelection(layout), restoreFilter(layout)),
     )
     val uiState: StateFlow<UiState> = _uiState
 
@@ -33,6 +35,27 @@ class StadiumViewModel @JvmOverloads constructor(
         return null
     }
 
+    /** Filter-only changes: selection is never touched. */
+    fun setZone(zoneId: ZoneId?) = updateFilter { it.copy(zoneId = zoneId) }
+
+    fun setQuery(query: String) = updateFilter { it.copy(query = query) }
+
+    fun clearFilter() = updateFilter { FilterState() }
+
+    private fun updateFilter(change: (FilterState) -> FilterState) {
+        val state = _uiState.value
+        val filter = change(state.filter)
+        if (filter == state.filter) return
+        saved[KEY_ZONE] = filter.zoneId
+        saved[KEY_QUERY] = filter.query
+        _uiState.value = state.copy(filter = filter)
+    }
+
+    private fun restoreFilter(layout: StadiumLayout): FilterState {
+        val zone = saved.get<String>(KEY_ZONE)?.takeIf { z -> layout.zones.any { it.id == z } }
+        return FilterState(zone, saved.get<String>(KEY_QUERY).orEmpty())
+    }
+
     private fun restoreSelection(layout: StadiumLayout): Set<SeatId> {
         val known = layout.seats.mapTo(HashSet()) { it.id }
         return saved.get<ArrayList<SeatId>>(KEY_SELECTED).orEmpty().filter { it in known && statuses[it] == SeatStatus.AVAILABLE }.toSet()
@@ -40,5 +63,7 @@ class StadiumViewModel @JvmOverloads constructor(
 
     private companion object {
         const val KEY_SELECTED = "selected"
+        const val KEY_ZONE = "filter_zone"
+        const val KEY_QUERY = "filter_query"
     }
 }
