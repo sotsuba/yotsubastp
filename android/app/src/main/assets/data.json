@@ -1,0 +1,2244 @@
+{
+ "currency": "VND",
+ "serviceFeeRate": 0.05,
+ "holdMinutes": 5,
+ "purchaseLimit": 1,
+ "categories": [
+  {
+   "id": "all",
+   "label": "Tất cả"
+  },
+  {
+   "id": "music",
+   "label": "Âm nhạc"
+  },
+  {
+   "id": "sports",
+   "label": "Thể thao"
+  },
+  {
+   "id": "theatre",
+   "label": "Sân khấu"
+  },
+  {
+   "id": "esports",
+   "label": "Esports"
+  }
+ ],
+ "doorsOpenMinutes": 120,
+ "featuredEventId": "ev-winter",
+ "venues": [
+  {
+   "id": "sky-arena",
+   "name": "Sky Arena",
+   "center": [
+    500,
+    110
+   ],
+   "seatR": 7,
+   "desc": "sân khấu một phía",
+   "gateR": 470,
+   "gates": [
+    {
+     "id": "A",
+     "angle": -60
+    },
+    {
+     "id": "B",
+     "angle": -20
+    },
+    {
+     "id": "C",
+     "angle": 20
+    },
+    {
+     "id": "D",
+     "angle": 60
+    }
+   ],
+   "stage": {
+    "x": 380,
+    "y": 30,
+    "w": 240,
+    "h": 70,
+    "label": "SÂN KHẤU"
+   },
+   "bounds": [
+    32,
+    6,
+    936,
+    598
+   ],
+   "sections": [
+    {
+     "id": "FL-A",
+     "tier": "floor",
+     "label": "FL-A",
+     "kind": "grid",
+     "x": 320,
+     "y": 150,
+     "w": 110,
+     "rows": 3,
+     "gap": 18,
+     "rowSeats": [
+      6,
+      6,
+      6
+     ]
+    },
+    {
+     "id": "FL-B",
+     "tier": "floor",
+     "label": "FL-B",
+     "kind": "grid",
+     "x": 445,
+     "y": 150,
+     "w": 110,
+     "rows": 3,
+     "gap": 18,
+     "rowSeats": [
+      6,
+      6,
+      6
+     ]
+    },
+    {
+     "id": "FL-C",
+     "tier": "floor",
+     "label": "FL-C",
+     "kind": "grid",
+     "x": 570,
+     "y": 150,
+     "w": 110,
+     "rows": 3,
+     "gap": 18,
+     "rowSeats": [
+      6,
+      6,
+      6
+     ]
+    },
+    {
+     "id": "101",
+     "tier": "lower",
+     "label": "101",
+     "kind": "arc",
+     "a0": -83,
+     "a1": -61,
+     "r0": 270,
+     "rows": 3,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5,
+      5
+     ]
+    },
+    {
+     "id": "102",
+     "tier": "lower",
+     "label": "102",
+     "kind": "arc",
+     "a0": -59,
+     "a1": -37,
+     "r0": 270,
+     "rows": 3,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5,
+      5
+     ]
+    },
+    {
+     "id": "103",
+     "tier": "lower",
+     "label": "103",
+     "kind": "arc",
+     "a0": -35,
+     "a1": -13,
+     "r0": 270,
+     "rows": 3,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5,
+      5
+     ]
+    },
+    {
+     "id": "104",
+     "tier": "lower",
+     "label": "104",
+     "kind": "arc",
+     "a0": -11,
+     "a1": 11,
+     "r0": 270,
+     "rows": 3,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5,
+      5
+     ]
+    },
+    {
+     "id": "105",
+     "tier": "lower",
+     "label": "105",
+     "kind": "arc",
+     "a0": 13,
+     "a1": 35,
+     "r0": 270,
+     "rows": 3,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5,
+      5
+     ]
+    },
+    {
+     "id": "106",
+     "tier": "lower",
+     "label": "106",
+     "kind": "arc",
+     "a0": 37,
+     "a1": 59,
+     "r0": 270,
+     "rows": 3,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5,
+      5
+     ]
+    },
+    {
+     "id": "107",
+     "tier": "lower",
+     "label": "107",
+     "kind": "arc",
+     "a0": 61,
+     "a1": 83,
+     "r0": 270,
+     "rows": 3,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5,
+      5
+     ]
+    },
+    {
+     "id": "201",
+     "tier": "upper",
+     "label": "201",
+     "kind": "arc",
+     "a0": -85.2,
+     "a1": -67.69,
+     "r0": 380,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5
+     ]
+    },
+    {
+     "id": "202",
+     "tier": "upper",
+     "label": "202",
+     "kind": "arc",
+     "a0": -66.09,
+     "a1": -48.58,
+     "r0": 380,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5
+     ]
+    },
+    {
+     "id": "203",
+     "tier": "upper",
+     "label": "203",
+     "kind": "arc",
+     "a0": -46.98,
+     "a1": -29.47,
+     "r0": 380,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5
+     ]
+    },
+    {
+     "id": "204",
+     "tier": "upper",
+     "label": "204",
+     "kind": "arc",
+     "a0": -27.87,
+     "a1": -10.36,
+     "r0": 380,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5
+     ]
+    },
+    {
+     "id": "205",
+     "tier": "upper",
+     "label": "205",
+     "kind": "arc",
+     "a0": -8.76,
+     "a1": 8.75,
+     "r0": 380,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5
+     ]
+    },
+    {
+     "id": "206",
+     "tier": "upper",
+     "label": "206",
+     "kind": "arc",
+     "a0": 10.36,
+     "a1": 27.87,
+     "r0": 380,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5
+     ]
+    },
+    {
+     "id": "207",
+     "tier": "upper",
+     "label": "207",
+     "kind": "arc",
+     "a0": 29.47,
+     "a1": 46.98,
+     "r0": 380,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5
+     ]
+    },
+    {
+     "id": "208",
+     "tier": "upper",
+     "label": "208",
+     "kind": "arc",
+     "a0": 48.58,
+     "a1": 66.09,
+     "r0": 380,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5
+     ]
+    },
+    {
+     "id": "209",
+     "tier": "upper",
+     "label": "209",
+     "kind": "arc",
+     "a0": 67.69,
+     "a1": 85.2,
+     "r0": 380,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      5,
+      5
+     ]
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "ev-song-am",
+   "title": "Sóng Âm Live 2026",
+   "subtitle": "Đêm nhạc pop – rock cuối năm",
+   "category": "music",
+   "date": "2026-12-19",
+   "time": "19:30",
+   "venue": "Sky Arena",
+   "city": "TP.HCM",
+   "colors": [
+    "#3B4BC8",
+    "#D81B60"
+   ],
+   "listings": [
+    {
+     "id": "ev-song-am-L01",
+     "section": "FL-A",
+     "row": 2,
+     "start": 1,
+     "count": 3,
+     "price": 3180000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L02",
+     "section": "103",
+     "row": 3,
+     "start": 1,
+     "count": 2,
+     "price": 1760000,
+     "type": "accessible"
+    },
+    {
+     "id": "ev-song-am-L03",
+     "section": "205",
+     "row": 1,
+     "start": 1,
+     "count": 4,
+     "price": 790000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-song-am-L04",
+     "section": "107",
+     "row": 3,
+     "start": 2,
+     "count": 2,
+     "price": 3240000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-song-am-L05",
+     "section": "201",
+     "row": 1,
+     "start": 2,
+     "count": 4,
+     "price": 790000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L06",
+     "section": "201",
+     "row": 2,
+     "start": 4,
+     "count": 2,
+     "price": 790000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L07",
+     "section": "204",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 850000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L08",
+     "section": "104",
+     "row": 2,
+     "start": 1,
+     "count": 2,
+     "price": 1870000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L09",
+     "section": "203",
+     "row": 1,
+     "start": 2,
+     "count": 4,
+     "price": 820000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-song-am-L10",
+     "section": "209",
+     "row": 2,
+     "start": 2,
+     "count": 2,
+     "price": 780000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L11",
+     "section": "106",
+     "row": 2,
+     "start": 2,
+     "count": 2,
+     "price": 1910000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L12",
+     "section": "202",
+     "row": 2,
+     "start": 1,
+     "count": 2,
+     "price": 870000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L13",
+     "section": "208",
+     "row": 1,
+     "start": 3,
+     "count": 3,
+     "price": 820000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-song-am-L14",
+     "section": "106",
+     "row": 3,
+     "start": 1,
+     "count": 2,
+     "price": 1790000,
+     "type": "accessible"
+    },
+    {
+     "id": "ev-song-am-L15",
+     "section": "105",
+     "row": 1,
+     "start": 1,
+     "count": 4,
+     "price": 3590000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-song-am-L16",
+     "section": "FL-A",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 3450000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-song-am-L17",
+     "section": "FL-B",
+     "row": 3,
+     "start": 3,
+     "count": 4,
+     "price": 3050000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L18",
+     "section": "207",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 880000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-song-am-L19",
+     "section": "206",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 840000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-song-am-L20",
+     "section": "FL-A",
+     "row": 3,
+     "start": 3,
+     "count": 4,
+     "price": 3200000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-song-am-L21",
+     "section": "101",
+     "row": 1,
+     "start": 4,
+     "count": 2,
+     "price": 1930000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-song-am-L22",
+     "section": "202",
+     "row": 1,
+     "start": 2,
+     "count": 3,
+     "price": 820000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L23",
+     "section": "102",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 1860000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-song-am-L24",
+     "section": "101",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 1830000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-song-am-L25",
+     "section": "FL-C",
+     "row": 3,
+     "start": 2,
+     "count": 3,
+     "price": 3040000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-song-am-L26",
+     "section": "207",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 890000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L27",
+     "section": "FL-B",
+     "row": 2,
+     "start": 1,
+     "count": 3,
+     "price": 3310000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L28",
+     "section": "107",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 1770000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-song-am-L29",
+     "section": "103",
+     "row": 1,
+     "start": 1,
+     "count": 4,
+     "price": 1920000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-song-am-L30",
+     "section": "102",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 1820000,
+     "type": "resale"
+    }
+   ],
+   "hot": true,
+   "queueSize": 18240,
+   "description": "Một đêm nhạc ngoài trời với 12 nghệ sĩ, sân khấu 360° và màn pháo hoa kết thúc. Cửa mở lúc 17:30, khu ẩm thực mở cửa suốt chương trình.",
+   "venueId": "sky-arena",
+   "sellMode": "listing",
+   "purchaseLimit": 1,
+   "priceFrom": 780000
+  },
+  {
+   "id": "ev-neon",
+   "title": "Neon Pulse Festival",
+   "subtitle": "EDM · 2 sân khấu · 8 DJ",
+   "category": "music",
+   "date": "2027-01-09",
+   "time": "18:00",
+   "venue": "Sky Arena",
+   "city": "TP.HCM",
+   "colors": [
+    "#6A1B9A",
+    "#00ACC1"
+   ],
+   "listings": [
+    {
+     "id": "ev-neon-L01",
+     "section": "103",
+     "row": 1,
+     "start": 2,
+     "count": 3,
+     "price": 2490000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L02",
+     "section": "FL-B",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 4340000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-neon-L03",
+     "section": "206",
+     "row": 1,
+     "start": 1,
+     "count": 3,
+     "price": 1150000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-neon-L04",
+     "section": "205",
+     "row": 2,
+     "start": 2,
+     "count": 4,
+     "price": 1060000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L05",
+     "section": "106",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 4850000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-neon-L06",
+     "section": "206",
+     "row": 2,
+     "start": 3,
+     "count": 2,
+     "price": 1110000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-neon-L07",
+     "section": "201",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 1130000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L08",
+     "section": "207",
+     "row": 2,
+     "start": 2,
+     "count": 4,
+     "price": 1190000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L09",
+     "section": "107",
+     "row": 3,
+     "start": 2,
+     "count": 4,
+     "price": 2280000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-neon-L10",
+     "section": "105",
+     "row": 3,
+     "start": 1,
+     "count": 4,
+     "price": 2280000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L11",
+     "section": "FL-B",
+     "row": 3,
+     "start": 3,
+     "count": 2,
+     "price": 4060000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L12",
+     "section": "208",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 1190000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-neon-L13",
+     "section": "104",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 2610000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L14",
+     "section": "209",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 1200000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-neon-L15",
+     "section": "FL-C",
+     "row": 1,
+     "start": 3,
+     "count": 2,
+     "price": 4550000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L16",
+     "section": "105",
+     "row": 2,
+     "start": 1,
+     "count": 3,
+     "price": 4590000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-neon-L17",
+     "section": "FL-B",
+     "row": 1,
+     "start": 2,
+     "count": 3,
+     "price": 7820000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-neon-L18",
+     "section": "204",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 1060000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L19",
+     "section": "103",
+     "row": 2,
+     "start": 1,
+     "count": 3,
+     "price": 2480000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-neon-L20",
+     "section": "209",
+     "row": 2,
+     "start": 3,
+     "count": 2,
+     "price": 1160000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L21",
+     "section": "FL-A",
+     "row": 2,
+     "start": 5,
+     "count": 2,
+     "price": 7780000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-neon-L22",
+     "section": "106",
+     "row": 3,
+     "start": 1,
+     "count": 2,
+     "price": 2310000,
+     "type": "accessible"
+    },
+    {
+     "id": "ev-neon-L23",
+     "section": "204",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 1150000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-neon-L24",
+     "section": "101",
+     "row": 2,
+     "start": 2,
+     "count": 2,
+     "price": 2410000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L25",
+     "section": "101",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 2720000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-neon-L26",
+     "section": "101",
+     "row": 3,
+     "start": 4,
+     "count": 2,
+     "price": 2430000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-neon-L27",
+     "section": "106",
+     "row": 1,
+     "start": 1,
+     "count": 4,
+     "price": 2540000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L28",
+     "section": "208",
+     "row": 1,
+     "start": 4,
+     "count": 2,
+     "price": 1190000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L29",
+     "section": "201",
+     "row": 2,
+     "start": 3,
+     "count": 3,
+     "price": 1170000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L30",
+     "section": "102",
+     "row": 3,
+     "start": 1,
+     "count": 5,
+     "price": 2290000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L31",
+     "section": "102",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 4410000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-neon-L32",
+     "section": "104",
+     "row": 3,
+     "start": 4,
+     "count": 2,
+     "price": 2420000,
+     "type": "accessible"
+    },
+    {
+     "id": "ev-neon-L33",
+     "section": "202",
+     "row": 1,
+     "start": 1,
+     "count": 3,
+     "price": 1230000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-neon-L34",
+     "section": "105",
+     "row": 1,
+     "start": 2,
+     "count": 4,
+     "price": 2730000,
+     "type": "resale"
+    }
+   ],
+   "hot": true,
+   "queueSize": 9600,
+   "description": "Lễ hội nhạc điện tử với hệ thống ánh sáng laser và sân khấu chính hình bán nguyệt. Khán giả dưới 18 tuổi cần người lớn đi kèm.",
+   "venueId": "sky-arena",
+   "sellMode": "listing",
+   "purchaseLimit": 1,
+   "priceFrom": 1060000
+  },
+  {
+   "id": "ev-winter",
+   "title": "Giao hưởng Mùa Đông",
+   "subtitle": "Dàn nhạc giao hưởng & hợp xướng",
+   "category": "theatre",
+   "date": "2026-12-24",
+   "time": "20:00",
+   "venue": "Sky Arena",
+   "city": "TP.HCM",
+   "colors": [
+    "#0D47A1",
+    "#90CAF9"
+   ],
+   "listings": [
+    {
+     "id": "ev-winter-L01",
+     "section": "209",
+     "row": 1,
+     "start": 2,
+     "count": 4,
+     "price": 590000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L02",
+     "section": "FL-A",
+     "row": 3,
+     "start": 1,
+     "count": 4,
+     "price": 2100000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L03",
+     "section": "208",
+     "row": 2,
+     "start": 2,
+     "count": 4,
+     "price": 570000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L04",
+     "section": "207",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 560000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L05",
+     "section": "104",
+     "row": 3,
+     "start": 1,
+     "count": 5,
+     "price": 1340000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L06",
+     "section": "FL-B",
+     "row": 2,
+     "start": 1,
+     "count": 6,
+     "price": 4380000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-winter-L07",
+     "section": "102",
+     "row": 1,
+     "start": 2,
+     "count": 3,
+     "price": 2320000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-winter-L08",
+     "section": "202",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 580000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L09",
+     "section": "205",
+     "row": 1,
+     "start": 2,
+     "count": 2,
+     "price": 640000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L10",
+     "section": "203",
+     "row": 2,
+     "start": 2,
+     "count": 3,
+     "price": 600000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L11",
+     "section": "FL-C",
+     "row": 3,
+     "start": 1,
+     "count": 6,
+     "price": 2240000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L12",
+     "section": "107",
+     "row": 3,
+     "start": 1,
+     "count": 4,
+     "price": 1330000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L13",
+     "section": "207",
+     "row": 2,
+     "start": 2,
+     "count": 3,
+     "price": 560000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L14",
+     "section": "208",
+     "row": 1,
+     "start": 1,
+     "count": 4,
+     "price": 620000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L15",
+     "section": "106",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 1300000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L16",
+     "section": "104",
+     "row": 2,
+     "start": 2,
+     "count": 2,
+     "price": 1350000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L17",
+     "section": "203",
+     "row": 1,
+     "start": 1,
+     "count": 3,
+     "price": 610000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L18",
+     "section": "103",
+     "row": 1,
+     "start": 4,
+     "count": 2,
+     "price": 2460000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-winter-L19",
+     "section": "209",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 590000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L20",
+     "section": "201",
+     "row": 2,
+     "start": 2,
+     "count": 3,
+     "price": 570000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L21",
+     "section": "202",
+     "row": 1,
+     "start": 2,
+     "count": 3,
+     "price": 600000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L22",
+     "section": "FL-C",
+     "row": 1,
+     "start": 1,
+     "count": 2,
+     "price": 2170000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L23",
+     "section": "103",
+     "row": 1,
+     "start": 1,
+     "count": 2,
+     "price": 1340000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L24",
+     "section": "101",
+     "row": 1,
+     "start": 4,
+     "count": 2,
+     "price": 2360000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-winter-L25",
+     "section": "206",
+     "row": 1,
+     "start": 4,
+     "count": 2,
+     "price": 630000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L26",
+     "section": "104",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 1340000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L27",
+     "section": "106",
+     "row": 3,
+     "start": 1,
+     "count": 2,
+     "price": 1360000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L28",
+     "section": "105",
+     "row": 2,
+     "start": 1,
+     "count": 2,
+     "price": 1310000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L29",
+     "section": "106",
+     "row": 3,
+     "start": 4,
+     "count": 2,
+     "price": 1270000,
+     "type": "accessible"
+    },
+    {
+     "id": "ev-winter-L30",
+     "section": "102",
+     "row": 3,
+     "start": 3,
+     "count": 2,
+     "price": 1210000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L31",
+     "section": "101",
+     "row": 3,
+     "start": 2,
+     "count": 3,
+     "price": 1240000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L32",
+     "section": "107",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 2550000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-winter-L33",
+     "section": "FL-C",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 2130000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L34",
+     "section": "FL-A",
+     "row": 1,
+     "start": 2,
+     "count": 4,
+     "price": 4430000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-winter-L35",
+     "section": "102",
+     "row": 2,
+     "start": 2,
+     "count": 4,
+     "price": 1350000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L36",
+     "section": "FL-C",
+     "row": 1,
+     "start": 4,
+     "count": 2,
+     "price": 2350000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L37",
+     "section": "105",
+     "row": 3,
+     "start": 1,
+     "count": 4,
+     "price": 1290000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L38",
+     "section": "FL-B",
+     "row": 1,
+     "start": 1,
+     "count": 2,
+     "price": 2160000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L39",
+     "section": "101",
+     "row": 2,
+     "start": 2,
+     "count": 2,
+     "price": 1340000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L40",
+     "section": "204",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 600000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-winter-L41",
+     "section": "103",
+     "row": 2,
+     "start": 4,
+     "count": 2,
+     "price": 1370000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L42",
+     "section": "103",
+     "row": 3,
+     "start": 3,
+     "count": 2,
+     "price": 1310000,
+     "type": "accessible"
+    },
+    {
+     "id": "ev-winter-L43",
+     "section": "205",
+     "row": 2,
+     "start": 1,
+     "count": 2,
+     "price": 550000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L44",
+     "section": "FL-A",
+     "row": 2,
+     "start": 4,
+     "count": 3,
+     "price": 2280000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L45",
+     "section": "206",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 590000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L46",
+     "section": "204",
+     "row": 2,
+     "start": 1,
+     "count": 2,
+     "price": 610000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L47",
+     "section": "FL-B",
+     "row": 3,
+     "start": 2,
+     "count": 4,
+     "price": 4210000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-winter-L48",
+     "section": "107",
+     "row": 1,
+     "start": 2,
+     "count": 4,
+     "price": 2570000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-winter-L49",
+     "section": "204",
+     "row": 2,
+     "start": 3,
+     "count": 3,
+     "price": 560000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L50",
+     "section": "105",
+     "row": 1,
+     "start": 2,
+     "count": 3,
+     "price": 1430000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L51",
+     "section": "201",
+     "row": 1,
+     "start": 2,
+     "count": 4,
+     "price": 610000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-winter-L52",
+     "section": "106",
+     "row": 1,
+     "start": 4,
+     "count": 2,
+     "price": 1270000,
+     "type": "standard"
+    }
+   ],
+   "description": "Chương trình hòa nhạc Giáng sinh với các tác phẩm cổ điển và bản phối mới. Khách vui lòng vào chỗ trước giờ diễn 15 phút.",
+   "venueId": "sky-arena",
+   "sellMode": "listing",
+   "purchaseLimit": 4,
+   "priceFrom": 550000
+  },
+  {
+   "id": "ev-esports",
+   "title": "Chung kết Esports Cup",
+   "subtitle": "Bo5 · Tường thuật trực tiếp",
+   "category": "esports",
+   "date": "2027-01-23",
+   "time": "14:00",
+   "venue": "Sky Arena",
+   "city": "TP.HCM",
+   "colors": [
+    "#1B5E20",
+    "#C6FF00"
+   ],
+   "listings": [
+    {
+     "id": "ev-esports-L01",
+     "section": "207",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 480000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L02",
+     "section": "103",
+     "row": 2,
+     "start": 2,
+     "count": 3,
+     "price": 1080000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L03",
+     "section": "101",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 1030000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L04",
+     "section": "106",
+     "row": 3,
+     "start": 2,
+     "count": 2,
+     "price": 940000,
+     "type": "accessible"
+    },
+    {
+     "id": "ev-esports-L05",
+     "section": "201",
+     "row": 1,
+     "start": 1,
+     "count": 4,
+     "price": 500000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L06",
+     "section": "105",
+     "row": 2,
+     "start": 2,
+     "count": 2,
+     "price": 990000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L07",
+     "section": "203",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 440000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L08",
+     "section": "208",
+     "row": 1,
+     "start": 2,
+     "count": 2,
+     "price": 480000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L09",
+     "section": "102",
+     "row": 1,
+     "start": 2,
+     "count": 3,
+     "price": 990000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L10",
+     "section": "209",
+     "row": 2,
+     "start": 3,
+     "count": 3,
+     "price": 490000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L11",
+     "section": "208",
+     "row": 2,
+     "start": 1,
+     "count": 3,
+     "price": 430000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L12",
+     "section": "FL-A",
+     "row": 2,
+     "start": 2,
+     "count": 2,
+     "price": 3150000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-esports-L13",
+     "section": "104",
+     "row": 1,
+     "start": 4,
+     "count": 2,
+     "price": 1110000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L14",
+     "section": "107",
+     "row": 3,
+     "start": 1,
+     "count": 3,
+     "price": 1980000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-esports-L15",
+     "section": "103",
+     "row": 1,
+     "start": 2,
+     "count": 4,
+     "price": 1020000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L16",
+     "section": "201",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 470000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L17",
+     "section": "106",
+     "row": 3,
+     "start": 4,
+     "count": 2,
+     "price": 1070000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L18",
+     "section": "204",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 450000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L19",
+     "section": "209",
+     "row": 1,
+     "start": 2,
+     "count": 4,
+     "price": 500000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L20",
+     "section": "207",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 500000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L21",
+     "section": "206",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 470000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L22",
+     "section": "204",
+     "row": 1,
+     "start": 3,
+     "count": 2,
+     "price": 470000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L23",
+     "section": "104",
+     "row": 3,
+     "start": 1,
+     "count": 2,
+     "price": 1030000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L24",
+     "section": "205",
+     "row": 1,
+     "start": 1,
+     "count": 4,
+     "price": 450000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L25",
+     "section": "FL-A",
+     "row": 1,
+     "start": 5,
+     "count": 2,
+     "price": 1830000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L26",
+     "section": "101",
+     "row": 3,
+     "start": 1,
+     "count": 2,
+     "price": 1970000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-esports-L27",
+     "section": "FL-B",
+     "row": 1,
+     "start": 2,
+     "count": 5,
+     "price": 1720000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L28",
+     "section": "107",
+     "row": 1,
+     "start": 1,
+     "count": 2,
+     "price": 1850000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-esports-L29",
+     "section": "105",
+     "row": 1,
+     "start": 1,
+     "count": 2,
+     "price": 1030000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L30",
+     "section": "FL-A",
+     "row": 1,
+     "start": 3,
+     "count": 2,
+     "price": 1690000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L31",
+     "section": "206",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 490000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L32",
+     "section": "FL-B",
+     "row": 2,
+     "start": 2,
+     "count": 2,
+     "price": 1630000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L33",
+     "section": "103",
+     "row": 3,
+     "start": 1,
+     "count": 3,
+     "price": 980000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L34",
+     "section": "FL-B",
+     "row": 3,
+     "start": 3,
+     "count": 2,
+     "price": 1660000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L35",
+     "section": "102",
+     "row": 2,
+     "start": 4,
+     "count": 2,
+     "price": 1010000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-esports-L36",
+     "section": "106",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 1100000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-esports-L37",
+     "section": "FL-C",
+     "row": 1,
+     "start": 2,
+     "count": 4,
+     "price": 3030000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-esports-L38",
+     "section": "103",
+     "row": 3,
+     "start": 4,
+     "count": 2,
+     "price": 1030000,
+     "type": "accessible"
+    },
+    {
+     "id": "ev-esports-L39",
+     "section": "102",
+     "row": 3,
+     "start": 2,
+     "count": 2,
+     "price": 960000,
+     "type": "accessible"
+    },
+    {
+     "id": "ev-esports-L40",
+     "section": "205",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 460000,
+     "type": "resale"
+    }
+   ],
+   "description": "Trận chung kết giữa hai đội mạnh nhất mùa giải, kèm khu trải nghiệm thiết bị và giao lưu tuyển thủ sau trận.",
+   "venueId": "sky-arena",
+   "sellMode": "listing",
+   "purchaseLimit": 4,
+   "priceFrom": 430000
+  },
+  {
+   "id": "ev-hoops",
+   "title": "Bóng rổ: Saigon Owls vs Hanoi Bears",
+   "subtitle": "Vòng bảng · Mùa giải 2026–27",
+   "category": "sports",
+   "date": "2027-02-06",
+   "time": "19:00",
+   "venue": "Sky Arena",
+   "city": "TP.HCM",
+   "colors": [
+    "#E65100",
+    "#FFD54F"
+   ],
+   "listings": [
+    {
+     "id": "ev-hoops-L01",
+     "section": "206",
+     "row": 2,
+     "start": 3,
+     "count": 3,
+     "price": 390000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L02",
+     "section": "102",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 810000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L03",
+     "section": "FL-B",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 2500000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-hoops-L04",
+     "section": "208",
+     "row": 2,
+     "start": 2,
+     "count": 2,
+     "price": 390000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L05",
+     "section": "208",
+     "row": 1,
+     "start": 2,
+     "count": 4,
+     "price": 380000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L06",
+     "section": "107",
+     "row": 3,
+     "start": 1,
+     "count": 2,
+     "price": 850000,
+     "type": "accessible"
+    },
+    {
+     "id": "ev-hoops-L07",
+     "section": "FL-A",
+     "row": 1,
+     "start": 1,
+     "count": 2,
+     "price": 1510000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L08",
+     "section": "201",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 390000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L09",
+     "section": "206",
+     "row": 1,
+     "start": 4,
+     "count": 2,
+     "price": 380000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L10",
+     "section": "202",
+     "row": 1,
+     "start": 3,
+     "count": 2,
+     "price": 400000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L11",
+     "section": "205",
+     "row": 2,
+     "start": 2,
+     "count": 2,
+     "price": 380000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L12",
+     "section": "209",
+     "row": 1,
+     "start": 1,
+     "count": 3,
+     "price": 370000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L13",
+     "section": "105",
+     "row": 1,
+     "start": 3,
+     "count": 2,
+     "price": 870000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L14",
+     "section": "FL-A",
+     "row": 2,
+     "start": 3,
+     "count": 2,
+     "price": 1450000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L15",
+     "section": "207",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 350000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L16",
+     "section": "102",
+     "row": 1,
+     "start": 1,
+     "count": 5,
+     "price": 910000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L17",
+     "section": "102",
+     "row": 3,
+     "start": 1,
+     "count": 2,
+     "price": 1590000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-hoops-L18",
+     "section": "103",
+     "row": 1,
+     "start": 1,
+     "count": 4,
+     "price": 810000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L19",
+     "section": "107",
+     "row": 2,
+     "start": 2,
+     "count": 2,
+     "price": 830000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L20",
+     "section": "204",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 360000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L21",
+     "section": "104",
+     "row": 3,
+     "start": 2,
+     "count": 2,
+     "price": 870000,
+     "type": "accessible"
+    },
+    {
+     "id": "ev-hoops-L22",
+     "section": "106",
+     "row": 3,
+     "start": 3,
+     "count": 2,
+     "price": 810000,
+     "type": "accessible"
+    },
+    {
+     "id": "ev-hoops-L23",
+     "section": "FL-C",
+     "row": 2,
+     "start": 1,
+     "count": 6,
+     "price": 1440000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L24",
+     "section": "204",
+     "row": 1,
+     "start": 3,
+     "count": 3,
+     "price": 380000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L25",
+     "section": "106",
+     "row": 1,
+     "start": 2,
+     "count": 4,
+     "price": 850000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L26",
+     "section": "105",
+     "row": 2,
+     "start": 3,
+     "count": 3,
+     "price": 820000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L27",
+     "section": "204",
+     "row": 1,
+     "start": 1,
+     "count": 2,
+     "price": 360000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L28",
+     "section": "202",
+     "row": 2,
+     "start": 1,
+     "count": 3,
+     "price": 380000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L29",
+     "section": "103",
+     "row": 3,
+     "start": 1,
+     "count": 4,
+     "price": 840000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L30",
+     "section": "205",
+     "row": 1,
+     "start": 1,
+     "count": 4,
+     "price": 370000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L31",
+     "section": "207",
+     "row": 1,
+     "start": 3,
+     "count": 2,
+     "price": 380000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L32",
+     "section": "FL-C",
+     "row": 3,
+     "start": 2,
+     "count": 3,
+     "price": 1430000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L33",
+     "section": "FL-B",
+     "row": 3,
+     "start": 1,
+     "count": 6,
+     "price": 1510000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L34",
+     "section": "201",
+     "row": 2,
+     "start": 1,
+     "count": 5,
+     "price": 390000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L35",
+     "section": "104",
+     "row": 1,
+     "start": 3,
+     "count": 2,
+     "price": 850000,
+     "type": "resale"
+    },
+    {
+     "id": "ev-hoops-L36",
+     "section": "101",
+     "row": 2,
+     "start": 1,
+     "count": 3,
+     "price": 1540000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-hoops-L37",
+     "section": "107",
+     "row": 1,
+     "start": 3,
+     "count": 3,
+     "price": 1510000,
+     "type": "vip"
+    },
+    {
+     "id": "ev-hoops-L38",
+     "section": "FL-C",
+     "row": 1,
+     "start": 3,
+     "count": 2,
+     "price": 1460000,
+     "type": "resale"
+    }
+   ],
+   "description": "Trận đấu vòng bảng với màn biểu diễn giữa hiệp và mini game cho khán giả. Hai đội là đội giả lập dùng cho bản prototype.",
+   "venueId": "sky-arena",
+   "sellMode": "listing",
+   "purchaseLimit": 4,
+   "priceFrom": 350000
+  }
+ ]
+}

@@ -2,8 +2,7 @@ package io.github.sotsuba.yotsubastp.ui
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import io.github.sotsuba.yotsubastp.data.mock.DefaultStadium
-import io.github.sotsuba.yotsubastp.data.mock.MockInventory
+import io.github.sotsuba.yotsubastp.data.EventData
 import io.github.sotsuba.yotsubastp.model.SeatId
 import io.github.sotsuba.yotsubastp.model.SeatStatus
 import io.github.sotsuba.yotsubastp.model.StadiumLayout
@@ -14,14 +13,15 @@ import io.github.sotsuba.yotsubastp.selection.SeatSelection
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class StadiumViewModel @JvmOverloads constructor(
+class StadiumViewModel(
     private val saved: SavedStateHandle,
-    layout: StadiumLayout = DefaultStadium.layout(),
+    data: EventData,
 ) : ViewModel() {
-    private val statuses = MockInventory(layout)
+    private val layout = data.layout
+    private val statuses = data.offers.mapValues { it.value.status }
 
     private val _uiState = MutableStateFlow(
-        UiState(layout, statuses, restoreSelection(layout), restoreFilter(layout)),
+        UiState(layout, data.offers, restoreSelection(layout), restoreFilter(layout)),
     )
     val uiState: StateFlow<UiState> = _uiState
 
