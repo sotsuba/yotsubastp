@@ -16,6 +16,13 @@ data class Viewport(val scale: Float, val offsetX: Float, val offsetY: Float) {
 
     fun screenToWorld(p: ScreenPoint) = WorldPoint((p.x - offsetX) / scale, (p.y - offsetY) / scale)
 
+    /** Linear blend towards [target]: t = 0 gives this, t = 1 gives [target]. */
+    fun lerp(target: Viewport, t: Float) = Viewport(
+        scale + (target.scale - scale) * t,
+        offsetX + (target.offsetX - offsetX) * t,
+        offsetY + (target.offsetY - offsetY) * t,
+    )
+
     fun panBy(dx: Float, dy: Float) = copy(offsetX = offsetX + dx, offsetY = offsetY + dy)
 
     /**

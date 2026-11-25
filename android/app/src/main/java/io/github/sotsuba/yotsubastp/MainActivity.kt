@@ -43,6 +43,7 @@ class MainActivity : AppCompatActivity() {
                 Rejection.UNKNOWN_SEAT, null -> Unit
             }
         }
+        findViewById<View>(R.id.resetView).setOnClickListener { mapView.resetViewport() }
         val zoneChips = findViewById<ChipGroup>(R.id.zoneChips)
         val chipIds = buildZoneChips(zoneChips, viewModel.uiState.value.layout.zones)
         // Filter bar (chips + search) overlays the map top: fit and pan limits use the area below it.

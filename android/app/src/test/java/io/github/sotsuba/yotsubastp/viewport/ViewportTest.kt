@@ -25,6 +25,22 @@ class ViewportTest {
         assertEquals(28f, s.y, eps)
     }
 
+    @Test fun lerpEndpointsAndMidpoint() {
+        val a = Viewport(1f, 10f, 20f)
+        val b = Viewport(3f, -30f, 60f)
+        val start = a.lerp(b, 0f)
+        val end = a.lerp(b, 1f)
+        val mid = a.lerp(b, 0.5f)
+        assertEquals(a.scale, start.scale, eps)
+        assertEquals(a.offsetX, start.offsetX, eps)
+        assertEquals(b.scale, end.scale, eps)
+        assertEquals(b.offsetX, end.offsetX, eps)
+        assertEquals(b.offsetY, end.offsetY, eps)
+        assertEquals(2f, mid.scale, eps)
+        assertEquals(-10f, mid.offsetX, eps)
+        assertEquals(40f, mid.offsetY, eps)
+    }
+
     private fun assertCenteredAndVisible(vp: Viewport, viewW: Float, viewH: Float, world: WorldRect, padding: Float) {
         val tl = vp.worldToScreen(WorldPoint(world.left, world.top))
         val br = vp.worldToScreen(WorldPoint(world.right, world.bottom))

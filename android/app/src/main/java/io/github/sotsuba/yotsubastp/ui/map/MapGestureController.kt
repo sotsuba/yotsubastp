@@ -85,6 +85,18 @@ class MapGestureController(context: Context, private val host: Host) {
         zoomAnimator?.cancel()
     }
 
+    /** Animates from the current viewport to [target]; any touch on the map cancels it (see [onTouchEvent]). */
+    fun animateTo(target: Viewport) {
+        val start = host.viewport ?: return
+        cancelAnimation()
+        zoomAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = RESET_ANIM_MS
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { host.updateViewport(start.lerp(target, it.animatedValue as Float)) }
+            start()
+        }
+    }
+
     private fun animateZoom(focus: ScreenPoint, factor: Float) {
         val start = host.viewport ?: return
         val min = host.minScale
@@ -107,5 +119,6 @@ class MapGestureController(context: Context, private val host: Host) {
     private companion object {
         const val DOUBLE_TAP_FACTOR = 2f
         const val ZOOM_ANIM_MS = 250L
+        const val RESET_ANIM_MS = 300L
     }
 }
