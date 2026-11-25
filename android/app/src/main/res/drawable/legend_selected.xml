@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Selected seat on the map: green fill + outline. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+    <path
+        android:fillColor="@color/map_seat_selected"
+        android:pathData="M1,1h14v14h-14z"
+        android:strokeWidth="1.5"
+        android:strokeColor="@color/map_seat_outline" />
+</vector>
