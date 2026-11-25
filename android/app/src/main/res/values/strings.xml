@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">YotsubaSTP</string>
+    <string name="app_name" translatable="false">YotsubaSTP</string>
     <string name="seat_booked">This seat is already booked</string>
     <string name="seat_locked">This seat is temporarily locked</string>
     <plurals name="seat_limit_reached">
@@ -33,17 +33,26 @@
     <string name="reset_view">Reset map view</string>
     <string name="zoom_in">Zoom in</string>
     <string name="zoom_out">Zoom out</string>
-    <string name="price_range_label">Price: %1$s – %2$s VND</string>
+    <string name="price_range_label">Price: %1$s – %2$s</string>
     <string name="price_slider_desc">Price range filter</string>
     <string name="selection_chip">Section %1$s · Row %2$d · Seat %3$d</string>
     <string name="hold_seats">Hold seats</string>
     <string name="hold_not_available">Holding seats is not available yet (demo)</string>
     <plurals name="sheet_summary">
-        <item quantity="one">%1$d seat · %2$s VND</item>
-        <item quantity="other">%1$d seats · %2$s VND</item>
+        <item quantity="one">%1$d seat · %2$s</item>
+        <item quantity="other">%1$d seats · %2$s</item>
     </plurals>
     <string name="sheet_empty">Tap seats on the map to select them</string>
-    <string name="sheet_item_detail">%1$s · %2$s VND</string>
+    <string name="sheet_item_detail">%1$s · %2$s</string>
     <string name="sheet_locate_desc">Locate seat %1$s on the map</string>
     <string name="sheet_remove_desc">Remove seat %1$s</string>
+    <string name="zone_floor">Floor</string>
+    <string name="zone_lower">Lower tier</string>
+    <string name="zone_upper">Upper tier</string>
+    <string name="event_switch_desc">%1$s. Change event</string>
+    <string name="event_info">Event details</string>
+    <string name="my_tickets">My tickets</string>
+    <string name="events_title">Events</string>
+    <string name="back">Back</string>
+    <string name="coming_soon">This screen is coming in a later step of the demo.</string>
 </resources>

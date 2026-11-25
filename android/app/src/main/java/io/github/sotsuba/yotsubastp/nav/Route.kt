@@ -1,0 +1,72 @@
+package io.github.sotsuba.yotsubastp.nav
+
+/**
+ * Screens of the app. The seat map is the hub: it is the root of the back stack and every other screen is opened
+ * from it and pops back to it. Pure Kotlin; [encode]/[decode] carry a route in a fragment's arguments.
+ */
+sealed interface Route {
+    data class SeatMap(val eventId: String) : Route
+    data object Events : Route
+    data class EventDetail(val eventId: String) : Route
+    data object Tickets : Route
+
+    fun encode(): String = when (this) {
+        is SeatMap -> "$MAP:$eventId"
+        Events -> EVENTS
+        is EventDetail -> "$DETAIL:$eventId"
+        Tickets -> TICKETS
+    }
+
+    companion object {
+        private const val MAP = "map"
+        private const val EVENTS = "events"
+        private const val DETAIL = "detail"
+        private const val TICKETS = "tickets"
+
+        fun decode(value: String): Route? {
+            val name = value.substringBefore(':')
+            val arg = value.substringAfter(':', "")
+            return when (name) {
+                MAP -> arg.takeIf { it.isNotEmpty() }?.let(::SeatMap)
+                DETAIL -> arg.takeIf { it.isNotEmpty() }?.let(::EventDetail)
+                EVENTS -> Events.takeIf { arg.isEmpty() }
+                TICKETS -> Tickets.takeIf { arg.isEmpty() }
+                else -> null
+            }
+        }
+    }
+}
+
+/** What the navigator does with the back stack. */
+sealed interface NavOp {
+    /** Open [route] on top of the current screen; back returns to it. */
+    data class Push(val route: Route) : NavOp
+
+    /** Drop every screen above the map and show [map] (switching event, or after a purchase). */
+    data class ResetTo(val map: Route.SeatMap) : NavOp
+
+    /** Nothing to do (e.g. the screen is already on top: a double tap must not stack it twice). */
+    data object None : NavOp
+}
+
+/** What system back does on the seat map. */
+enum class MapBack { COLLAPSE_SHEET, EXIT }
+
+object NavRules {
+    /** Cold start: the map of the last chosen event, or the featured event the first time (or if it no longer exists). */
+    fun start(remembered: String?, eventIds: Collection<String>, featuredId: String): Route.SeatMap =
+        Route.SeatMap(remembered?.takeIf { it in eventIds } ?: featuredId)
+
+    /** Opening [target] while [current] is on top. A map route always resets the stack: the map is never stacked. */
+    fun open(current: Route?, target: Route): NavOp = when {
+        target is Route.SeatMap -> NavOp.ResetTo(target)
+        target == current -> NavOp.None
+        else -> NavOp.Push(target)
+    }
+
+    /** After a purchase the stack is cleared to the map of the event bought for. */
+    fun afterPurchase(eventId: String): NavOp = NavOp.ResetTo(Route.SeatMap(eventId))
+
+    /** Back on the map collapses an expanded sheet first, then leaves the app. */
+    fun backOnMap(sheetExpanded: Boolean): MapBack = if (sheetExpanded) MapBack.COLLAPSE_SHEET else MapBack.EXIT
+}
