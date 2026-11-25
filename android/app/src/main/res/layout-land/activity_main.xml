@@ -20,7 +20,7 @@
         android:id="@+id/topOverlay"
         android:layout_width="300dp"
         android:layout_height="match_parent"
-        android:background="@color/sheet_background"
+        android:background="@color/md_surface_container_low"
         android:clipToPadding="false"
         android:orientation="vertical">
 
@@ -50,10 +50,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="8dp"
                 android:layout_marginTop="4dp"
-                android:background="@drawable/legend_background"
+                android:background="@drawable/bg_search_field"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="12dp">
+                android:paddingStart="16dp"
+                android:paddingEnd="4dp">
 
                 <EditText
                     android:id="@+id/seatSearch"
@@ -63,15 +64,15 @@
                     android:autofillHints="@null"
                     android:background="@null"
                     android:drawableStart="@drawable/ic_search"
-                    android:drawablePadding="8dp"
+                    android:drawablePadding="10dp"
                     android:hint="@string/filter_search_hint"
                     android:imeOptions="actionSearch|flagNoExtractUi"
                     android:importantForAutofill="no"
                     android:inputType="textCapCharacters|textNoSuggestions"
                     android:maxLines="1"
                     android:minHeight="48dp"
-                    android:textColor="@color/legend_text"
-                    android:textColorHint="@color/map_label"
+                    android:textColor="@color/md_on_surface"
+                    android:textColorHint="@color/md_on_surface_variant"
                     android:textSize="14sp" />
 
                 <Button
@@ -81,7 +82,6 @@
                     android:layout_height="wrap_content"
                     android:minHeight="48dp"
                     android:text="@string/filter_clear"
-                    android:textColor="@color/legend_text"
                     android:visibility="gone" />
             </LinearLayout>
 
@@ -101,7 +101,7 @@
                     android:layout_height="48dp"
                     android:layout_gravity="top|end"
                     android:layout_margin="8dp"
-                    android:background="@drawable/legend_background"
+                    android:background="@drawable/bg_overlay_card"
                     android:contentDescription="@string/reset_view"
                     android:src="@drawable/ic_reset_view" />
             </FrameLayout>
@@ -112,6 +112,7 @@
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/mapArea"
         android:layout_width="0dp"
+        android:background="@color/map_background"
         android:layout_height="match_parent"
         android:layout_weight="1">
 
@@ -138,8 +139,8 @@
             android:layout_width="match_parent"
             android:layout_height="72dp"
             android:gravity="center_vertical"
-            android:paddingHorizontal="16dp"
-            android:textColor="@color/legend_text"
+            android:paddingHorizontal="20dp"
+            android:textColor="@color/md_on_surface"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -147,10 +148,10 @@
             android:id="@+id/sheetEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="16dp"
+            android:paddingHorizontal="20dp"
             android:paddingBottom="16dp"
             android:text="@string/sheet_empty"
-            android:textColor="@color/map_label"
+            android:textColor="@color/md_on_surface_variant"
             android:textSize="14sp" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -166,10 +167,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:background="@drawable/legend_background"
+        android:background="@drawable/bg_overlay_card"
         android:padding="16dp"
         android:text="@string/filter_empty"
-        android:textColor="@color/legend_text"
+        android:textColor="@color/md_on_surface"
         android:textSize="16sp"
         android:visibility="gone" />
 

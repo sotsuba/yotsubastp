@@ -1,6 +1,7 @@
 package io.github.sotsuba.yotsubastp.selection
 
 import io.github.sotsuba.yotsubastp.fixtures.TinyLayout
+import io.github.sotsuba.yotsubastp.model.SeatStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -8,7 +9,22 @@ import org.junit.Test
 
 class FilterStateTest {
     private val seats = TinyLayout.layout().seats // left: L-1..L-6, right: R-1..R-6
-    private fun FilterState.labels() = seats.filter(::matches).map { it.label }
+    private fun FilterState.labels(status: SeatStatus = SeatStatus.AVAILABLE) =
+        seats.filter { matches(it, status) }.map { it.label }
+
+    @Test fun hiddenStatusMissesOnlyThatStatus() {
+        val f = FilterState(hiddenStatuses = setOf(SeatStatus.BOOKED))
+        assertFalse(f.isEmpty)
+        assertTrue(f.labels(SeatStatus.BOOKED).isEmpty())
+        assertEquals(12, f.labels(SeatStatus.AVAILABLE).size)
+        assertEquals(12, f.labels(SeatStatus.LOCKED).size)
+    }
+
+    @Test fun hiddenStatusCombinesWithZoneAndQuery() {
+        val f = FilterState(zoneId = "left", query = "-1", hiddenStatuses = setOf(SeatStatus.LOCKED))
+        assertEquals(listOf("L-1"), f.labels(SeatStatus.AVAILABLE))
+        assertTrue(f.labels(SeatStatus.LOCKED).isEmpty())
+    }
 
     @Test fun emptyFilterMatchesEverySeat() {
         assertTrue(FilterState().isEmpty)

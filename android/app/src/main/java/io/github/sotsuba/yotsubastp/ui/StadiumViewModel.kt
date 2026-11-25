@@ -40,6 +40,11 @@ class StadiumViewModel @JvmOverloads constructor(
 
     fun setQuery(query: String) = updateFilter { it.copy(query = query) }
 
+    /** Legend toggle: hides (dims) or shows seats with [status]. Selected seats stay full color. */
+    fun toggleStatus(status: SeatStatus) = updateFilter {
+        it.copy(hiddenStatuses = if (status in it.hiddenStatuses) it.hiddenStatuses - status else it.hiddenStatuses + status)
+    }
+
     fun clearFilter() = updateFilter { FilterState() }
 
     private fun updateFilter(change: (FilterState) -> FilterState) {
@@ -48,12 +53,14 @@ class StadiumViewModel @JvmOverloads constructor(
         if (filter == state.filter) return
         saved[KEY_ZONE] = filter.zoneId
         saved[KEY_QUERY] = filter.query
+        saved[KEY_HIDDEN] = ArrayList(filter.hiddenStatuses.map { it.name })
         _uiState.value = state.copy(filter = filter)
     }
 
     private fun restoreFilter(layout: StadiumLayout): FilterState {
         val zone = saved.get<String>(KEY_ZONE)?.takeIf { z -> layout.zones.any { it.id == z } }
-        return FilterState(zone, saved.get<String>(KEY_QUERY).orEmpty())
+        val hidden = saved.get<ArrayList<String>>(KEY_HIDDEN).orEmpty()
+        return FilterState(zone, saved.get<String>(KEY_QUERY).orEmpty(), SeatStatus.entries.filterTo(HashSet()) { it.name in hidden })
     }
 
     private fun restoreSelection(layout: StadiumLayout): Set<SeatId> {
@@ -65,5 +72,6 @@ class StadiumViewModel @JvmOverloads constructor(
         const val KEY_SELECTED = "selected"
         const val KEY_ZONE = "filter_zone"
         const val KEY_QUERY = "filter_query"
+        const val KEY_HIDDEN = "filter_hidden_statuses"
     }
 }

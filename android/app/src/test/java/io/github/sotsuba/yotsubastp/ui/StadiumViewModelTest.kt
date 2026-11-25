@@ -77,6 +77,34 @@ class StadiumViewModelTest {
         assertEquals(FilterState(null, "1"), vm(saved).uiState.value.filter)
     }
 
+    @Test fun hiddenStatusDimsSeatsLeavesSelectionAndClearResets() {
+        val vm = vm()
+        val state0 = vm.uiState.value
+        val picked = state0.statuses.filterValues { it == SeatStatus.AVAILABLE }.keys.take(2).onEach { vm.toggle(it) }.toSet()
+        val booked = state0.statuses.count { it.value == SeatStatus.BOOKED }
+
+        vm.toggleStatus(SeatStatus.BOOKED)
+        assertEquals(setOf(SeatStatus.BOOKED), vm.uiState.value.filter.hiddenStatuses)
+        assertEquals(state0.layout.seats.size - booked, vm.uiState.value.matchCount)
+        vm.toggleStatus(SeatStatus.AVAILABLE) // selected seats are AVAILABLE: still selected, still in the sheet
+        assertEquals(picked, vm.uiState.value.selectedIds)
+        assertEquals(picked, vm.uiState.value.selectedSeats.map { it.id }.toSet())
+
+        vm.toggleStatus(SeatStatus.BOOKED) // toggling again shows it
+        assertEquals(setOf(SeatStatus.AVAILABLE), vm.uiState.value.filter.hiddenStatuses)
+        vm.clearFilter()
+        assertTrue(vm.uiState.value.filter.isEmpty)
+        assertEquals(picked, vm.uiState.value.selectedIds)
+    }
+
+    @Test fun hiddenStatusesSurviveRecreation() {
+        val saved = SavedStateHandle()
+        vm(saved).toggleStatus(SeatStatus.LOCKED)
+        assertEquals(setOf(SeatStatus.LOCKED), vm(saved).uiState.value.filter.hiddenStatuses)
+        saved["filter_hidden_statuses"] = arrayListOf("NOT_A_STATUS", "BOOKED")
+        assertEquals(setOf(SeatStatus.BOOKED), vm(saved).uiState.value.filter.hiddenStatuses)
+    }
+
     @Test fun selectionSurvivesRecreationThroughSavedState() {
         val saved = SavedStateHandle()
         val first = vm(saved)

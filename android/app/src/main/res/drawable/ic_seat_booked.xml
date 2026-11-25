@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Booked seat (MapRenderer): gray fill, dark cross. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp"
+    android:height="18dp"
+    android:viewportWidth="18"
+    android:viewportHeight="18">
+    <path
+        android:fillColor="@color/map_seat_booked"
+        android:pathData="M5,2h8a3,3 0,0 1,3 3v8a3,3 0,0 1,-3 3h-8a3,3 0,0 1,-3 -3v-8a3,3 0,0 1,3 -3z" />
+    <path
+        android:pathData="M6.3,6.3L11.7,11.7M11.7,6.3L6.3,11.7"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/map_seat_booked_mark"
+        android:strokeLineCap="round" />
+</vector>
