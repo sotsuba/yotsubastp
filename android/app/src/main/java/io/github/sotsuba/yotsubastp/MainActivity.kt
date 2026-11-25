@@ -1,6 +1,7 @@
 package io.github.sotsuba.yotsubastp
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -10,6 +11,10 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import io.github.sotsuba.yotsubastp.model.Zone
+import io.github.sotsuba.yotsubastp.model.ZoneId
 import io.github.sotsuba.yotsubastp.selection.Rejection
 import io.github.sotsuba.yotsubastp.ui.StadiumViewModel
 import io.github.sotsuba.yotsubastp.ui.map.StadiumMapView
@@ -35,8 +40,33 @@ class MainActivity : AppCompatActivity() {
                 Rejection.UNKNOWN_SEAT, null -> Unit
             }
         }
+        val zoneChips = findViewById<ChipGroup>(R.id.zoneChips)
+        val chipIds = buildZoneChips(zoneChips, viewModel.uiState.value.layout.zones)
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.uiState.collect(mapView::render) }
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    mapView.render(state)
+                    chipIds[state.filter.zoneId]?.let { if (zoneChips.checkedChipId != it) zoneChips.check(it) }
+                }
+            }
         }
+    }
+
+    /** Adds "All" + one chip per zone, wired to [StadiumViewModel.setZone]; returns zoneId (null = All) -> chip id. */
+    private fun buildZoneChips(group: ChipGroup, zones: List<Zone>): Map<ZoneId?, Int> {
+        val ids = HashMap<ZoneId?, Int>()
+        val entries = listOf<Pair<ZoneId?, String>>(null to getString(R.string.filter_all_zones)) +
+            zones.map { it.id to it.name }
+        for ((zoneId, name) in entries) {
+            val chip = Chip(this).apply {
+                id = View.generateViewId()
+                text = name
+                isCheckable = true
+                setOnClickListener { viewModel.setZone(zoneId) }
+            }
+            ids[zoneId] = chip.id
+            group.addView(chip)
+        }
+        return ids
     }
 }
