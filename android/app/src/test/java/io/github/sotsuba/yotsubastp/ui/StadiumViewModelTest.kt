@@ -1,9 +1,8 @@
 package io.github.sotsuba.yotsubastp.ui
 
 import androidx.lifecycle.SavedStateHandle
-import io.github.sotsuba.yotsubastp.model.PriceTable
+import io.github.sotsuba.yotsubastp.fixtures.TestCatalog
 import io.github.sotsuba.yotsubastp.model.SeatStatus
-import io.github.sotsuba.yotsubastp.model.ZoneCategory
 import io.github.sotsuba.yotsubastp.selection.FilterState
 import io.github.sotsuba.yotsubastp.selection.Rejection
 import org.junit.Assert.assertEquals
@@ -12,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StadiumViewModelTest {
-    private fun vm(saved: SavedStateHandle = SavedStateHandle()) = StadiumViewModel(saved)
+    private fun vm(saved: SavedStateHandle = SavedStateHandle()) = StadiumViewModel(saved, TestCatalog.featured())
     private fun StadiumViewModel.idWith(s: SeatStatus) = uiState.value.statuses.entries.first { it.value == s }.key
 
     @Test fun toggleTwiceRestoresStateAndLeavesOthersAlone() {
@@ -113,17 +112,18 @@ class StadiumViewModelTest {
         assertEquals(setOf(id), vm(saved).uiState.value.selectedIds)
     }
 
-    @Test fun selectedSeatsAreOrderedPricedAndTotalled() {
-        val vm = vm()
-        val layout = vm.uiState.value.layout
-        val avail = vm.uiState.value.statuses.filterValues { it == SeatStatus.AVAILABLE }.keys
+    @Test fun selectedSeatsAreOrderedPricedByTheirListingAndTotalled() {
+        val data = TestCatalog.featured()
+        val vm = StadiumViewModel(SavedStateHandle(), data)
+        val layout = data.layout
+        val avail = data.offers.filterValues { it.status == SeatStatus.AVAILABLE }.keys
         val picks = layout.zones.map { z -> layout.seats.first { it.zoneId == z.id && it.id in avail } }
         picks.reversed().forEach { vm.toggle(it.id) } // selected out of order
         val state = vm.uiState.value
-        assertEquals(picks.map { it.id }, state.selectedSeats.map { it.id })
-        val expected = layout.zones.sumOf { PriceTable.priceVnd(it.category) }
-        assertEquals(expected, state.totalVnd)
-        assertEquals(PriceTable.priceVnd(ZoneCategory.VIP), state.selectedSeats.first { it.zoneName == "VIP" }.priceVnd)
+        assertEquals(picks.map { it.id }, state.selectedSeats.map { it.id }) // layout order
+        assertEquals(picks.map { data.offers.getValue(it.id).priceVnd }, state.selectedSeats.map { it.priceVnd })
+        assertTrue(state.selectedSeats.all { it.priceVnd > 0 })
+        assertEquals(picks.sumOf { data.offers.getValue(it.id).priceVnd }, state.totalVnd)
     }
 
     @Test fun noDuplicatesAfterToggleFilterClearSequences() {

@@ -1,4 +1,4 @@
-package io.github.sotsuba.yotsubastp.data.mock
+package io.github.sotsuba.yotsubastp.fixtures
 
 import io.github.sotsuba.yotsubastp.layout.GridStand
 import io.github.sotsuba.yotsubastp.layout.buildStand
@@ -8,8 +8,8 @@ import io.github.sotsuba.yotsubastp.model.WorldRect
 import io.github.sotsuba.yotsubastp.model.Zone
 import io.github.sotsuba.yotsubastp.model.ZoneCategory
 
-/** The one layout the exam ships: 700 x 1000 portrait world, vertical field, 200 seats. */
-object DefaultStadium {
+/** Plain rectangular grid fixture (the old exam layout): 700 x 1000 portrait world, vertical field, 200 square seats. */
+object GridStadium {
     private const val PITCH = 40f
     private const val SEAT = 30f
 

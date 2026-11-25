@@ -15,12 +15,17 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import io.github.sotsuba.yotsubastp.data.CatalogParser
+import io.github.sotsuba.yotsubastp.data.EventData
 import io.github.sotsuba.yotsubastp.model.Zone
 import io.github.sotsuba.yotsubastp.model.ZoneId
 import io.github.sotsuba.yotsubastp.selection.Rejection
@@ -33,7 +38,9 @@ import java.text.NumberFormat
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
-    private val viewModel: StadiumViewModel by viewModels()
+    private val viewModel: StadiumViewModel by viewModels {
+        viewModelFactory { initializer { StadiumViewModel(createSavedStateHandle(), loadFeaturedEvent()) } }
+    }
     private lateinit var legend: LegendBinder
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -132,6 +139,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** The featured event of the bundled catalog (assets/data.json). A broken catalog is a build error: let it crash. */
+    private fun loadFeaturedEvent(): EventData {
+        val json = assets.open(CATALOG_ASSET).bufferedReader().use { it.readText() }
+        return EventData.featured(CatalogParser.parse(json))
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_LEGEND_EXPANDED, legend.expanded)
@@ -158,5 +171,6 @@ class MainActivity : AppCompatActivity() {
     private companion object {
         const val SHEET_MAX_FRACTION = 0.6f
         const val KEY_LEGEND_EXPANDED = "legend_expanded"
+        const val CATALOG_ASSET = "data.json"
     }
 }
