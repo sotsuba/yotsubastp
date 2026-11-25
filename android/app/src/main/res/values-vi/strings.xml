@@ -54,4 +54,46 @@
     <string name="events_title">Khám phá sự kiện</string>
     <string name="back">Quay lại</string>
     <string name="coming_soon">Màn hình này sẽ có ở bước sau của bản demo.</string>
+    <string name="events_greeting">Xin chào 👋</string>
+    <string name="events_search_hint">Tìm sự kiện, nghệ sĩ…</string>
+    <string name="events_search_clear">Xoá tìm kiếm</string>
+    <string name="events_empty">Không tìm thấy sự kiện phù hợp.</string>
+    <string name="category_all">Tất cả</string>
+    <string name="category_music">Âm nhạc</string>
+    <string name="category_sports">Thể thao</string>
+    <string name="category_theatre">Sân khấu</string>
+    <string name="category_esports">Esports</string>
+    <string name="event_place">%1$s, %2$s</string>
+    <string name="event_from">Từ %1$s</string>
+    <string name="event_owned">✓ Bạn đã có vé</string>
+    <string name="event_hot_tag">Phòng chờ · bốc thăm</string>
+    <plurals name="event_tickets_left">
+        <item quantity="other">%1$d vé</item>
+    </plurals>
+    <plurals name="event_almost_sold_out">
+        <item quantity="other">Sắp hết · %1$d vé</item>
+    </plurals>
+    <string name="upcoming_ticket">Vé sắp tới</string>
+    <string name="pass_label">Vé của bạn · %1$s</string>
+    <plurals name="pass_in_days">
+        <item quantity="other">còn %1$d ngày</item>
+    </plurals>
+    <string name="pass_tomorrow">ngày mai</string>
+    <string name="pass_today">hôm nay</string>
+    <string name="pass_past">đã diễn ra</string>
+    <string name="pass_gate">CỔNG %1$s</string>
+    <string name="pass_section">KHU</string>
+    <string name="pass_row">HÀNG</string>
+    <string name="pass_seat">GHẾ</string>
+    <string name="pass_desc">Vé %1$s, %2$s. Cổng %3$s, khu %4$s, hàng %5$d, ghế %6$d</string>
+    <string name="tickets_empty_title">Chưa có vé nào</string>
+    <string name="tickets_empty_body">Vé bạn mua sẽ hiện ở đây kèm mã QR.</string>
+    <string name="switch_event_title">Đổi sự kiện?</string>
+    <plurals name="switch_event_body">
+        <item quantity="other">%1$d ghế đang chọn cho %2$s sẽ bị bỏ chọn.</item>
+    </plurals>
+    <string name="switch_event_ok">Đổi</string>
+    <string name="cancel">Huỷ</string>
+    <string name="waiting_room_title">Phòng chờ</string>
+    <string name="skip_waiting_room">Bỏ qua phòng chờ (demo)</string>
 </resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginTop="8dp"
+    android:drawablePadding="6dp"
+    android:gravity="center_vertical"
+    android:textColor="@color/md_on_surface_variant"
+    android:textSize="14sp"
+    android:textStyle="bold"
+    app:drawableStartCompat="@drawable/ic_tickets"
+    app:drawableTint="@color/md_on_surface_variant"
+    xmlns:app="http://schemas.android.com/apk/res-auto" />

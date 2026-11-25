@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Darkens the bottom of the pass art so the date stays readable (prototype .mp-art i). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:centerY="0.3" android:startColor="#00000000" android:centerColor="#00000000" android:endColor="#8C000000" />
+</shape>

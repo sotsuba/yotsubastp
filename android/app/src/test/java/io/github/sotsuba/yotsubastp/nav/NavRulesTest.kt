@@ -54,7 +54,7 @@ class NavRulesTest {
 
     @Test
     fun `routes survive encode and decode`() {
-        listOf(Route.SeatMap("ev-a"), Route.Events, Route.EventDetail("ev-b"), Route.Tickets).forEach {
+        listOf(Route.SeatMap("ev-a"), Route.Events, Route.EventDetail("ev-b"), Route.Tickets, Route.WaitingRoom("ev-c")).forEach {
             assertEquals(it, Route.decode(it.encode()))
         }
     }
@@ -62,5 +62,33 @@ class NavRulesTest {
     @Test
     fun `malformed routes decode to null`() {
         listOf("", "map", "map:", "detail:", "events:x", "nope").forEach { assertNull(it, Route.decode(it)) }
+    }
+
+    @Test
+    fun `picking the event already on the map returns to it, even with seats selected`() {
+        assertEquals(Pick.Go(Route.SeatMap("ev-a")), NavRules.pick("ev-a", hot = false, mapEventId = "ev-a", selectedCount = 2))
+        assertEquals(Pick.Go(Route.SeatMap("ev-a")), NavRules.pick("ev-a", hot = true, mapEventId = "ev-a", selectedCount = 1))
+    }
+
+    @Test
+    fun `switching event without a selection goes straight there`() {
+        assertEquals(Pick.Go(Route.SeatMap("ev-b")), NavRules.pick("ev-b", hot = false, mapEventId = "ev-a", selectedCount = 0))
+    }
+
+    @Test
+    fun `switching event with seats selected asks first`() {
+        assertEquals(Pick.Confirm(Route.SeatMap("ev-b")), NavRules.pick("ev-b", hot = false, mapEventId = "ev-a", selectedCount = 2))
+    }
+
+    @Test
+    fun `hot events go through the waiting room, after the confirmation when needed`() {
+        assertEquals(Pick.Go(Route.WaitingRoom("ev-hot")), NavRules.pick("ev-hot", hot = true, mapEventId = "ev-a", selectedCount = 0))
+        assertEquals(Pick.Confirm(Route.WaitingRoom("ev-hot")), NavRules.pick("ev-hot", hot = true, mapEventId = "ev-a", selectedCount = 3))
+    }
+
+    @Test
+    fun `the waiting room is pushed and leaving it opens the map fresh`() {
+        assertEquals(NavOp.Push(Route.WaitingRoom("ev-hot")), NavRules.open(Route.Events, Route.WaitingRoom("ev-hot")))
+        assertEquals(NavOp.ResetTo(Route.SeatMap("ev-hot")), NavRules.open(Route.WaitingRoom("ev-hot"), Route.SeatMap("ev-hot")))
     }
 }

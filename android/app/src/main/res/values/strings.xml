@@ -55,4 +55,50 @@
     <string name="events_title">Events</string>
     <string name="back">Back</string>
     <string name="coming_soon">This screen is coming in a later step of the demo.</string>
+    <string name="events_greeting">Hello 👋</string>
+    <string name="events_search_hint">Search events, artists…</string>
+    <string name="events_search_clear">Clear search</string>
+    <string name="events_empty">No matching events.</string>
+    <string name="category_all">All</string>
+    <string name="category_music">Music</string>
+    <string name="category_sports">Sports</string>
+    <string name="category_theatre">Theatre</string>
+    <string name="category_esports">Esports</string>
+    <string name="event_place">%1$s, %2$s</string>
+    <string name="event_from">From %1$s</string>
+    <string name="event_owned">✓ You have a ticket</string>
+    <string name="event_hot_tag">Waiting room · draw</string>
+    <plurals name="event_tickets_left">
+        <item quantity="one">%1$d ticket</item>
+        <item quantity="other">%1$d tickets</item>
+    </plurals>
+    <plurals name="event_almost_sold_out">
+        <item quantity="one">Almost sold out · %1$d ticket</item>
+        <item quantity="other">Almost sold out · %1$d tickets</item>
+    </plurals>
+    <string name="upcoming_ticket">Upcoming ticket</string>
+    <string name="pass_label">Your ticket · %1$s</string>
+    <plurals name="pass_in_days">
+        <item quantity="one">in %1$d day</item>
+        <item quantity="other">in %1$d days</item>
+    </plurals>
+    <string name="pass_tomorrow">tomorrow</string>
+    <string name="pass_today">today</string>
+    <string name="pass_past">past</string>
+    <string name="pass_gate">GATE %1$s</string>
+    <string name="pass_section">SEC</string>
+    <string name="pass_row">ROW</string>
+    <string name="pass_seat">SEAT</string>
+    <string name="pass_desc">Ticket for %1$s, %2$s. Gate %3$s, section %4$s, row %5$d, seat %6$d</string>
+    <string name="tickets_empty_title">No tickets yet</string>
+    <string name="tickets_empty_body">Tickets you buy appear here with a QR code.</string>
+    <string name="switch_event_title">Switch event?</string>
+    <plurals name="switch_event_body">
+        <item quantity="one">Your %1$d selected seat for %2$s will be cleared.</item>
+        <item quantity="other">Your %1$d selected seats for %2$s will be cleared.</item>
+    </plurals>
+    <string name="switch_event_ok">Switch</string>
+    <string name="cancel">Cancel</string>
+    <string name="waiting_room_title">Waiting room</string>
+    <string name="skip_waiting_room">Skip waiting room (demo)</string>
 </resources>

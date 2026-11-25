@@ -9,12 +9,14 @@ sealed interface Route {
     data object Events : Route
     data class EventDetail(val eventId: String) : Route
     data object Tickets : Route
+    data class WaitingRoom(val eventId: String) : Route
 
     fun encode(): String = when (this) {
         is SeatMap -> "$MAP:$eventId"
         Events -> EVENTS
         is EventDetail -> "$DETAIL:$eventId"
         Tickets -> TICKETS
+        is WaitingRoom -> "$QUEUE:$eventId"
     }
 
     companion object {
@@ -22,6 +24,7 @@ sealed interface Route {
         private const val EVENTS = "events"
         private const val DETAIL = "detail"
         private const val TICKETS = "tickets"
+        private const val QUEUE = "queue"
 
         fun decode(value: String): Route? {
             val name = value.substringBefore(':')
@@ -29,6 +32,7 @@ sealed interface Route {
             return when (name) {
                 MAP -> arg.takeIf { it.isNotEmpty() }?.let(::SeatMap)
                 DETAIL -> arg.takeIf { it.isNotEmpty() }?.let(::EventDetail)
+                QUEUE -> arg.takeIf { it.isNotEmpty() }?.let(::WaitingRoom)
                 EVENTS -> Events.takeIf { arg.isEmpty() }
                 TICKETS -> Tickets.takeIf { arg.isEmpty() }
                 else -> null
@@ -49,6 +53,15 @@ sealed interface NavOp {
     data object None : NavOp
 }
 
+/** Result of picking an event on the Events screen. */
+sealed interface Pick {
+    /** Go to [route] now. */
+    data class Go(val route: Route) : Pick
+
+    /** Seats are selected for another event: ask first; on OK go to [route] (the old map and its selection are dropped). */
+    data class Confirm(val route: Route) : Pick
+}
+
 /** What system back does on the seat map. */
 enum class MapBack { COLLAPSE_SHEET, EXIT }
 
@@ -66,6 +79,17 @@ object NavRules {
 
     /** After a purchase the stack is cleared to the map of the event bought for. */
     fun afterPurchase(eventId: String): NavOp = NavOp.ResetTo(Route.SeatMap(eventId))
+
+    /**
+     * Picking event [eventId] on the Events screen while the map shows [mapEventId] with [selectedCount] seats selected.
+     * The same event returns to its map as it was. Another event: hot events go through the waiting room first;
+     * a non-empty selection (it belongs to the old event) is only dropped after the user confirms.
+     */
+    fun pick(eventId: String, hot: Boolean, mapEventId: String?, selectedCount: Int): Pick {
+        if (eventId == mapEventId) return Pick.Go(Route.SeatMap(eventId))
+        val route = if (hot) Route.WaitingRoom(eventId) else Route.SeatMap(eventId)
+        return if (selectedCount > 0) Pick.Confirm(route) else Pick.Go(route)
+    }
 
     /** Back on the map collapses an expanded sheet first, then leaves the app. */
     fun backOnMap(sheetExpanded: Boolean): MapBack = if (sheetExpanded) MapBack.COLLAPSE_SHEET else MapBack.EXIT
