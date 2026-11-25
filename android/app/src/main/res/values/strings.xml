@@ -2,4 +2,12 @@
     <string name="app_name">YotsubaSTP</string>
     <string name="seat_booked">This seat is already booked</string>
     <string name="seat_locked">This seat is temporarily locked</string>
+    <string name="legend_available">Available</string>
+    <string name="legend_selected">Selected</string>
+    <string name="legend_booked">Booked</string>
+    <string name="legend_locked">Locked</string>
+    <string name="legend_available_desc">Legend: available seat, outlined square</string>
+    <string name="legend_selected_desc">Legend: selected seat, green square</string>
+    <string name="legend_booked_desc">Legend: booked seat, gray square</string>
+    <string name="legend_locked_desc">Legend: locked seat, outlined square with an amber cross</string>
 </resources>
