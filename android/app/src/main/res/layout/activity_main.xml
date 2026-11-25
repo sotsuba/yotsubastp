@@ -83,6 +83,16 @@
             android:layout_margin="8dp" />
     </LinearLayout>
 
+    <ImageButton
+        android:id="@+id/resetView"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:background="@drawable/legend_background"
+        android:contentDescription="@string/reset_view"
+        android:src="@drawable/ic_reset_view" />
+
     <TextView
         android:id="@+id/emptyState"
         android:layout_width="wrap_content"

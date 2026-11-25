@@ -14,4 +14,5 @@
     <string name="legend_selected_desc">Legend: selected seat, green square</string>
     <string name="legend_booked_desc">Legend: booked seat, gray square</string>
     <string name="legend_locked_desc">Legend: locked seat, outlined square with an amber cross</string>
+    <string name="reset_view">Reset map view</string>
 </resources>

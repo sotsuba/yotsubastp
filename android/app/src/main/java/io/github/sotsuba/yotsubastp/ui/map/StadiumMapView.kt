@@ -81,12 +81,22 @@ class StadiumMapView @JvmOverloads constructor(
         onSeatTap?.invoke(id)
     }
 
+    /** Animates back to the fitted viewport (~300 ms). Selection and filter are untouched. */
+    fun resetViewport() {
+        fittedViewport()?.let { gestures.animateTo(it) }
+    }
+
+    private fun fittedViewport(): Viewport? {
+        val bounds = worldBounds ?: return null
+        val padding = PADDING_DP * density
+        if (width <= 2 * padding || height - topInsetPx <= 2 * padding) return null
+        return Viewport.fit(width.toFloat(), height.toFloat(), bounds, padding, topInsetPx)
+    }
+
     private fun fit() {
         gestures.cancelAnimation()
-        val bounds = worldBounds
-        val padding = PADDING_DP * density
-        if (bounds != null && width > 2 * padding && height - topInsetPx > 2 * padding) {
-            val fit = Viewport.fit(width.toFloat(), height.toFloat(), bounds, padding, topInsetPx)
+        val fit = fittedViewport()
+        if (fit != null) {
             val seat = renderer.seatWorldSize
             currentMinScale = fit.scale
             currentMaxScale = if (seat > 0f) MAX_SEAT_DP * density / seat else fit.scale
