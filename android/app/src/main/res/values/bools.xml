@@ -1,3 +1,5 @@
 <resources>
     <bool name="controls_overlay_map">true</bool>
+    <!-- Portrait: the legend would cover a large part of the map, so it starts collapsed. -->
+    <bool name="legend_expanded_default">false</bool>
 </resources>

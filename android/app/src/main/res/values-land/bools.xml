@@ -1,3 +1,4 @@
 <resources>
     <bool name="controls_overlay_map">false</bool>
+    <bool name="legend_expanded_default">true</bool>
 </resources>

@@ -105,7 +105,7 @@ class MainActivity : AppCompatActivity() {
         }
         legend = LegendBinder(
             root = findViewById(R.id.legend),
-            expanded = savedInstanceState?.getBoolean(KEY_LEGEND_EXPANDED) ?: true,
+            expanded = savedInstanceState?.getBoolean(KEY_LEGEND_EXPANDED) ?: resources.getBoolean(R.bool.legend_expanded_default),
             onToggleStatus = viewModel::toggleStatus,
         )
         val search = findViewById<EditText>(R.id.seatSearch)
