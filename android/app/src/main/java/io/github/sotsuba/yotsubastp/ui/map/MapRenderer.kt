@@ -194,13 +194,13 @@ class MapRenderer(private val context: Context) {
         val seatDp = seatWorldSize * vp.scale / density
         val labels = seatDp >= LABEL_MIN_SEAT_DP // level of detail
         drawAreas(canvas, px)
+        drawZoneLabels(canvas) // under the seats, like the prototype: seats stay readable
         drawSeats(canvas, px)
         if (seatDp >= MARK_MIN_SEAT_DP) drawMarks(canvas, if (labels) compactMarks else centeredMarks)
         if (labels) drawSeatLabels(canvas)
         dimPaint.strokeWidth = OUTLINE_DP * px // also covers outline strokes that spill past the seat edge
         canvas.drawPath(dimmed, dimPaint)
         drawHighlight(canvas, px)
-        drawZoneLabels(canvas)
         canvas.restore()
     }
 

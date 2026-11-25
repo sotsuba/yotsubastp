@@ -42,7 +42,7 @@
     <color name="map_zone_standard">#FF1A1D2E</color>
     <color name="map_zone_vip">#FF28231A</color>
     <color name="map_zone_standing">#FF281A23</color>
-    <color name="map_label">#B3E9E7F0</color>
+    <color name="map_label">#FF6E6D7A</color>
     <color name="map_seat_available">#FF3D5AFE</color>
     <color name="map_seat_selected">#FFBCC2FF</color>
     <color name="map_seat_selected_outline">#FFF2F0F7</color>
