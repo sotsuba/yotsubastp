@@ -1,15 +1,18 @@
 package io.github.sotsuba.yotsubastp.ui.map
 
 import android.content.Context
+import android.animation.ValueAnimator
 import android.graphics.Canvas
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import io.github.sotsuba.yotsubastp.layout.HitTester
 import io.github.sotsuba.yotsubastp.model.SeatId
+import io.github.sotsuba.yotsubastp.model.WorldPoint
 import io.github.sotsuba.yotsubastp.model.WorldRect
 import io.github.sotsuba.yotsubastp.ui.UiState
 import io.github.sotsuba.yotsubastp.viewport.ScreenPoint
+import io.github.sotsuba.yotsubastp.viewport.ScreenRect
 import io.github.sotsuba.yotsubastp.viewport.Viewport
 
 /**
@@ -28,6 +31,8 @@ class StadiumMapView @JvmOverloads constructor(
     private var layoutId: String? = null
     private var worldBounds: WorldRect? = null
     private var hitTester: HitTester? = null
+    private var seatBounds: Map<SeatId, WorldRect> = emptyMap()
+    private var highlightAnimator: ValueAnimator? = null
     private var currentViewport: Viewport? = null
     private var currentMinScale = 1f // fit
     private var currentMaxScale = 1f // seat ≈ MAX_SEAT_DP on screen
@@ -77,6 +82,8 @@ class StadiumMapView @JvmOverloads constructor(
             worldBounds = layout.worldBounds
             renderer.bindLayout(layout)
             hitTester = HitTester(layout)
+            seatBounds = layout.seats.associate { it.id to it.bounds }
+            clearHighlight()
             fit()
         }
         renderer.bindState(state)
@@ -93,6 +100,42 @@ class StadiumMapView @JvmOverloads constructor(
     /** Animates back to the fitted viewport (~300 ms). Selection and filter are untouched. */
     fun resetViewport() {
         fittedViewport()?.let { gestures.animateTo(it) }
+    }
+
+    /**
+     * Animates the seat to the center of the area not covered by overlays (zooming in if the seat is small)
+     * and rings it for [HIGHLIGHT_MS]. Selection and filter are untouched. Unknown ids are ignored.
+     */
+    fun locate(id: SeatId) {
+        val bounds = worldBounds ?: return
+        val seat = seatBounds[id] ?: return
+        val vp = currentViewport ?: return
+        val seatSize = renderer.seatWorldSize
+        val scale = if (seatSize > 0f) maxOf(vp.scale, minOf(LOCATE_SEAT_DP * density / seatSize, currentMaxScale)) else vp.scale
+        val visible = ScreenRect(0f, topInsetPx, width.toFloat(), height - bottomInsetPx)
+        val center = WorldPoint((seat.left + seat.right) / 2f, (seat.top + seat.bottom) / 2f)
+        val target = vp.centerOn(center, visible, scale).clamp(width.toFloat(), height.toFloat(), bounds, topInsetPx, bottomInsetPx)
+        gestures.animateTo(target)
+        startHighlight(id)
+    }
+
+    private fun startHighlight(id: SeatId) {
+        highlightAnimator?.cancel()
+        renderer.setHighlight(id, 1f)
+        highlightAnimator = ValueAnimator.ofFloat(1f, 0f).apply {
+            duration = HIGHLIGHT_MS
+            addUpdateListener {
+                renderer.setHighlight(id, it.animatedValue as Float)
+                invalidate()
+            }
+            start()
+        }
+    }
+
+    private fun clearHighlight() {
+        highlightAnimator?.cancel()
+        highlightAnimator = null
+        renderer.setHighlight(null, 0f)
     }
 
     private fun fittedViewport(): Viewport? {
@@ -124,6 +167,7 @@ class StadiumMapView @JvmOverloads constructor(
 
     override fun onDetachedFromWindow() {
         gestures.cancelAnimation()
+        clearHighlight()
         super.onDetachedFromWindow()
     }
 
@@ -132,6 +176,8 @@ class StadiumMapView @JvmOverloads constructor(
     private companion object {
         const val PADDING_DP = 16f
         const val MAX_SEAT_DP = 96f
+        const val LOCATE_SEAT_DP = 48f // seat size on screen after locate, if not already larger
+        const val HIGHLIGHT_MS = 1500L
         const val TAP_TOLERANCE_DP = 12f
     }
 }

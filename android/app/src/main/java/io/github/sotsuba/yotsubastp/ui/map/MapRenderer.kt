@@ -7,6 +7,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import androidx.core.content.ContextCompat
 import io.github.sotsuba.yotsubastp.R
+import io.github.sotsuba.yotsubastp.model.SeatId
 import io.github.sotsuba.yotsubastp.model.SeatStatus
 import io.github.sotsuba.yotsubastp.model.StadiumLayout
 import io.github.sotsuba.yotsubastp.model.WorldRect
@@ -51,6 +52,7 @@ class MapRenderer(private val context: Context) {
     private val dimBookedPaint = fillPaint(R.color.map_seat_booked).apply { alpha = DIM_ALPHA }
     private val dimLockedPaint = strokePaint(R.color.map_seat_locked).apply { alpha = DIM_ALPHA }
     private val dimSeatLabelPaint = textPaint(bold = false).apply { alpha = DIM_ALPHA }
+    private val highlightPaint = strokePaint(R.color.map_highlight)
     private val zoneLabelPaint = textPaint(bold = true)
     private val seatLabelPaint = textPaint(bold = false)
 
@@ -81,6 +83,9 @@ class MapRenderer(private val context: Context) {
     private var seatSelected: List<Boolean> = emptyList()
     private var seatDimmed: List<Boolean> = emptyList() // filter miss and not selected
     private var layout: StadiumLayout? = null
+    private var seatIndex: Map<SeatId, Int> = emptyMap()
+    private var highlightIdx = -1
+    private var highlightAlpha = 0 // 0-255
     private val lockedCrosses = Path() // locked, non-dimmed seats, rebuilt only when state is bound
     private val dimLockedCrosses = Path() // locked, dimmed seats
 
@@ -89,6 +94,8 @@ class MapRenderer(private val context: Context) {
         fieldRect = layout.field.toRectF()
         aisleRects = layout.aisles.map { it.toRectF() }
         seatRects = layout.seats.map { it.bounds.toRectF() }
+        seatIndex = layout.seats.withIndex().associate { (i, s) -> s.id to i }
+        highlightIdx = -1
         buildSeatLabels(layout)
         zoneDraws = buildZoneDraws(layout)
     }
@@ -101,6 +108,12 @@ class MapRenderer(private val context: Context) {
         buildLockedCrosses()
     }
 
+    /** Ring around [id] with [alpha] 0..1 (transient locate feedback); null or 0 hides it. Allocation-free. */
+    fun setHighlight(id: SeatId?, alpha: Float) {
+        highlightIdx = if (id == null) -1 else seatIndex[id] ?: -1
+        highlightAlpha = (alpha.coerceIn(0f, 1f) * 255).toInt()
+    }
+
     fun draw(canvas: Canvas, vp: Viewport?) {
         canvas.drawColor(backgroundColor)
         if (vp == null) return
@@ -109,6 +122,7 @@ class MapRenderer(private val context: Context) {
         canvas.scale(vp.scale, vp.scale)
         drawAreas(canvas)
         drawSeats(canvas, vp)
+        drawHighlight(canvas, vp)
         if (seatWorldSize * vp.scale >= LABEL_MIN_SEAT_DP * density) drawSeatLabels(canvas) // level of detail
         drawZoneLabels(canvas)
         canvas.restore()
@@ -136,6 +150,14 @@ class MapRenderer(private val context: Context) {
         }
         canvas.drawPath(lockedCrosses, lockedPaint)
         canvas.drawPath(dimLockedCrosses, dimLockedPaint)
+    }
+
+    private fun drawHighlight(canvas: Canvas, vp: Viewport) {
+        if (highlightIdx < 0 || highlightAlpha == 0) return
+        val r = seatRects[highlightIdx]
+        highlightPaint.alpha = highlightAlpha
+        highlightPaint.strokeWidth = HIGHLIGHT_STROKE_DP * density / vp.scale
+        canvas.drawCircle(r.centerX(), r.centerY(), r.width() * HIGHLIGHT_RADIUS, highlightPaint)
     }
 
     private fun drawSeatLabels(canvas: Canvas) {
@@ -217,6 +239,8 @@ class MapRenderer(private val context: Context) {
     private companion object {
         const val SEAT_STROKE_DP = 1f
         const val CROSS_INSET = 0.2f
+        const val HIGHLIGHT_STROKE_DP = 3f
+        const val HIGHLIGHT_RADIUS = 1.1f // × seat width
         const val DIM_ALPHA = 64 // 0-255
         const val REF_TEXT_SIZE = 100f
         const val LABEL_MIN_SEAT_DP = 28f

@@ -69,7 +69,15 @@ class MainActivity : AppCompatActivity() {
         val formatVnd = { amount: Int -> vnd.format(amount) }
         val summary = findViewById<TextView>(R.id.sheetSummary)
         val sheetEmpty = findViewById<View>(R.id.sheetEmpty)
-        val adapter = SelectedSeatAdapter({ viewModel.toggle(it) }, formatVnd)
+        val adapter = SelectedSeatAdapter(
+            onRemove = { viewModel.toggle(it) },
+            onLocate = { id ->
+                // collapse first: the map's visible area ends at the collapsed sheet (bottomInsetPx)
+                BottomSheetBehavior.from(sheet).state = BottomSheetBehavior.STATE_COLLAPSED
+                mapView.locate(id)
+            },
+            formatVnd = formatVnd,
+        )
         findViewById<RecyclerView>(R.id.selectedList).adapter = adapter
         // Expanded sheet is at most 60% of the available height.
         findViewById<View>(R.id.main).addOnLayoutChangeListener { v, _, top, _, bottom, _, _, _, _ ->

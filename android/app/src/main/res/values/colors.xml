@@ -11,6 +11,7 @@
     <color name="map_seat_outline">#FFE6EDF5</color>
     <color name="map_seat_booked">#FF6E7680</color>
     <color name="map_seat_selected">#FF3DDC84</color>
+    <color name="map_highlight">#FFFFC107</color>
     <color name="map_seat_locked">#FFE8A33D</color>
     <color name="map_label">#B3FFFFFF</color>
     <color name="legend_scrim">#CC1E2A38</color>

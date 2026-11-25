@@ -6,6 +6,12 @@ import io.github.sotsuba.yotsubastp.model.WorldRect
 /** A point in screen pixels  */
 data class ScreenPoint(val x: Float, val y: Float)
 
+/** A rectangle in screen pixels (e.g. the part of the map not covered by overlays). */
+data class ScreenRect(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+    val centerX: Float get() = (left + right) / 2f
+    val centerY: Float get() = (top + bottom) / 2f
+}
+
 /** Immutable world↔screen transform: screen = world × scale + offset. */
 data class Viewport(val scale: Float, val offsetX: Float, val offsetY: Float) {
     init {
@@ -21,6 +27,13 @@ data class Viewport(val scale: Float, val offsetX: Float, val offsetY: Float) {
         scale + (target.scale - scale) * t,
         offsetX + (target.offsetX - offsetX) * t,
         offsetY + (target.offsetY - offsetY) * t,
+    )
+
+    /** Same scale (or [newScale]), panned so [world] lands at the center of [visible]. Not clamped: callers clamp. */
+    fun centerOn(world: WorldPoint, visible: ScreenRect, newScale: Float = scale) = Viewport(
+        newScale,
+        visible.centerX - world.x * newScale,
+        visible.centerY - world.y * newScale,
     )
 
     fun panBy(dx: Float, dy: Float) = copy(offsetX = offsetX + dx, offsetY = offsetY + dy)

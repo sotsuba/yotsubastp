@@ -24,6 +24,13 @@
         android:textSize="14sp" />
 
     <ImageButton
+        android:id="@+id/locateSeat"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_locate" />
+
+    <ImageButton
         android:id="@+id/removeSeat"
         android:layout_width="48dp"
         android:layout_height="48dp"
