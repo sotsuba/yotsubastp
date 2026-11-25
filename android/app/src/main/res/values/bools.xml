@@ -1,0 +1,3 @@
+<resources>
+    <bool name="controls_overlay_map">true</bool>
+</resources>

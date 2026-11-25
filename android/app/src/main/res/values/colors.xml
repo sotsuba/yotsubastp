@@ -15,4 +15,5 @@
     <color name="map_label">#B3FFFFFF</color>
     <color name="legend_scrim">#CC1E2A38</color>
     <color name="legend_text">#FFFFFFFF</color>
+    <color name="sheet_background">#FF2B3B4F</color>
 </resources>

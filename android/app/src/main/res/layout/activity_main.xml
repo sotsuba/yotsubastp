@@ -14,6 +14,7 @@
 
     <!-- Top overlay: filter chips, then legend at the start corner. Root padding (system-bar insets) keeps it clear of bars and cutouts. -->
     <LinearLayout
+        android:id="@+id/topOverlay"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
@@ -76,22 +77,69 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <include
-            layout="@layout/view_legend"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="8dp" />
+        <!-- Legend at the start corner, reset button at the end corner (clear of the bottom sheet). -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <include
+                layout="@layout/view_legend"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="8dp" />
+
+            <ImageButton
+                android:id="@+id/resetView"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="top|end"
+                android:layout_margin="8dp"
+                android:background="@drawable/legend_background"
+                android:contentDescription="@string/reset_view"
+                android:src="@drawable/ic_reset_view" />
+        </FrameLayout>
     </LinearLayout>
 
-    <ImageButton
-        android:id="@+id/resetView"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
-        android:background="@drawable/legend_background"
-        android:contentDescription="@string/reset_view"
-        android:src="@drawable/ic_reset_view" />
+    <!-- Selection sheet: peek = summary (count + total); expanded height capped at 60% in MainActivity. -->
+    <LinearLayout
+        android:id="@+id/selectionSheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/sheet_background"
+        android:elevation="8dp"
+        android:orientation="vertical"
+        app:behavior_fitToContents="true"
+        app:behavior_hideable="false"
+        app:behavior_peekHeight="72dp"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+
+        <TextView
+            android:id="@+id/sheetSummary"
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="16dp"
+            android:textColor="@color/legend_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/sheetEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="16dp"
+            android:text="@string/sheet_empty"
+            android:textColor="@color/map_label"
+            android:textSize="14sp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/selectedList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:overScrollMode="ifContentScrolls"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/emptyState"

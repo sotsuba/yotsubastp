@@ -45,13 +45,13 @@ data class Viewport(val scale: Float, val offsetX: Float, val offsetY: Float) {
     /**
      * Keeps the map from leaving the screen. On an axis where the scaled map is smaller than the view it is
      * centered; otherwise the visible area must stay fully covered by the map (no empty edge).
-     * [top] = height of an overlay at the top edge: the visible area starts below it.
+     * [top] / [bottom] = heights of overlays at the top / bottom edge: the visible area lies between them.
      */
-    fun clamp(viewW: Float, viewH: Float, worldBounds: WorldRect, top: Float = 0f): Viewport =
+    fun clamp(viewW: Float, viewH: Float, worldBounds: WorldRect, top: Float = 0f, bottom: Float = 0f): Viewport =
         Viewport(
             scale,
             clampAxis(offsetX, 0f, viewW, worldBounds.left, worldBounds.right),
-            clampAxis(offsetY, top, viewH, worldBounds.top, worldBounds.bottom),
+            clampAxis(offsetY, top, viewH - bottom, worldBounds.top, worldBounds.bottom),
         )
 
     private fun clampAxis(offset: Float, start: Float, end: Float, worldMin: Float, worldMax: Float): Float {
@@ -63,10 +63,17 @@ data class Viewport(val scale: Float, val offsetX: Float, val offsetY: Float) {
     companion object {
         /**
          * Largest scale that shows all of [worldBounds] inside the view minus [padding] on each side, centered.
-         * [top] = height of an overlay at the top edge: fitting uses the area below it.
+         * [top] / [bottom] = heights of overlays at the top / bottom edge: fitting uses the area between them.
          */
-        fun fit(viewW: Float, viewH: Float, worldBounds: WorldRect, padding: Float = 0f, top: Float = 0f): Viewport {
-            val areaH = viewH - top
+        fun fit(
+            viewW: Float,
+            viewH: Float,
+            worldBounds: WorldRect,
+            padding: Float = 0f,
+            top: Float = 0f,
+            bottom: Float = 0f,
+        ): Viewport {
+            val areaH = viewH - top - bottom
             val availW = viewW - 2f * padding
             val availH = areaH - 2f * padding
             val scale = minOf(availW / worldBounds.width, availH / worldBounds.height)
