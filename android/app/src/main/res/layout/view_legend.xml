@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seat-state legend. Each item is one TextView: swatch (drawableStart) + label + contentDescription. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/legend"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/legend_background"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <TextView
+        android:id="@+id/legendAvailable"
+        style="@style/LegendItem"
+        android:contentDescription="@string/legend_available_desc"
+        android:drawableStart="@drawable/legend_available"
+        android:text="@string/legend_available" />
+
+    <TextView
+        android:id="@+id/legendSelected"
+        style="@style/LegendItem"
+        android:contentDescription="@string/legend_selected_desc"
+        android:drawableStart="@drawable/legend_selected"
+        android:text="@string/legend_selected" />
+
+    <TextView
+        android:id="@+id/legendBooked"
+        style="@style/LegendItem"
+        android:contentDescription="@string/legend_booked_desc"
+        android:drawableStart="@drawable/legend_booked"
+        android:text="@string/legend_booked" />
+
+    <TextView
+        android:id="@+id/legendLocked"
+        style="@style/LegendItem"
+        android:contentDescription="@string/legend_locked_desc"
+        android:drawableStart="@drawable/legend_locked"
+        android:text="@string/legend_locked" />
+</LinearLayout>
