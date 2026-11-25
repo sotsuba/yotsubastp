@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vietnamese, wording from design/prototype/prototype.html where the prototype has the same text. -->
+<resources>
+    <string name="seat_booked">Ghế này đã được đặt</string>
+    <string name="seat_locked">Ghế này đang có người giữ</string>
+    <plurals name="seat_limit_reached">
+        <item quantity="other">Mỗi tài khoản chỉ mua %1$d vé cho sự kiện này</item>
+    </plurals>
+    <string name="filter_clear">Xoá bộ lọc</string>
+    <string name="filter_empty">Không còn ghế trong bộ lọc này.</string>
+    <string name="legend_title">Chú giải</string>
+    <string name="legend_group_type">Loại vé</string>
+    <string name="legend_group_status">Trạng thái</string>
+    <string name="legend_hint">Chạm mục để ẩn/hiện</string>
+    <string name="legend_type_standard">Vé thường</string>
+    <string name="legend_type_resale">Nhượng lại · giá gốc</string>
+    <string name="legend_type_vip">Gói VIP</string>
+    <string name="legend_type_accessible">Chỗ cho người khuyết tật</string>
+    <string name="legend_selected">Đang chọn</string>
+    <string name="legend_booked">Đã đặt</string>
+    <string name="legend_locked">Đang giữ</string>
+    <string name="legend_type_standard_desc">Vé thường: chấm xanh dương. Chạm để ẩn hoặc hiện</string>
+    <string name="legend_type_resale_desc">Vé nhượng lại giá gốc: chấm hồng, viền trắng nét đứt. Chạm để ẩn hoặc hiện</string>
+    <string name="legend_type_vip_desc">Gói VIP: chấm vàng có ngôi sao. Chạm để ẩn hoặc hiện</string>
+    <string name="legend_type_accessible_desc">Chỗ cho người khuyết tật: chấm xanh nhạt có hình người. Chạm để ẩn hoặc hiện</string>
+    <string name="legend_selected_desc">Ghế đang chọn: chấm sáng có dấu tích. Luôn hiện</string>
+    <string name="legend_booked_desc">Ghế đã đặt: chấm xám có dấu chéo. Chạm để ẩn hoặc hiện</string>
+    <string name="legend_locked_desc">Ghế đang giữ: viền vàng nét đứt có ổ khoá. Chạm để ẩn hoặc hiện</string>
+    <string name="legend_state_hidden">Đang ẩn</string>
+    <string name="legend_state_shown">Đang hiện</string>
+    <string name="legend_expanded">Đang mở</string>
+    <string name="legend_collapsed">Đang thu gọn</string>
+    <string name="reset_view">Về góc nhìn ban đầu</string>
+    <string name="zoom_in">Phóng to</string>
+    <string name="zoom_out">Thu nhỏ</string>
+    <string name="price_range_label">Giá vé: %1$s – %2$s</string>
+    <string name="price_slider_desc">Lọc theo khoảng giá</string>
+    <string name="selection_chip">Khu %1$s · Hàng %2$d · Ghế %3$d</string>
+    <string name="hold_seats">Giữ ghế</string>
+    <string name="hold_not_available">Chưa giữ ghế được trong bản demo này</string>
+    <plurals name="sheet_summary">
+        <item quantity="other">%1$d ghế · %2$s</item>
+    </plurals>
+    <string name="sheet_empty">Chạm ghế trên sơ đồ để chọn</string>
+    <string name="sheet_item_detail">%1$s · %2$s</string>
+    <string name="sheet_locate_desc">Tìm %1$s trên sơ đồ</string>
+    <string name="sheet_remove_desc">Bỏ chọn %1$s</string>
+    <string name="zone_floor">Sàn Floor</string>
+    <string name="zone_lower">Khán đài tầng 1</string>
+    <string name="zone_upper">Khán đài tầng 2</string>
+    <string name="event_switch_desc">%1$s. Đổi sự kiện</string>
+    <string name="event_info">Chi tiết</string>
+    <string name="my_tickets">Vé của tôi</string>
+    <string name="events_title">Khám phá sự kiện</string>
+    <string name="back">Quay lại</string>
+    <string name="coming_soon">Màn hình này sẽ có ở bước sau của bản demo.</string>
+</resources>

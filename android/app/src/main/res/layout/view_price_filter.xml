@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Price range filter: label + Clear, and a two-thumb slider in 50,000 VND steps. Bounds and values are set at runtime
-     (MainActivity). Clear is INVISIBLE, not GONE, when no filter is active: the row keeps its height so the map never re-fits. -->
+     (SeatMapFragment). Clear is INVISIBLE, not GONE, when no filter is active: the row keeps its height so the map never re-fits. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/priceRow"

@@ -1,80 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Landscape: controls in a side panel, map + sheet fill the rest, so nothing covers the map. -->
-<!-- Root must be the same view class as in portrait (CoordinatorLayout): saved state is keyed by id/main. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    tools:context=".ui.map.SeatMapFragment">
 
-<LinearLayout
-    android:id="@+id/landContent"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="horizontal">
+    <io.github.sotsuba.yotsubastp.ui.map.StadiumMapView
+        android:id="@+id/stadiumMap"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
-    <!-- Same view class as portrait's topOverlay (LinearLayout): saved state is keyed by id. -->
+    <!-- Top overlay. filterBar (price filter) is the map's top inset and takes the status-bar inset as padding.
+         The legend/reset row floats over the map corners and is not part of the inset, so collapsing the legend never re-fits the map. -->
     <LinearLayout
         android:id="@+id/topOverlay"
-        android:layout_width="300dp"
-        android:layout_height="match_parent"
-        android:background="@color/md_surface_container_low"
-        android:clipToPadding="false"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
         android:orientation="vertical">
 
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scrollbars="none">
-
         <LinearLayout
+            android:id="@+id/filterBar"
+            tools:ignore="InconsistentLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:background="@drawable/bg_filter_bar"
+            android:orientation="vertical"
+            android:paddingBottom="8dp">
+
+            <include
+                layout="@layout/view_map_top_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
 
             <include
                 layout="@layout/view_price_filter"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="8dp" />
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <include
-                    layout="@layout/view_legend"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="8dp" />
-            </FrameLayout>
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="4dp" />
         </LinearLayout>
-    </ScrollView>
+
+        <!-- Legend at the start corner, reset button at the end corner (clear of the bottom sheet). -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <include
+                layout="@layout/view_legend"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="8dp" />
+
+            <include
+                layout="@layout/view_map_controls"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:layout_margin="8dp" />
+        </FrameLayout>
     </LinearLayout>
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
-        android:id="@+id/mapArea"
-        android:layout_width="0dp"
-        android:background="@color/map_background"
-        android:layout_height="match_parent"
-        android:layout_weight="1">
-
-        <io.github.sotsuba.yotsubastp.ui.map.StadiumMapView
-            android:id="@+id/stadiumMap"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-        <!-- Top-end of the map; MainActivity adds the status-bar and right insets to its margins. -->
-        <include
-            layout="@layout/view_map_controls"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top|end"
-            android:layout_margin="8dp" />
-
-    <!-- Selection sheet: peek = summary (count + total); expanded height capped at 60% in MainActivity. -->
+    <!-- Selection sheet: peek = summary (count + total); expanded height capped at 60% in SeatMapFragment. -->
     <LinearLayout
         android:id="@+id/selectionSheet"
         android:layout_width="match_parent"
@@ -162,6 +151,4 @@
         android:textSize="16sp"
         android:visibility="gone" />
 
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
-</LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
