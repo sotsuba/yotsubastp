@@ -163,4 +163,18 @@ class ViewportTest {
         val c = zoomed.panBy(0f, 9999f).clamp(viewW, viewH, world, top)
         assertEquals(top, c.worldToScreen(io.github.sotsuba.yotsubastp.model.WorldPoint(world.left, world.top)).y, 0.01f)
     }
+
+    @Test fun fitAndClampStayBetweenTopAndBottomOverlays() {
+        val world = WorldRect(0f, 0f, 700f, 1000f)
+        val (viewW, viewH, top, bottom) = listOf(900f, 720f, 72f, 144f)
+        val fit = Viewport.fit(viewW, viewH, world, padding = 0f, top = top, bottom = bottom)
+        val tl = fit.worldToScreen(WorldPoint(world.left, world.top))
+        val br = fit.worldToScreen(WorldPoint(world.right, world.bottom))
+        assertEquals(top, tl.y, eps) // height-limited: fills exactly the area between the overlays
+        assertEquals(viewH - bottom, br.y, eps)
+        // zoomed in, a pan far up must still leave the world's bottom edge at the bottom overlay, not under it
+        val zoomed = fit.zoomAround(ScreenPoint(450f, 360f), 3f, 0.1f, 10f).panBy(0f, -100_000f)
+            .clamp(viewW, viewH, world, top, bottom)
+        assertEquals(viewH - bottom, zoomed.worldToScreen(WorldPoint(0f, world.bottom)).y, eps)
+    }
 }

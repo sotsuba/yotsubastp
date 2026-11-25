@@ -15,4 +15,11 @@
     <string name="legend_booked_desc">Legend: booked seat, gray square</string>
     <string name="legend_locked_desc">Legend: locked seat, outlined square with an amber cross</string>
     <string name="reset_view">Reset map view</string>
+    <plurals name="sheet_summary">
+        <item quantity="one">%1$d seat · %2$s VND</item>
+        <item quantity="other">%1$d seats · %2$s VND</item>
+    </plurals>
+    <string name="sheet_empty">Tap seats on the map to select them</string>
+    <string name="sheet_item_detail">%1$s · %2$s VND</string>
+    <string name="sheet_remove_desc">Remove seat %1$s</string>
 </resources>

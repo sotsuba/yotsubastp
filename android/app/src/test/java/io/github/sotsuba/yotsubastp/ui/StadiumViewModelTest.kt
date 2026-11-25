@@ -1,7 +1,9 @@
 package io.github.sotsuba.yotsubastp.ui
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.sotsuba.yotsubastp.model.PriceTable
 import io.github.sotsuba.yotsubastp.model.SeatStatus
+import io.github.sotsuba.yotsubastp.model.ZoneCategory
 import io.github.sotsuba.yotsubastp.selection.FilterState
 import io.github.sotsuba.yotsubastp.selection.Rejection
 import org.junit.Assert.assertEquals
@@ -81,5 +83,31 @@ class StadiumViewModelTest {
         val id = first.uiState.value.statuses.entries.first { it.value == SeatStatus.AVAILABLE }.key
         first.toggle(id)
         assertEquals(setOf(id), vm(saved).uiState.value.selectedIds)
+    }
+
+    @Test fun selectedSeatsAreOrderedPricedAndTotalled() {
+        val vm = vm()
+        val layout = vm.uiState.value.layout
+        val avail = vm.uiState.value.statuses.filterValues { it == SeatStatus.AVAILABLE }.keys
+        val picks = layout.zones.map { z -> layout.seats.first { it.zoneId == z.id && it.id in avail } }
+        picks.reversed().forEach { vm.toggle(it.id) } // selected out of order
+        val state = vm.uiState.value
+        assertEquals(picks.map { it.id }, state.selectedSeats.map { it.id })
+        val expected = layout.zones.sumOf { PriceTable.priceVnd(it.category) }
+        assertEquals(expected, state.totalVnd)
+        assertEquals(PriceTable.priceVnd(ZoneCategory.VIP), state.selectedSeats.first { it.zoneName == "VIP" }.priceVnd)
+    }
+
+    @Test fun noDuplicatesAfterToggleFilterClearSequences() {
+        val vm = vm()
+        val avail = vm.uiState.value.statuses.filterValues { it == SeatStatus.AVAILABLE }.keys.toList()
+        val (a, b) = avail
+        vm.toggle(a); vm.setZone(vm.uiState.value.layout.zones.last().id)
+        vm.toggle(b); vm.setQuery("x"); vm.toggle(a); vm.clearFilter(); vm.toggle(a); vm.toggle(a)
+        val ids = vm.uiState.value.selectedSeats.map { it.id }
+        assertEquals(ids.toSet().size, ids.size)
+        assertEquals(vm.uiState.value.selectedIds, ids.toSet())
+        assertEquals(setOf(b), ids.toSet()) // a: on, off, on, off; b: on
+        assertEquals(vm.uiState.value.selectedSeats.sumOf { it.priceVnd }, vm.uiState.value.totalVnd)
     }
 }

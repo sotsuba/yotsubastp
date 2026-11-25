@@ -41,6 +41,15 @@ class StadiumMapView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** Height (px) of the overlay covering the bottom of the map (collapsed sheet); fit and pan limits stop above it. */
+    var bottomInsetPx = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            fit()
+            invalidate()
+        }
+
     /** Called with the seat under a confirmed single tap. */
     var onSeatTap: ((SeatId) -> Unit)? = null
 
@@ -53,7 +62,7 @@ class StadiumMapView @JvmOverloads constructor(
 
             override fun updateViewport(vp: Viewport) {
                 val bounds = worldBounds ?: return
-                currentViewport = vp.clamp(width.toFloat(), height.toFloat(), bounds, topInsetPx)
+                currentViewport = vp.clamp(width.toFloat(), height.toFloat(), bounds, topInsetPx, bottomInsetPx)
                 invalidate()
             }
 
@@ -89,8 +98,8 @@ class StadiumMapView @JvmOverloads constructor(
     private fun fittedViewport(): Viewport? {
         val bounds = worldBounds ?: return null
         val padding = PADDING_DP * density
-        if (width <= 2 * padding || height - topInsetPx <= 2 * padding) return null
-        return Viewport.fit(width.toFloat(), height.toFloat(), bounds, padding, topInsetPx)
+        if (width <= 2 * padding || height - topInsetPx - bottomInsetPx <= 2 * padding) return null
+        return Viewport.fit(width.toFloat(), height.toFloat(), bounds, padding, topInsetPx, bottomInsetPx)
     }
 
     private fun fit() {
