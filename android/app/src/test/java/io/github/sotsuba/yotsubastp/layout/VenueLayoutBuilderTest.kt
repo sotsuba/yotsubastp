@@ -52,4 +52,15 @@ class VenueLayoutBuilderTest {
         val sectionIds = layout.sections.map { it.id }.toSet()
         assertTrue(layout.seats.all { seat -> sectionIds.any { seat.id.startsWith("$it-") } })
     }
+
+    @Test fun gatesAreOnTheGateRadiusAndInsideTheWorld() {
+        assertEquals(venue.gates.map { it.id }, layout.gates.map { it.id })
+        for (g in layout.gates) {
+            val dx = g.center.x - venue.center.x
+            val dy = g.center.y - venue.center.y
+            assertEquals(venue.gateRadius.toDouble(), Math.sqrt((dx * dx + dy * dy).toDouble()), 0.01)
+            assertTrue(g.center.x in layout.worldBounds.left..layout.worldBounds.right)
+            assertTrue(g.center.y in layout.worldBounds.top..layout.worldBounds.bottom)
+        }
+    }
 }

@@ -7,21 +7,38 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import io.github.sotsuba.yotsubastp.R
 import io.github.sotsuba.yotsubastp.model.SeatStatus
+import io.github.sotsuba.yotsubastp.model.TicketType
 
 /**
- * Binds the legend card (view_legend.xml): header collapses/expands it; Available/Booked/Locked items call
- * [onToggleStatus] (the ViewModel decides); hidden statuses render struck through and faded. Decides nothing itself.
+ * Binds the legend card (view_legend.xml): the header collapses/expands it; ticket-type items call [onToggleType],
+ * Booked/Locked call [onToggleStatus] (the ViewModel decides); hidden items render struck through and faded.
+ * Selected is information only. Decides nothing itself.
  */
-class LegendBinder(root: View, expanded: Boolean, private val onToggleStatus: (SeatStatus) -> Unit) {
+class LegendBinder(
+    root: View,
+    expanded: Boolean,
+    private val onToggleType: (TicketType) -> Unit,
+    private val onToggleStatus: (SeatStatus) -> Unit,
+) {
     private val header: TextView = root.findViewById(R.id.legendHeader)
     private val items: View = root.findViewById(R.id.legendItems)
-    private val toggles: Map<SeatStatus, TextView> = mapOf(
-        SeatStatus.AVAILABLE to root.findViewById(R.id.legendAvailable),
+    private val typeViews: Map<TicketType, TextView> = mapOf(
+        TicketType.STANDARD to root.findViewById(R.id.legendStandard),
+        TicketType.RESALE to root.findViewById(R.id.legendResale),
+        TicketType.VIP to root.findViewById(R.id.legendVip),
+        TicketType.ACCESSIBLE to root.findViewById(R.id.legendAccessible),
+    )
+    private val typeDescriptions = mapOf(
+        TicketType.STANDARD to R.string.legend_type_standard_desc,
+        TicketType.RESALE to R.string.legend_type_resale_desc,
+        TicketType.VIP to R.string.legend_type_vip_desc,
+        TicketType.ACCESSIBLE to R.string.legend_type_accessible_desc,
+    )
+    private val statusViews: Map<SeatStatus, TextView> = mapOf(
         SeatStatus.BOOKED to root.findViewById(R.id.legendBooked),
         SeatStatus.LOCKED to root.findViewById(R.id.legendLocked),
     )
-    private val descriptions = mapOf(
-        SeatStatus.AVAILABLE to R.string.legend_available_desc,
+    private val statusDescriptions = mapOf(
         SeatStatus.BOOKED to R.string.legend_booked_desc,
         SeatStatus.LOCKED to R.string.legend_locked_desc,
     )
@@ -31,22 +48,28 @@ class LegendBinder(root: View, expanded: Boolean, private val onToggleStatus: (S
 
     init {
         header.setOnClickListener { setExpanded(!this.expanded) }
-        for ((status, view) in toggles) {
-            view.contentDescription = view.context.getString(descriptions.getValue(status))
+        for ((type, view) in typeViews) {
+            view.contentDescription = view.context.getString(typeDescriptions.getValue(type))
+            view.setOnClickListener { onToggleType(type) }
+        }
+        for ((status, view) in statusViews) {
+            view.contentDescription = view.context.getString(statusDescriptions.getValue(status))
             view.setOnClickListener { onToggleStatus(status) }
         }
         setExpanded(expanded)
     }
 
-    fun render(hidden: Set<SeatStatus>) {
-        for ((status, view) in toggles) {
-            val isHidden = status in hidden
-            view.paintFlags = if (isHidden) view.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG else view.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
-            view.alpha = if (isHidden) HIDDEN_ALPHA else 1f
-            ViewCompat.setStateDescription(
-                view, view.context.getString(if (isHidden) R.string.legend_state_hidden else R.string.legend_state_shown),
-            )
-        }
+    fun render(hiddenStatuses: Set<SeatStatus>, hiddenTypes: Set<TicketType>) {
+        for ((type, view) in typeViews) renderToggle(view, type in hiddenTypes)
+        for ((status, view) in statusViews) renderToggle(view, status in hiddenStatuses)
+    }
+
+    private fun renderToggle(view: TextView, isHidden: Boolean) {
+        view.paintFlags = if (isHidden) view.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG else view.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+        view.alpha = if (isHidden) HIDDEN_ALPHA else 1f
+        ViewCompat.setStateDescription(
+            view, view.context.getString(if (isHidden) R.string.legend_state_hidden else R.string.legend_state_shown),
+        )
     }
 
     private fun setExpanded(value: Boolean) {

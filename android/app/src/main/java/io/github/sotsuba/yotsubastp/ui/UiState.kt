@@ -5,7 +5,9 @@ import io.github.sotsuba.yotsubastp.model.SeatId
 import io.github.sotsuba.yotsubastp.model.SeatOffer
 import io.github.sotsuba.yotsubastp.model.SeatStatus
 import io.github.sotsuba.yotsubastp.model.StadiumLayout
+import io.github.sotsuba.yotsubastp.model.SeatParts
 import io.github.sotsuba.yotsubastp.selection.FilterState
+import io.github.sotsuba.yotsubastp.selection.PriceRange
 
 /** One row of the selection sheet. */
 data class SelectedSeat(val id: SeatId, val label: String, val zoneName: String, val priceVnd: Int)
@@ -16,14 +18,26 @@ data class UiState(
     val offers: Map<SeatId, SeatOffer>,
     val selectedIds: Set<SeatId>,
     val filter: FilterState = FilterState(),
+    val purchaseLimit: Int = Int.MAX_VALUE,
+    /** Seat tapped last; shown as the selection chip while it is still selected. */
+    val lastTappedId: SeatId? = null,
 ) {
     /** Seats matching [filter]; 0 drives the empty state. */
-    val matchCount: Int = layout.seats.count { filter.matches(it, statusOf(it.id)) }
+    val matchCount: Int = layout.seats.count { filter.matches(offerOf(it.id)) }
+
+    /** Selection chip: the last tapped seat if it is still selected. */
+    val focusedSeat: SeatParts? = lastTappedId?.takeIf { it in selectedIds }?.let(SeatParts::parse)
+
+    /** Price slider bounds: prices of the seats on sale, rounded out to slider steps. Null when nothing is on sale. */
+    val priceBounds: PriceRange? =
+        PriceRange.enclosing(offers.values.filter { it.type != null && it.priceVnd > 0 }.map { it.priceVnd })
 
     /** Status per seat, derived from [offers]. */
     val statuses: Map<SeatId, SeatStatus> by lazy { offers.mapValues { it.value.status } }
 
     fun statusOf(id: SeatId): SeatStatus = offers[id]?.status ?: SeatStatus.AVAILABLE
+
+    fun offerOf(id: SeatId): SeatOffer = offers[id] ?: SeatOffer(SeatStatus.AVAILABLE)
 
     /** Selected seats in layout order (zone, then row/column), no duplicates; independent of the filter. */
     val selectedSeats: List<SelectedSeat> = run {

@@ -14,4 +14,5 @@ data class StadiumLayout(
     val seats: List<Seat>,
     val sections: List<LayoutSection> = emptyList(),
     val stage: Stage? = null,
+    val gates: List<LayoutGate> = emptyList(),
 )

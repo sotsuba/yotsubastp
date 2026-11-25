@@ -3,7 +3,7 @@ package io.github.sotsuba.yotsubastp
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
-import android.widget.EditText
+import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
@@ -13,7 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.widget.doAfterTextChanged
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
@@ -22,14 +22,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.chip.Chip
-import com.google.android.material.chip.ChipGroup
+import com.google.android.material.slider.RangeSlider
 import io.github.sotsuba.yotsubastp.data.CatalogParser
 import io.github.sotsuba.yotsubastp.data.EventData
-import io.github.sotsuba.yotsubastp.model.Zone
-import io.github.sotsuba.yotsubastp.model.ZoneId
+import io.github.sotsuba.yotsubastp.selection.PriceRange
 import io.github.sotsuba.yotsubastp.selection.Rejection
 import io.github.sotsuba.yotsubastp.ui.LegendBinder
+import io.github.sotsuba.yotsubastp.ui.UiState
 import io.github.sotsuba.yotsubastp.ui.SelectedSeatAdapter
 import io.github.sotsuba.yotsubastp.ui.StadiumViewModel
 import io.github.sotsuba.yotsubastp.ui.map.StadiumMapView
@@ -72,6 +71,11 @@ class MainActivity : AppCompatActivity() {
                 topOverlay.setPadding(bars.left, bars.top, 0, bars.bottom)
                 sheet.setPadding(0, 0, bars.right, bars.bottom)
                 mapView.topInsetPx = bars.top.toFloat() // map starts right of the panel; only the status bar is inset
+                val margin = (CONTROLS_MARGIN_DP * resources.displayMetrics.density).toInt()
+                findViewById<View>(R.id.mapControls).updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    topMargin = bars.top + margin
+                    marginEnd = bars.right + margin
+                }
             }
             BottomSheetBehavior.from(sheet).peekHeight = peekBase
             mapView.bottomInsetPx = peekBase.toFloat() // collapsed sheet covers the map bottom: fit above it
@@ -81,14 +85,46 @@ class MainActivity : AppCompatActivity() {
             when (viewModel.toggle(id)) {
                 Rejection.BOOKED -> Toast.makeText(this, R.string.seat_booked, Toast.LENGTH_SHORT).show()
                 Rejection.LOCKED -> Toast.makeText(this, R.string.seat_locked, Toast.LENGTH_SHORT).show()
+                Rejection.LIMIT_REACHED -> {
+                    val limit = viewModel.uiState.value.purchaseLimit
+                    Toast.makeText(this, resources.getQuantityString(R.plurals.seat_limit_reached, limit, limit), Toast.LENGTH_SHORT).show()
+                }
                 Rejection.UNKNOWN_SEAT, null -> Unit
             }
         }
         findViewById<View>(R.id.resetView).setOnClickListener { mapView.resetViewport() }
+        findViewById<View>(R.id.zoomIn).setOnClickListener { mapView.zoomBy(ZOOM_STEP) }
+        findViewById<View>(R.id.zoomOut).setOnClickListener { mapView.zoomBy(1f / ZOOM_STEP) }
         val vnd = NumberFormat.getIntegerInstance(Locale.US)
         val formatVnd = { amount: Int -> vnd.format(amount) }
         val summary = findViewById<TextView>(R.id.sheetSummary)
         val sheetEmpty = findViewById<View>(R.id.sheetEmpty)
+        val holdSeats = findViewById<View>(R.id.holdSeats)
+        holdSeats.setOnClickListener { Toast.makeText(this, R.string.hold_not_available, Toast.LENGTH_SHORT).show() }
+        val selectionChip = findViewById<TextView>(R.id.selectionChip)
+        val priceRow = findViewById<View>(R.id.priceRow)
+        val priceLabel = findViewById<TextView>(R.id.priceLabel)
+        val priceSlider = findViewById<RangeSlider>(R.id.priceSlider)
+        priceSlider.setLabelFormatter { formatVnd(it.toInt()) }
+        priceSlider.addOnChangeListener { slider, _, fromUser ->
+            if (fromUser) viewModel.setPriceRange(slider.values[0].toInt(), slider.values[1].toInt())
+        }
+        val renderPrice = { state: UiState ->
+            val bounds = state.priceBounds
+            priceRow.isVisible = bounds != null
+            if (bounds != null) {
+                if (priceSlider.valueFrom != bounds.minVnd.toFloat() || priceSlider.valueTo != bounds.maxVnd.toFloat()) {
+                    priceSlider.valueFrom = bounds.minVnd.toFloat()
+                    priceSlider.valueTo = bounds.maxVnd.toFloat()
+                    priceSlider.stepSize = PriceRange.STEP_VND.toFloat()
+                }
+                val range = state.filter.priceRange ?: bounds
+                val shown = listOf(range.minVnd.toFloat(), range.maxVnd.toFloat())
+                if (priceSlider.values != shown) priceSlider.setValues(shown)
+                priceLabel.text = getString(R.string.price_range_label, formatVnd(range.minVnd), formatVnd(range.maxVnd))
+            }
+        }
+        renderPrice(viewModel.uiState.value) // before the first draw: the slider must have a valid range
         val adapter = SelectedSeatAdapter(
             onRemove = { viewModel.toggle(it) },
             onLocate = { id ->
@@ -103,8 +139,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.main).addOnLayoutChangeListener { v, _, top, _, bottom, _, _, _, _ ->
             BottomSheetBehavior.from(sheet).maxHeight = ((bottom - top - if (overlaysMap) statusBarTop else 0) * SHEET_MAX_FRACTION).toInt()
         }
-        val zoneChips = findViewById<ChipGroup>(R.id.zoneChips)
-        val chipIds = buildZoneChips(zoneChips, viewModel.uiState.value.layout.zones)
         if (overlaysMap && filterBar != null) {
             // Only the filter bar is the top inset. The legend card floats over the map's top-start corner (empty in the
             // default layout) and is collapsible, so expanding/collapsing it never re-fits the map.
@@ -113,21 +147,23 @@ class MainActivity : AppCompatActivity() {
         legend = LegendBinder(
             root = findViewById(R.id.legend),
             expanded = savedInstanceState?.getBoolean(KEY_LEGEND_EXPANDED) ?: resources.getBoolean(R.bool.legend_expanded_default),
+            onToggleType = viewModel::toggleType,
             onToggleStatus = viewModel::toggleStatus,
         )
-        val search = findViewById<EditText>(R.id.seatSearch)
         val clear = findViewById<View>(R.id.clearFilter)
         val emptyState = findViewById<View>(R.id.emptyState)
-        search.doAfterTextChanged { viewModel.setQuery(it?.toString().orEmpty()) }
         clear.setOnClickListener { viewModel.clearFilter() }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
                     mapView.render(state)
-                    chipIds[state.filter.zoneId]?.let { if (zoneChips.checkedChipId != it) zoneChips.check(it) }
-                    if (search.text.toString() != state.filter.query) search.setText(state.filter.query) // restore / clear
-                    clear.isVisible = !state.filter.isEmpty // zone, query or hidden statuses
-                    legend.render(state.filter.hiddenStatuses)
+                    clear.visibility = if (state.filter.isEmpty) View.INVISIBLE else View.VISIBLE // INVISIBLE keeps the bar height
+                    legend.render(state.filter.hiddenStatuses, state.filter.hiddenTypes)
+                    renderPrice(state)
+                    holdSeats.isEnabled = state.selectedSeats.isNotEmpty()
+                    val focused = state.focusedSeat
+                    selectionChip.isVisible = focused != null
+                    if (focused != null) selectionChip.text = getString(R.string.selection_chip, focused.section, focused.row, focused.number)
                     summary.text = resources.getQuantityString(
                         R.plurals.sheet_summary, state.selectedSeats.size, state.selectedSeats.size, formatVnd(state.totalVnd),
                     )
@@ -150,26 +186,10 @@ class MainActivity : AppCompatActivity() {
         outState.putBoolean(KEY_LEGEND_EXPANDED, legend.expanded)
     }
 
-    /** Adds "All" + one chip per zone, wired to [StadiumViewModel.setZone]; returns zoneId (null = All) -> chip id. */
-    private fun buildZoneChips(group: ChipGroup, zones: List<Zone>): Map<ZoneId?, Int> {
-        val ids = HashMap<ZoneId?, Int>()
-        val entries = listOf<Pair<ZoneId?, String>>(null to getString(R.string.filter_all_zones)) +
-            zones.map { it.id to it.name }
-        for ((zoneId, name) in entries) {
-            val chip = Chip(this).apply {
-                id = View.generateViewId()
-                text = name
-                isCheckable = true
-                setOnClickListener { viewModel.setZone(zoneId) }
-            }
-            ids[zoneId] = chip.id
-            group.addView(chip)
-        }
-        return ids
-    }
-
     private companion object {
         const val SHEET_MAX_FRACTION = 0.6f
+        const val ZOOM_STEP = 1.5f
+        const val CONTROLS_MARGIN_DP = 8f
         const val KEY_LEGEND_EXPANDED = "legend_expanded"
         const val CATALOG_ASSET = "data.json"
     }

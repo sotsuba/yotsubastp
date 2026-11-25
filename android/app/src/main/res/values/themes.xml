@@ -28,15 +28,21 @@
         <item name="colorSurfaceInverse">@color/md_inverse_surface</item>
         <item name="colorOnSurfaceInverse">@color/md_inverse_on_surface</item>
         <item name="colorPrimaryInverse">@color/md_inverse_primary</item>
-        <item name="chipStyle">@style/Widget.YotsubaSTP.Chip</item>
     </style>
 
     <style name="Theme.YotsubaSTP" parent="Base.Theme.YotsubaSTP" />
 
-    <!-- Zone filter chips sit over the map in portrait: translucent surface, not the transparent default. -->
-    <style name="Widget.YotsubaSTP.Chip" parent="Widget.Material3.Chip.Filter">
-        <item name="chipBackgroundColor">@color/chip_background</item>
-        <item name="chipStrokeColor">@color/md_outline_variant</item>
+
+    <style name="LegendGroup">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/md_on_surface_variant</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="LegendItem">

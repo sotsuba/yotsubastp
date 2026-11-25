@@ -2,8 +2,10 @@ package io.github.sotsuba.yotsubastp.ui
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.sotsuba.yotsubastp.fixtures.TestCatalog
+import io.github.sotsuba.yotsubastp.model.SeatParts
 import io.github.sotsuba.yotsubastp.model.SeatStatus
-import io.github.sotsuba.yotsubastp.selection.FilterState
+import io.github.sotsuba.yotsubastp.model.TicketType
+import io.github.sotsuba.yotsubastp.selection.PriceRange
 import io.github.sotsuba.yotsubastp.selection.Rejection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -36,44 +38,27 @@ class StadiumViewModelTest {
 
     @Test fun filterChangesNeverChangeSelection() {
         val vm = vm()
-        val layout = vm.uiState.value.layout
-        val avail = vm.uiState.value.statuses.filterValues { it == SeatStatus.AVAILABLE }.keys.toList()
-        val seats = avail.take(3).also { ids -> ids.forEach { vm.toggle(it) } }.toSet()
-        val otherZone = layout.zones.first { z -> layout.seats.first { it.id == seats.first() }.zoneId != z.id }.id
+        val seats = vm.available().take(3).also { ids -> ids.forEach { vm.toggle(it) } }.toSet()
+        val bounds = vm.uiState.value.priceBounds!!
 
-        vm.setZone(otherZone) // selected seats no longer match the filter
+        vm.setPriceRange(bounds.minVnd, bounds.minVnd) // selected seats may fall outside the range
         assertEquals(seats, vm.uiState.value.selectedIds)
-        vm.setQuery("zzz-no-seat")
+        TicketType.entries.forEach { vm.toggleType(it) } // every type hidden: nothing on sale matches
         assertEquals(seats, vm.uiState.value.selectedIds)
-        assertEquals(0, vm.uiState.value.matchCount)
         vm.clearFilter()
         assertEquals(seats, vm.uiState.value.selectedIds)
     }
 
-    @Test fun filterStateUpdatesMatchCountAndClears() {
+    @Test fun emptyStateWhenNothingMatches() {
         val vm = vm()
         val total = vm.uiState.value.layout.seats.size
         assertEquals(total, vm.uiState.value.matchCount)
-        val zone = vm.uiState.value.layout.zones.first().id
-        vm.setZone(zone)
-        val inZone = vm.uiState.value.layout.seats.count { it.zoneId == zone }
-        assertEquals(inZone, vm.uiState.value.matchCount)
-        vm.setQuery("zzz-no-seat")
+        TicketType.entries.forEach { vm.toggleType(it) }
+        SeatStatus.entries.forEach { vm.toggleStatus(it) }
         assertEquals(0, vm.uiState.value.matchCount)
         vm.clearFilter()
         assertTrue(vm.uiState.value.filter.isEmpty)
         assertEquals(total, vm.uiState.value.matchCount)
-    }
-
-    @Test fun filterSurvivesRecreationAndDropsUnknownZone() {
-        val saved = SavedStateHandle()
-        val first = vm(saved)
-        val zone = first.uiState.value.layout.zones.first().id
-        first.setZone(zone)
-        first.setQuery("1")
-        assertEquals(FilterState(zone, "1"), vm(saved).uiState.value.filter)
-        saved["filter_zone"] = "no-such-zone"
-        assertEquals(FilterState(null, "1"), vm(saved).uiState.value.filter)
     }
 
     @Test fun hiddenStatusDimsSeatsLeavesSelectionAndClearResets() {
@@ -130,12 +115,109 @@ class StadiumViewModelTest {
         val vm = vm()
         val avail = vm.uiState.value.statuses.filterValues { it == SeatStatus.AVAILABLE }.keys.toList()
         val (a, b) = avail
-        vm.toggle(a); vm.setZone(vm.uiState.value.layout.zones.last().id)
-        vm.toggle(b); vm.setQuery("x"); vm.toggle(a); vm.clearFilter(); vm.toggle(a); vm.toggle(a)
+        vm.toggle(a); vm.toggleType(TicketType.VIP)
+        vm.toggle(b); vm.toggleStatus(SeatStatus.BOOKED); vm.toggle(a); vm.clearFilter(); vm.toggle(a); vm.toggle(a)
         val ids = vm.uiState.value.selectedSeats.map { it.id }
         assertEquals(ids.toSet().size, ids.size)
         assertEquals(vm.uiState.value.selectedIds, ids.toSet())
         assertEquals(setOf(b), ids.toSet()) // a: on, off, on, off; b: on
         assertEquals(vm.uiState.value.selectedSeats.sumOf { it.priceVnd }, vm.uiState.value.totalVnd)
+    }
+
+    private fun StadiumViewModel.available() = uiState.value.statuses.filterValues { it == SeatStatus.AVAILABLE }.keys.toList()
+
+    @Test fun purchaseLimitRefusesTheSeatBeyondItButAllowsRemoval() {
+        val vm = vm() // featured event: limit 4
+        val limit = vm.uiState.value.purchaseLimit
+        assertEquals(4, limit)
+        val seats = vm.available().take(limit + 1)
+        seats.take(limit).forEach { assertNull(vm.toggle(it)) }
+        assertEquals(Rejection.LIMIT_REACHED, vm.toggle(seats.last()))
+        assertEquals(seats.take(limit).toSet(), vm.uiState.value.selectedIds)
+        assertNull(vm.toggle(seats.first())) // remove one ...
+        assertNull(vm.toggle(seats.last())) // ... and there is room again
+        assertEquals(limit, vm.uiState.value.selectedIds.size)
+    }
+
+    @Test fun hotEventAllowsOneSeat() {
+        val hot = TestCatalog.catalog.events.first { it.hot }
+        val vm = StadiumViewModel(SavedStateHandle(), TestCatalog.event(hot.id))
+        val (a, b) = vm.available()
+        assertNull(vm.toggle(a))
+        assertEquals(Rejection.LIMIT_REACHED, vm.toggle(b))
+    }
+
+    @Test fun lastTappedSeatIsTheChipUntilItIsDeselected() {
+        val vm = vm()
+        val (a, b) = vm.available()
+        assertNull(vm.uiState.value.focusedSeat)
+        vm.toggle(a)
+        vm.toggle(b)
+        assertEquals(SeatParts.parse(b), vm.uiState.value.focusedSeat)
+        vm.toggle(b) // deselect the focused seat: no chip, not the previous one
+        assertNull(vm.uiState.value.focusedSeat)
+        vm.toggle(a)
+        assertNull(vm.uiState.value.focusedSeat)
+    }
+
+    @Test fun refusedTapDoesNotMoveTheChip() {
+        val vm = vm()
+        val a = vm.available().first()
+        vm.toggle(a)
+        vm.toggle(vm.idWith(SeatStatus.BOOKED))
+        assertEquals(SeatParts.parse(a), vm.uiState.value.focusedSeat)
+    }
+
+    @Test fun hiddenTypeDimsThatTypeOnlyAndKeepsSelection() {
+        val vm = vm()
+        val offers = vm.uiState.value.offers
+        val vip = offers.entries.first { it.value.type == TicketType.VIP }.key
+        vm.toggle(vip)
+        val total = vm.uiState.value.layout.seats.size
+        val vipCount = offers.values.count { it.type == TicketType.VIP }
+        vm.toggleType(TicketType.VIP)
+        assertEquals(setOf(TicketType.VIP), vm.uiState.value.filter.hiddenTypes)
+        assertEquals(total - vipCount, vm.uiState.value.matchCount)
+        assertEquals(setOf(vip), vm.uiState.value.selectedIds)
+        vm.toggleType(TicketType.VIP)
+        assertEquals(total, vm.uiState.value.matchCount)
+        vm.toggleType(TicketType.STANDARD)
+        vm.clearFilter()
+        assertTrue(vm.uiState.value.filter.isEmpty)
+    }
+
+    @Test fun priceRangeDimsSeatsOutsideItAndFullRangeClearsIt() {
+        val vm = vm()
+        val bounds = vm.uiState.value.priceBounds!!
+        val offers = vm.uiState.value.offers
+        val cheap = bounds.minVnd + PriceRange.STEP_VND
+        vm.setPriceRange(bounds.minVnd, cheap)
+        assertEquals(PriceRange(bounds.minVnd, cheap), vm.uiState.value.filter.priceRange)
+        val onSale = offers.values.filter { it.type != null }
+        val expected = vm.uiState.value.layout.seats.size - onSale.count { it.priceVnd > cheap }
+        assertEquals(expected, vm.uiState.value.matchCount)
+        vm.setPriceRange(bounds.maxVnd, bounds.minVnd) // swapped thumbs, full range
+        assertNull(vm.uiState.value.filter.priceRange)
+        assertTrue(vm.uiState.value.filter.isEmpty)
+    }
+
+    @Test fun priceRangeAndHiddenTypesSurviveRecreationAndClearResets() {
+        val saved = SavedStateHandle()
+        val first = vm(saved)
+        val bounds = first.uiState.value.priceBounds!!
+        first.setPriceRange(bounds.minVnd, bounds.minVnd + PriceRange.STEP_VND)
+        first.toggleType(TicketType.RESALE)
+        val restored = vm(saved)
+        assertEquals(first.uiState.value.filter, restored.uiState.value.filter)
+        restored.clearFilter()
+        assertTrue(vm(saved).uiState.value.filter.isEmpty)
+    }
+
+    @Test fun lastTappedSurvivesRecreation() {
+        val saved = SavedStateHandle()
+        val first = vm(saved)
+        val a = first.available().first()
+        first.toggle(a)
+        assertEquals(SeatParts.parse(a), vm(saved).uiState.value.focusedSeat)
     }
 }

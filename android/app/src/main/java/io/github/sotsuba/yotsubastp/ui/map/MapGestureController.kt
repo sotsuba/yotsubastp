@@ -68,7 +68,7 @@ class MapGestureController(context: Context, private val host: Host) {
             }
 
             override fun onDoubleTap(e: MotionEvent): Boolean {
-                animateZoom(ScreenPoint(e.x, e.y), DOUBLE_TAP_FACTOR)
+                zoomBy(ScreenPoint(e.x, e.y), DOUBLE_TAP_FACTOR)
                 return true
             }
         },
@@ -97,7 +97,8 @@ class MapGestureController(context: Context, private val host: Host) {
         }
     }
 
-    private fun animateZoom(focus: ScreenPoint, factor: Float) {
+    /** Animated zoom by [factor] keeping the world point under [focus] fixed (double-tap and the zoom buttons). */
+    fun zoomBy(focus: ScreenPoint, factor: Float) {
         val start = host.viewport ?: return
         val min = host.minScale
         val max = host.maxScale

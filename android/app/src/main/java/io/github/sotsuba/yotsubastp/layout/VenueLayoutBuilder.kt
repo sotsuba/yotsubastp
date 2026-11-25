@@ -1,5 +1,6 @@
 package io.github.sotsuba.yotsubastp.layout
 
+import io.github.sotsuba.yotsubastp.model.LayoutGate
 import io.github.sotsuba.yotsubastp.model.LayoutSection
 import io.github.sotsuba.yotsubastp.model.Seat
 import io.github.sotsuba.yotsubastp.model.SeatId
@@ -47,6 +48,7 @@ object VenueLayoutBuilder {
                 LayoutSection(it.id, it.tier.zoneId(), it.label, SectionGeometry.outline(venue, it), SectionGeometry.labelPos(venue, it))
             },
             stage = venue.stage,
+            gates = venue.gates.map { LayoutGate(it.id, SectionGeometry.point(venue, it.angleDeg, venue.gateRadius)) },
         )
     }
 
