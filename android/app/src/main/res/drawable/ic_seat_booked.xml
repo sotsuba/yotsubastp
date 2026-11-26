@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Booked seat (MapRenderer): gray dot, dark cross. -->
+<!-- Booked seat (MapRenderer): small gray dot, 0.4 × the seat. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="18dp"
     android:height="18dp"
@@ -7,10 +7,5 @@
     android:viewportHeight="18">
     <path
         android:fillColor="@color/map_seat_booked"
-        android:pathData="M2,9a7,7 0 1,0 14,0a7,7 0 1,0 -14,0z" />
-    <path
-        android:pathData="M6.5,6.5L11.5,11.5M11.5,6.5L6.5,11.5"
-        android:strokeWidth="1.8"
-        android:strokeColor="@color/map_seat_booked_mark"
-        android:strokeLineCap="round" />
+        android:pathData="M6.2,9a2.8,2.8 0 1,0 5.6,0a2.8,2.8 0 1,0 -5.6,0z" />
 </vector>

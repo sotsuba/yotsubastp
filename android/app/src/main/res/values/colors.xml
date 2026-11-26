@@ -44,9 +44,10 @@
     <color name="map_gate_fill">#FF2A3699</color>
     <color name="map_gate_stroke">#FFBCC2FF</color>
     <color name="map_gate_text">#FFDFE0FF</color>
-    <!-- Ticket types (prototype seat colors; accessible = the dark-theme value). -->
-    <color name="map_seat_standard">#FF3D5AFE</color>
-    <color name="map_seat_resale">#FFD81B60</color>
+    <!-- Ticket types: secondary cue only (state is told by shape, M2.22). Lightened so all bookable fills have about the
+         same lightness (~145-180 in grayscale) and stand out from the section fill and the booked dot. -->
+    <color name="map_seat_standard">#FF6E8BFF</color>
+    <color name="map_seat_resale">#FFF06292</color>
     <color name="map_seat_resale_ring">#FFFFFFFF</color>
     <color name="map_seat_vip">#FFF9A825</color>
     <color name="map_seat_accessible">#FF4FC3F7</color>
@@ -54,13 +55,10 @@
     <color name="map_seat_selected">#FFBCC2FF</color>
     <color name="map_seat_selected_outline">#FFF2F0F7</color>
     <color name="map_seat_selected_mark">#FF101C7A</color>
-    <color name="map_seat_booked">#FF6A6977</color>
-    <color name="map_seat_booked_mark">#FF121319</color>
-    <color name="map_seat_locked">#FF33343E</color>
-    <color name="map_seat_locked_mark">#FFF9A825</color>
+    <color name="map_seat_booked">#FF5C5D6B</color> <!-- small dot -->
+    <color name="map_seat_locked">#FF9A9AA6</color> <!-- hollow square + lock -->
     <color name="map_seat_label">#FFF2F0F7</color>
     <color name="map_seat_label_on_selected">#FF101C7A</color>
-    <color name="map_dim_overlay">#B8121319</color>
     <color name="map_highlight">#FFFFC107</color>
     <!-- Tier colors from the prototype (TIER): gate pill on passes. -->
     <color name="tier_floor">#E8501F</color>

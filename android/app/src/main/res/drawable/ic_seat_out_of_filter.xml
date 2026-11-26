@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bookable seat outside the filter (MapRenderer): hollow ring in its ticket-type color (standard shown). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp"
+    android:height="18dp"
+    android:viewportWidth="18"
+    android:viewportHeight="18">
+    <path
+        android:pathData="M2.8,9a6.2,6.2 0 1,0 12.4,0a6.2,6.2 0 1,0 -12.4,0z"
+        android:strokeWidth="1.4"
+        android:strokeColor="@color/map_seat_standard" />
+</vector>
