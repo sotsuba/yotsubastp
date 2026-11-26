@@ -81,7 +81,9 @@ class StadiumMapView @JvmOverloads constructor(
 
             override fun updateViewport(vp: Viewport) {
                 val bounds = worldBounds ?: return
-                currentViewport = vp.clamp(width.toFloat(), height.toFloat(), bounds, topInsetPx, bottomInsetPx)
+                val clamped = vp.clamp(width.toFloat(), height.toFloat(), bounds, topInsetPx, bottomInsetPx)
+                if (clamped == currentViewport) return // at an edge or a zoom limit: nothing moved, no redraw (PDF §3.4)
+                currentViewport = clamped
                 invalidate()
             }
 

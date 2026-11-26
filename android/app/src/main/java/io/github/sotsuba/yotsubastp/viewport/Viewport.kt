@@ -54,6 +54,7 @@ data class Viewport(val scale: Float, val offsetX: Float, val offsetY: Float) {
         to: ScreenPoint = focus,
     ): Viewport {
         val newScale = (scale * factor).coerceIn(minScale, maxOf(minScale, maxScale))
+        if (newScale == scale && to == focus) return this // at a zoom limit: exactly the same viewport, no float drift
         val anchor = screenToWorld(focus)
         return Viewport(newScale, to.x - anchor.x * newScale, to.y - anchor.y * newScale)
     }
