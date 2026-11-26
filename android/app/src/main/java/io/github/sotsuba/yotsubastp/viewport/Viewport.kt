@@ -38,6 +38,9 @@ data class Viewport(val scale: Float, val offsetX: Float, val offsetY: Float) {
 
     fun panBy(dx: Float, dy: Float) = copy(offsetX = offsetX + dx, offsetY = offsetY + dy)
 
+    /** World point shown at the center of [visible] (the area not covered by overlays). */
+    fun visibleCenter(visible: ScreenRect) = screenToWorld(ScreenPoint(visible.centerX, visible.centerY))
+
     /**
      * Scales by [factor] (result limited to [minScale]..[maxScale]) so the world point under [focus]
      * ends up under [to]. [to] defaults to [focus] (pure zoom); a different [to] adds a pan, which is
@@ -94,5 +97,31 @@ data class Viewport(val scale: Float, val offsetX: Float, val offsetY: Float) {
             val offsetY = top + (areaH - worldBounds.height * scale) / 2f - worldBounds.top * scale
             return Viewport(scale, offsetX, offsetY)
         }
+
+        /**
+         * The same view in a new size / new insets (rotation, overlay resize): [center] (a world point, see
+         * [visibleCenter]) goes to the center of the new visible area, and the zoom relative to the fit scale
+         * ([zoomRatio] = old scale / old fit scale) is kept, so a fitted view stays fitted. The scale is limited
+         * to [fit].scale..[maxScale], then the result is clamped like [clamp].
+         * [fit] = [Viewport.fit] for the new size; [viewW], [viewH], [top], [bottom] describe the new size.
+         */
+        fun restore(
+            center: WorldPoint,
+            zoomRatio: Float,
+            fit: Viewport,
+            maxScale: Float,
+            viewW: Float,
+            viewH: Float,
+            worldBounds: WorldRect,
+            top: Float = 0f,
+            bottom: Float = 0f,
+        ): Viewport {
+            if (zoomRatio <= 1f + FIT_EPSILON) return fit // at fit → still fit, without float drift
+            val scale = (fit.scale * zoomRatio).coerceIn(fit.scale, maxOf(fit.scale, maxScale))
+            val visible = ScreenRect(0f, top, viewW, viewH - bottom)
+            return fit.centerOn(center, visible, scale).clamp(viewW, viewH, worldBounds, top, bottom)
+        }
+
+        private const val FIT_EPSILON = 1e-4f
     }
 }
