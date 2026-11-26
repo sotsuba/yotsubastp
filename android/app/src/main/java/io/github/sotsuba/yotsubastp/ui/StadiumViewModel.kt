@@ -41,11 +41,6 @@ class StadiumViewModel(
     }
 
     /** Filter-only changes below: selection is never touched. */
-    /** Legend toggle: hides (dims) or shows seats with [status]. Selected seats stay full color. */
-    fun toggleStatus(status: SeatStatus) = updateFilter {
-        it.copy(hiddenStatuses = if (status in it.hiddenStatuses) it.hiddenStatuses - status else it.hiddenStatuses + status)
-    }
-
     /** Legend toggle for a ticket type; selected seats stay full color. */
     fun toggleType(type: TicketType) = updateFilter {
         it.copy(hiddenTypes = if (type in it.hiddenTypes) it.hiddenTypes - type else it.hiddenTypes + type)
@@ -64,7 +59,6 @@ class StadiumViewModel(
         val state = _uiState.value
         val filter = change(state.filter)
         if (filter == state.filter) return
-        saved[KEY_HIDDEN] = ArrayList(filter.hiddenStatuses.map { it.name })
         saved[KEY_HIDDEN_TYPES] = ArrayList(filter.hiddenTypes.map { it.name })
         saved[KEY_PRICE_MIN] = filter.priceRange?.minVnd ?: NO_PRICE
         saved[KEY_PRICE_MAX] = filter.priceRange?.maxVnd ?: NO_PRICE
@@ -72,12 +66,10 @@ class StadiumViewModel(
     }
 
     private fun restoreFilter(): FilterState {
-        val hidden = saved.get<ArrayList<String>>(KEY_HIDDEN).orEmpty()
         val hiddenTypes = saved.get<ArrayList<String>>(KEY_HIDDEN_TYPES).orEmpty()
         val min = saved.get<Int>(KEY_PRICE_MIN) ?: NO_PRICE
         val max = saved.get<Int>(KEY_PRICE_MAX) ?: NO_PRICE
         return FilterState(
-            SeatStatus.entries.filterTo(HashSet()) { it.name in hidden },
             TicketType.entries.filterTo(HashSet()) { it.name in hiddenTypes },
             if (min != NO_PRICE && max != NO_PRICE && min <= max) PriceRange(min, max) else null,
         )
@@ -90,7 +82,6 @@ class StadiumViewModel(
 
     private companion object {
         const val KEY_SELECTED = "selected"
-        const val KEY_HIDDEN = "filter_hidden_statuses"
         const val KEY_HIDDEN_TYPES = "filter_hidden_types"
         const val KEY_PRICE_MIN = "filter_price_min"
         const val KEY_PRICE_MAX = "filter_price_max"

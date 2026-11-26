@@ -166,7 +166,6 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
             root = view.findViewById(R.id.legend),
             expanded = legendExpanded ?: resources.getBoolean(R.bool.legend_expanded_default),
             onToggleType = viewModel::toggleType,
-            onToggleStatus = viewModel::toggleStatus,
         ).also { legend = it }
         val clear = view.findViewById<View>(R.id.clearFilter)
         val emptyState = view.findViewById<View>(R.id.emptyState)
@@ -176,7 +175,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
                 viewModel.uiState.collect { state ->
                     mapView.render(state)
                     clear.visibility = if (state.filter.isEmpty) View.INVISIBLE else View.VISIBLE // INVISIBLE keeps the bar height
-                    legend.render(state.filter.hiddenStatuses, state.filter.hiddenTypes)
+                    legend.render(state.filter.hiddenTypes)
                     renderPrice(state)
                     holdSeats.isEnabled = state.selectedSeats.isNotEmpty()
                     val focused = state.focusedSeat

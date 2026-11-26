@@ -7,11 +7,11 @@
         <item quantity="other">Mỗi tài khoản chỉ mua %1$d vé cho sự kiện này</item>
     </plurals>
     <string name="filter_clear">Xoá bộ lọc</string>
-    <string name="filter_empty">Không còn ghế trong bộ lọc này.</string>
+    <string name="filter_empty">Không còn ghế đặt được trong bộ lọc này.</string>
     <string name="legend_title">Chú giải</string>
     <string name="legend_group_type">Loại vé</string>
     <string name="legend_group_status">Trạng thái</string>
-    <string name="legend_hint">Chạm mục để ẩn/hiện</string>
+    <string name="legend_hint">Chạm loại vé để ẩn/hiện</string>
     <string name="legend_type_standard">Vé thường</string>
     <string name="legend_type_resale">Nhượng lại · giá gốc</string>
     <string name="legend_type_vip">Gói VIP</string>
@@ -24,8 +24,8 @@
     <string name="legend_type_vip_desc">Gói VIP: chấm vàng có ngôi sao. Chạm để ẩn hoặc hiện</string>
     <string name="legend_type_accessible_desc">Chỗ cho người khuyết tật: chấm xanh nhạt có hình người. Chạm để ẩn hoặc hiện</string>
     <string name="legend_selected_desc">Ghế đang chọn: chấm sáng có dấu tích. Luôn hiện</string>
-    <string name="legend_booked_desc">Ghế đã đặt: chấm xám có dấu chéo. Chạm để ẩn hoặc hiện</string>
-    <string name="legend_locked_desc">Ghế đang giữ: viền vàng nét đứt có ổ khoá. Chạm để ẩn hoặc hiện</string>
+    <string name="legend_booked_desc">Ghế đã đặt: chấm xám có dấu chéo. Không đặt được</string>
+    <string name="legend_locked_desc">Ghế đang giữ: viền vàng nét đứt có ổ khoá. Không đặt được</string>
     <string name="legend_state_hidden">Đang ẩn</string>
     <string name="legend_state_shown">Đang hiện</string>
     <string name="legend_expanded">Đang mở</string>

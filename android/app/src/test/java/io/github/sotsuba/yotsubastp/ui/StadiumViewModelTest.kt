@@ -51,42 +51,30 @@ class StadiumViewModelTest {
 
     @Test fun emptyStateWhenNothingMatches() {
         val vm = vm()
-        val total = vm.uiState.value.layout.seats.size
+        val total = vm.uiState.value.statuses.count { it.value == SeatStatus.AVAILABLE } // only bookable seats count
         assertEquals(total, vm.uiState.value.matchCount)
-        TicketType.entries.forEach { vm.toggleType(it) }
-        SeatStatus.entries.forEach { vm.toggleStatus(it) }
+        TicketType.entries.forEach { vm.toggleType(it) } // booked/locked seats remain, but none of them is a result
         assertEquals(0, vm.uiState.value.matchCount)
         vm.clearFilter()
         assertTrue(vm.uiState.value.filter.isEmpty)
         assertEquals(total, vm.uiState.value.matchCount)
     }
 
-    @Test fun hiddenStatusDimsSeatsLeavesSelectionAndClearResets() {
+    @Test fun hidingEveryTypeKeepsSelectionAndClearResets() {
         val vm = vm()
-        val state0 = vm.uiState.value
-        val picked = state0.statuses.filterValues { it == SeatStatus.AVAILABLE }.keys.take(2).onEach { vm.toggle(it) }.toSet()
-        val booked = state0.statuses.count { it.value == SeatStatus.BOOKED }
-
-        vm.toggleStatus(SeatStatus.BOOKED)
-        assertEquals(setOf(SeatStatus.BOOKED), vm.uiState.value.filter.hiddenStatuses)
-        assertEquals(state0.layout.seats.size - booked, vm.uiState.value.matchCount)
-        vm.toggleStatus(SeatStatus.AVAILABLE) // selected seats are AVAILABLE: still selected, still in the sheet
+        val picked = vm.uiState.value.statuses.filterValues { it == SeatStatus.AVAILABLE }.keys.take(2).onEach { vm.toggle(it) }.toSet()
+        TicketType.entries.forEach { vm.toggleType(it) } // selected seats miss the filter: still selected, still in the sheet
         assertEquals(picked, vm.uiState.value.selectedIds)
         assertEquals(picked, vm.uiState.value.selectedSeats.map { it.id }.toSet())
-
-        vm.toggleStatus(SeatStatus.BOOKED) // toggling again shows it
-        assertEquals(setOf(SeatStatus.AVAILABLE), vm.uiState.value.filter.hiddenStatuses)
         vm.clearFilter()
         assertTrue(vm.uiState.value.filter.isEmpty)
         assertEquals(picked, vm.uiState.value.selectedIds)
     }
 
-    @Test fun hiddenStatusesSurviveRecreation() {
+    @Test fun oldSavedStatusFilterIsIgnored() { // key written by builds before M2.22
         val saved = SavedStateHandle()
-        vm(saved).toggleStatus(SeatStatus.LOCKED)
-        assertEquals(setOf(SeatStatus.LOCKED), vm(saved).uiState.value.filter.hiddenStatuses)
-        saved["filter_hidden_statuses"] = arrayListOf("NOT_A_STATUS", "BOOKED")
-        assertEquals(setOf(SeatStatus.BOOKED), vm(saved).uiState.value.filter.hiddenStatuses)
+        saved["filter_hidden_statuses"] = arrayListOf("BOOKED")
+        assertTrue(vm(saved).uiState.value.filter.isEmpty)
     }
 
     @Test fun selectionSurvivesRecreationThroughSavedState() {
@@ -116,7 +104,7 @@ class StadiumViewModelTest {
         val avail = vm.uiState.value.statuses.filterValues { it == SeatStatus.AVAILABLE }.keys.toList()
         val (a, b) = avail
         vm.toggle(a); vm.toggleType(TicketType.VIP)
-        vm.toggle(b); vm.toggleStatus(SeatStatus.BOOKED); vm.toggle(a); vm.clearFilter(); vm.toggle(a); vm.toggle(a)
+        vm.toggle(b); vm.toggleType(TicketType.STANDARD); vm.toggle(a); vm.clearFilter(); vm.toggle(a); vm.toggle(a)
         val ids = vm.uiState.value.selectedSeats.map { it.id }
         assertEquals(ids.toSet().size, ids.size)
         assertEquals(vm.uiState.value.selectedIds, ids.toSet())
@@ -173,8 +161,8 @@ class StadiumViewModelTest {
         val offers = vm.uiState.value.offers
         val vip = offers.entries.first { it.value.type == TicketType.VIP }.key
         vm.toggle(vip)
-        val total = vm.uiState.value.layout.seats.size
-        val vipCount = offers.values.count { it.type == TicketType.VIP }
+        val total = offers.values.count { it.status == SeatStatus.AVAILABLE }
+        val vipCount = offers.values.count { it.type == TicketType.VIP && it.status == SeatStatus.AVAILABLE }
         vm.toggleType(TicketType.VIP)
         assertEquals(setOf(TicketType.VIP), vm.uiState.value.filter.hiddenTypes)
         assertEquals(total - vipCount, vm.uiState.value.matchCount)
@@ -193,8 +181,8 @@ class StadiumViewModelTest {
         val cheap = bounds.minVnd + PriceRange.STEP_VND
         vm.setPriceRange(bounds.minVnd, cheap)
         assertEquals(PriceRange(bounds.minVnd, cheap), vm.uiState.value.filter.priceRange)
-        val onSale = offers.values.filter { it.type != null }
-        val expected = vm.uiState.value.layout.seats.size - onSale.count { it.priceVnd > cheap }
+        val onSale = offers.values.filter { it.type != null && it.status == SeatStatus.AVAILABLE }
+        val expected = onSale.count { it.priceVnd <= cheap }
         assertEquals(expected, vm.uiState.value.matchCount)
         vm.setPriceRange(bounds.maxVnd, bounds.minVnd) // swapped thumbs, full range
         assertNull(vm.uiState.value.filter.priceRange)
