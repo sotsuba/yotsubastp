@@ -252,4 +252,20 @@ class ViewportTest {
         assertEquals(80f, tl.y, eps) // world's top edge at the top overlay
         assertEquals(restored, restored.clamp(2000f, 1080f, rWorld, 80f, 200f))
     }
+
+    // T2.22.6: a gesture that changes nothing must give an equal viewport, so the view can skip the redraw.
+    @Test fun zoomPastLimitReturnsTheSameViewport() {
+        val vp = Viewport(4f, -123.4f, 56.7f)
+        val focus = ScreenPoint(333.3f, 777.7f)
+        assertEquals(vp, vp.zoomAround(focus, 1.25f, 1f, 4f)) // at max, zooming in
+        val atMin = Viewport(1f, 10.1f, -3.3f)
+        assertEquals(atMin, atMin.zoomAround(focus, 0.8f, 1f, 4f)) // at min, zooming out
+    }
+
+    @Test fun panAgainstTheEdgeClampsToTheSameViewport() {
+        val world = WorldRect(0f, 0f, 700f, 1000f)
+        val atEdge = Viewport.fit(1080f, 2000f, world).zoomAround(ScreenPoint(540f, 1000f), 3f, 0.1f, 10f)
+            .panBy(100_000f, 0f).clamp(1080f, 2000f, world)
+        assertEquals(atEdge, atEdge.panBy(50f, 0f).clamp(1080f, 2000f, world))
+    }
 }
