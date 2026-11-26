@@ -3,9 +3,12 @@ package io.github.sotsuba.yotsubastp.ui.map
 import android.content.Context
 import android.animation.ValueAnimator
 import android.graphics.Canvas
+import android.os.Bundle
+import android.os.Parcelable
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.core.os.BundleCompat
 import io.github.sotsuba.yotsubastp.layout.HitTester
 import io.github.sotsuba.yotsubastp.layout.SectionHitTester
 import io.github.sotsuba.yotsubastp.layout.SectionShapes
@@ -40,13 +43,20 @@ class StadiumMapView @JvmOverloads constructor(
     private var currentViewport: Viewport? = null
     private var currentMinScale = 1f // fit
     private var currentMaxScale = 1f // seat ≈ MAX_SEAT_DP on screen
+    private var currentVisible: ScreenRect? = null // area between the insets when [currentViewport] was set
+
+    /** What is kept across a size/inset change or a recreation: world point at the visible center + zoom / fit. */
+    private class KeptView(val layoutId: String, val center: WorldPoint, val zoomRatio: Float)
+
+    /** View saved before recreation (rotation, back from another screen); applied at the first fit of that layout. */
+    private var pendingView: KeptView? = null
 
     /** Height (px) of the overlay covering the top of the map; fit and pan limits use the area below it. */
     var topInsetPx = 0f
         set(value) {
             if (field == value) return
             field = value
-            fit()
+            refit(keepView = true)
             invalidate()
         }
 
@@ -55,7 +65,7 @@ class StadiumMapView @JvmOverloads constructor(
         set(value) {
             if (field == value) return
             field = value
-            fit()
+            refit(keepView = true)
             invalidate()
         }
 
@@ -89,7 +99,7 @@ class StadiumMapView @JvmOverloads constructor(
             sectionTester = SectionHitTester(layout)
             seatBounds = layout.seats.associate { it.id to it.bounds }
             clearHighlight()
-            fit()
+            refit(keepView = false) // a new layout fits, unless it is the one saved before recreation
         }
         renderer.bindState(state)
         invalidate()
@@ -178,22 +188,67 @@ class StadiumMapView @JvmOverloads constructor(
         return Viewport.fit(width.toFloat(), height.toFloat(), bounds, padding, topInsetPx, bottomInsetPx)
     }
 
-    private fun fit() {
+    /**
+     * Recomputes the fit and the zoom limits for the current size and insets. The viewport becomes: the view saved
+     * before recreation (same layout only), else with [keepView] the current view moved to the new size
+     * ([Viewport.restore]: same center, same zoom relative to fit), else the fit.
+     */
+    private fun refit(keepView: Boolean) {
         gestures.cancelAnimation()
+        val pending = pendingView?.takeIf { it.layoutId == layoutId }
+        val kept = pending ?: if (keepView) keptView() else null
+        val bounds = worldBounds
         val fit = fittedViewport()
-        if (fit != null) {
-            val seat = renderer.seatWorldSize
-            currentMinScale = fit.scale
-            currentMaxScale = if (seat > 0f) MAX_SEAT_DP * density / seat else fit.scale
-            currentViewport = fit
-        } else {
+        if (fit == null || bounds == null) {
             currentViewport = null
+            currentVisible = null
+            pendingView = pending ?: kept // no size yet: keep it for the first real fit
+            return
         }
+        pendingView = null
+        val seat = renderer.seatWorldSize
+        currentMinScale = fit.scale
+        currentMaxScale = if (seat > 0f) MAX_SEAT_DP * density / seat else fit.scale
+        val w = width.toFloat()
+        val h = height.toFloat()
+        currentVisible = ScreenRect(0f, topInsetPx, w, h - bottomInsetPx)
+        currentViewport = if (kept == null) fit else {
+            Viewport.restore(kept.center, kept.zoomRatio, fit, currentMaxScale, w, h, bounds, topInsetPx, bottomInsetPx)
+        }
+    }
+
+    private fun keptView(): KeptView? {
+        val id = layoutId ?: return null
+        val vp = currentViewport ?: return null
+        val visible = currentVisible ?: return null
+        return KeptView(id, vp.visibleCenter(visible), vp.scale / currentMinScale)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        fit()
+        refit(keepView = true)
+    }
+
+    override fun onSaveInstanceState(): Parcelable = Bundle().apply {
+        putParcelable(KEY_SUPER, super.onSaveInstanceState())
+        (keptView() ?: pendingView)?.let {
+            putString(KEY_LAYOUT, it.layoutId)
+            putFloat(KEY_CENTER_X, it.center.x)
+            putFloat(KEY_CENTER_Y, it.center.y)
+            putFloat(KEY_ZOOM_RATIO, it.zoomRatio)
+        }
+    }
+
+    override fun onRestoreInstanceState(state: Parcelable?) {
+        if (state !is Bundle) return super.onRestoreInstanceState(state)
+        super.onRestoreInstanceState(BundleCompat.getParcelable(state, KEY_SUPER, Parcelable::class.java))
+        val id = state.getString(KEY_LAYOUT) ?: return
+        pendingView = KeptView(
+            id,
+            WorldPoint(state.getFloat(KEY_CENTER_X), state.getFloat(KEY_CENTER_Y)),
+            state.getFloat(KEY_ZOOM_RATIO, 1f),
+        )
+        if (id == layoutId) refit(keepView = false) // layout already bound: apply now (else at its first render)
     }
 
     override fun onTouchEvent(event: MotionEvent) = gestures.onTouchEvent(event)
@@ -214,5 +269,10 @@ class StadiumMapView @JvmOverloads constructor(
         const val TAP_TOLERANCE_DP = 12f
         const val SECTION_ZOOM_BELOW_DP = 20f // seats smaller than this on screen: a tap zooms to the section
         const val SECTION_PADDING_DP = 24f
+        const val KEY_SUPER = "super"
+        const val KEY_LAYOUT = "layout_id"
+        const val KEY_CENTER_X = "center_x"
+        const val KEY_CENTER_Y = "center_y"
+        const val KEY_ZOOM_RATIO = "zoom_ratio"
     }
 }
