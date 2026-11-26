@@ -27,10 +27,11 @@ import kotlin.math.sin
  * [bindLayout] rebuilds caches (call when the layout changes); [bindState] rebuilds per-state paths (every render).
  * [draw] allocates nothing: paints are read once from resources, shapes are cached [Path]s / [RectF]s.
  *
- * Layout: section outlines (rounded rect or arc band) with labels, the stage and gates, then round seats colored by
- * ticket type (VIP star, accessible person, resale dashed ring). State is shown by shape as well as color:
- * selected = white outline + check, booked = gray + cross, locked = dashed outline + lock. Seats that miss the filter
- * are covered by one dim overlay path.
+ * Layout: section outlines (rounded rect or arc band) with labels, the stage and gates, then the seats.
+ * "Bookable now?" is told by shape, fill and size, never by color alone (readable in grayscale / by color-blind users):
+ * bookable = full-size filled circle (ticket-type color as a secondary cue); bookable but out of the filter = hollow
+ * ring; selected = light fill + white outline (+ check when zoomed); booked = small dot; locked = hollow square
+ * (+ lock when zoomed). Type glyphs (VIP star, accessible person, resale dashed ring) appear only when zoomed.
  */
 class MapRenderer(private val context: Context) {
     private val density = context.resources.displayMetrics.density
@@ -80,30 +81,28 @@ class MapRenderer(private val context: Context) {
             },
         )
     }.toTypedArray()
+    /** Hollow ring per ticket type (bookable, out of the filter), indexed by [TicketType.ordinal]. */
+    private val hollowPaints: Array<Paint> = typePaints.map { Paint(it).apply { style = Paint.Style.STROKE } }.toTypedArray()
     private val selectedPaint = fillPaint(R.color.map_seat_selected)
     private val bookedPaint = fillPaint(R.color.map_seat_booked)
-    private val lockedPaint = fillPaint(R.color.map_seat_locked)
     private val selectedOutlinePaint = strokePaint(R.color.map_seat_selected_outline)
-    private val lockedOutlinePaint = strokePaint(R.color.map_seat_locked_mark).apply { strokeCap = Paint.Cap.BUTT }
+    private val lockedOutlinePaint = strokePaint(R.color.map_seat_locked)
     private val resaleRingPaint = strokePaint(R.color.map_seat_resale_ring).apply { strokeCap = Paint.Cap.BUTT }
     private val checkPaint = strokePaint(R.color.map_seat_selected_mark)
-    private val crossPaint = strokePaint(R.color.map_seat_booked_mark)
-    private val lockShacklePaint = strokePaint(R.color.map_seat_locked_mark)
-    private val lockBodyPaint = fillPaint(R.color.map_seat_locked_mark)
+    private val lockShacklePaint = strokePaint(R.color.map_seat_locked)
+    private val lockBodyPaint = fillPaint(R.color.map_seat_locked)
     private val glyphPaint = fillPaint(R.color.map_seat_glyph)
-    private val dimPaint = fillPaint(R.color.map_dim_overlay).apply { style = Paint.Style.FILL_AND_STROKE }
     private val highlightPaint = strokePaint(R.color.map_highlight)
 
     private val seatLabelPaint = textPaint(R.color.map_seat_label, bold = false) // unmarked seats: centered
     private val markedLabelPaint = textPaint(R.color.map_seat_label, bold = true) // marked seats: top part, color per seat
     private val labelColor = color(R.color.map_seat_label)
     private val labelOnSelectedColor = color(R.color.map_seat_label_on_selected)
-    private val labelOnVipColor = color(R.color.map_seat_glyph) // dark text on the light VIP / accessible fills
+    private val labelOnFillColor = color(R.color.map_seat_glyph) // dark text on the light ticket-type fills
 
     /** One set of marks at one size/position. Two sets exist: centered (no labels) and compact (under a label). */
     private class Marks {
         val check = Path()
-        val cross = Path()
         val lockShackle = Path()
         val lockBody = Path()
         val glyphs = Path() // VIP star + accessible person, filled
@@ -111,7 +110,6 @@ class MapRenderer(private val context: Context) {
 
         fun rewind() {
             check.rewind()
-            cross.rewind()
             lockShackle.rewind()
             lockBody.rewind()
             glyphs.rewind()
@@ -150,9 +148,10 @@ class MapRenderer(private val context: Context) {
     private var highlightIdx = -1
     private var highlightAlpha = 0 // 0-255
     private val selectedOutlines = Path()
-    private val lockedOutlines = Path()
+    private val lockedSquares = Path()
+    private val bookedDots = Path()
+    private val hollowRings: Array<Path> = Array(TicketType.entries.size) { Path() }
     private val resaleRings = Path()
-    private val dimmed = Path()
     private val centeredMarks = Marks()
     private val compactMarks = Marks()
     private val scratch = RectF() // path building only
@@ -171,7 +170,6 @@ class MapRenderer(private val context: Context) {
         centeredMarks.size = seatWorldSize * MARK_SIZE
         compactMarks.size = seatWorldSize * COMPACT_MARK_SIZE
         // Dash lengths in world units: the pattern scales with the seat, so it reads the same at every zoom.
-        lockedOutlinePaint.pathEffect = DashPathEffect(floatArrayOf(seatWorldSize * DASH, seatWorldSize * DASH_GAP), 0f)
         resaleRingPaint.pathEffect = DashPathEffect(floatArrayOf(seatWorldSize * RING_DASH, seatWorldSize * RING_GAP), 0f)
         buildSections(layout)
         buildStageAndGates(layout)
@@ -180,42 +178,53 @@ class MapRenderer(private val context: Context) {
     fun bindState(state: UiState) {
         val seats = layout?.seats ?: return
         selectedOutlines.rewind()
-        lockedOutlines.rewind()
+        lockedSquares.rewind()
+        bookedDots.rewind()
+        for (p in hollowRings) p.rewind()
         resaleRings.rewind()
-        dimmed.rewind()
         centeredMarks.rewind()
         compactMarks.rewind()
         for (i in seats.indices) {
             val seat = seats[i]
             val offer = state.offerOf(seat.id)
             val selected = seat.id in state.selectedIds
+            val type = offer.type
             val kind = when {
                 selected -> KIND_SELECTED
                 offer.status == SeatStatus.BOOKED -> KIND_BOOKED
                 offer.status == SeatStatus.LOCKED -> KIND_LOCKED
+                type == null -> KIND_BOOKED // not on sale: same as booked
+                !state.filter.matches(offer) -> KIND_OUT_OF_FILTER
                 else -> KIND_AVAILABLE
             }
-            val type = offer.type
             seatKind[i] = kind
             seatType[i] = type?.ordinal ?: -1
             val mark = when {
-                kind != KIND_AVAILABLE -> kind
+                kind == KIND_SELECTED || kind == KIND_LOCKED -> kind
+                kind != KIND_AVAILABLE -> MARK_NONE
                 type == TicketType.VIP -> MARK_STAR
                 type == TicketType.ACCESSIBLE -> MARK_PERSON
                 else -> MARK_NONE
             }
             seatMarked[i] = mark != MARK_NONE
             val r = seatRects[i]
+            val cx = r.centerX()
+            val cy = r.centerY()
             when (kind) {
                 KIND_SELECTED -> addShape(selectedOutlines, i, 0f)
-                KIND_LOCKED -> addShape(lockedOutlines, i, 0f)
+                KIND_BOOKED -> bookedDots.addCircle(cx, cy, seatWorldSize * BOOKED_DOT / 2f, Path.Direction.CW)
+                KIND_LOCKED -> {
+                    val half = seatWorldSize * LOCKED_SQUARE / 2f
+                    lockedSquares.addRect(cx - half, cy - half, cx + half, cy + half, Path.Direction.CW)
+                }
+                KIND_OUT_OF_FILTER -> addShape(hollowRings[seatType[i]], i, seatWorldSize * HOLLOW_INSET)
                 KIND_AVAILABLE -> if (type == TicketType.RESALE) addShape(resaleRings, i, r.width() * RING_INSET)
             }
             if (mark != MARK_NONE) {
-                addMarks(centeredMarks, mark, r.centerX(), r.centerY())
-                addMarks(compactMarks, mark, r.centerX(), r.top + r.height() * COMPACT_MARK_Y)
+                addMarks(centeredMarks, mark, cx, cy)
+                // locked seats carry no label, so their lock stays centered at every zoom
+                addMarks(compactMarks, mark, cx, if (kind == KIND_LOCKED) cy else r.top + r.height() * COMPACT_MARK_Y)
             }
-            if (!selected && !state.filter.matches(offer)) addShape(dimmed, i, 0f)
         }
     }
 
@@ -237,11 +246,10 @@ class MapRenderer(private val context: Context) {
         drawSections(canvas, px)
         drawStage(canvas)
         drawGates(canvas, px)
-        drawSeats(canvas, px)
-        if (seatDp >= MARK_MIN_SEAT_DP) drawMarks(canvas, if (labels) compactMarks else centeredMarks)
+        val marks = seatDp >= MARK_MIN_SEAT_DP // level of detail: glyphs only when zoomed
+        drawSeats(canvas, px, marks)
+        if (marks) drawMarks(canvas, if (labels) compactMarks else centeredMarks)
         if (labels) drawSeatLabels(canvas)
-        dimPaint.strokeWidth = OUTLINE_DP * px // also covers outline strokes that spill past the seat edge
-        canvas.drawPath(dimmed, dimPaint)
         drawHighlight(canvas, px)
         canvas.restore()
     }
@@ -274,49 +282,61 @@ class MapRenderer(private val context: Context) {
         }
     }
 
-    private fun drawSeats(canvas: Canvas, px: Float) {
+    private fun drawSeats(canvas: Canvas, px: Float, marks: Boolean) {
+        // Filled seats: bookable (type color) and selected. Other kinds are paths below.
         for (i in seatRects.indices) {
             val paint = when (seatKind[i]) {
                 KIND_SELECTED -> selectedPaint
-                KIND_BOOKED -> bookedPaint
-                KIND_LOCKED -> lockedPaint
-                else -> typePaints[seatType[i].coerceAtLeast(0)]
+                KIND_AVAILABLE -> typePaints[seatType[i]]
+                else -> continue
             }
             val r = seatRects[i]
             if (seatCircle[i]) canvas.drawCircle(r.centerX(), r.centerY(), r.width() / 2f, paint)
             else canvas.drawRoundRect(r, seatCorner, seatCorner, paint)
         }
-        resaleRingPaint.strokeWidth = RING_DP * px
-        canvas.drawPath(resaleRings, resaleRingPaint)
-        selectedOutlinePaint.strokeWidth = OUTLINE_DP * px
+        canvas.drawPath(bookedDots, bookedPaint)
+        // Thin enough to stay hollow on a ~7 px seat at the default zoom, capped in dp when zoomed in.
+        val stroke = minOf(seatWorldSize * HOLLOW_STROKE, HOLLOW_MAX_DP * px)
+        for (t in hollowRings.indices) {
+            hollowPaints[t].strokeWidth = stroke
+            canvas.drawPath(hollowRings[t], hollowPaints[t])
+        }
+        lockedOutlinePaint.strokeWidth = stroke
+        canvas.drawPath(lockedSquares, lockedOutlinePaint)
+        if (marks) {
+            resaleRingPaint.strokeWidth = RING_DP * px
+            canvas.drawPath(resaleRings, resaleRingPaint)
+        }
+        selectedOutlinePaint.strokeWidth = minOf(seatWorldSize * SELECTED_STROKE, OUTLINE_DP * px)
         canvas.drawPath(selectedOutlines, selectedOutlinePaint)
-        lockedOutlinePaint.strokeWidth = LOCKED_OUTLINE_DP * px
-        canvas.drawPath(lockedOutlines, lockedOutlinePaint)
     }
 
     private fun drawMarks(canvas: Canvas, marks: Marks) {
         val stroke = marks.size * MARK_STROKE
         checkPaint.strokeWidth = stroke
-        crossPaint.strokeWidth = stroke
         lockShacklePaint.strokeWidth = stroke * LOCK_STROKE
         canvas.drawPath(marks.glyphs, glyphPaint)
         canvas.drawPath(marks.check, checkPaint)
-        canvas.drawPath(marks.cross, crossPaint)
         canvas.drawPath(marks.lockShackle, lockShacklePaint)
         canvas.drawPath(marks.lockBody, lockBodyPaint)
     }
 
     private fun drawSeatLabels(canvas: Canvas) {
+        // Booked and locked seats carry no number: they are not bookable, and a small dot / square has no room for it.
         for (i in seatRects.indices) {
+            val kind = seatKind[i]
+            if (kind == KIND_BOOKED || kind == KIND_LOCKED) continue
             val r = seatRects[i]
+            val color = when (kind) {
+                KIND_SELECTED -> labelOnSelectedColor
+                KIND_AVAILABLE -> labelOnFillColor
+                else -> labelColor // hollow ring: light text on the dark section
+            }
             if (!seatMarked[i]) {
+                seatLabelPaint.color = color
                 canvas.drawText(seatLabels[i], r.centerX(), r.centerY() + seatLabelBaselineOffset, seatLabelPaint)
             } else {
-                markedLabelPaint.color = when {
-                    seatKind[i] == KIND_SELECTED -> labelOnSelectedColor
-                    seatKind[i] == KIND_AVAILABLE -> labelOnVipColor // marked and available = VIP / accessible fill
-                    else -> labelColor
-                }
+                markedLabelPaint.color = color
                 val lineCenter = r.top + r.height() * MARKED_LABEL_Y
                 canvas.drawText(seatLabels[i], r.centerX(), lineCenter + markedLabelBaselineOffset, markedLabelPaint)
             }
@@ -350,12 +370,6 @@ class MapRenderer(private val context: Context) {
                 moveTo(cx - 0.32f * s, cy + 0.02f * s)
                 lineTo(cx - 0.08f * s, cy + 0.26f * s)
                 lineTo(cx + 0.34f * s, cy - 0.24f * s)
-            }
-            KIND_BOOKED -> m.cross.apply {
-                moveTo(cx - 0.28f * s, cy - 0.28f * s)
-                lineTo(cx + 0.28f * s, cy + 0.28f * s)
-                moveTo(cx + 0.28f * s, cy - 0.28f * s)
-                lineTo(cx - 0.28f * s, cy + 0.28f * s)
             }
             KIND_LOCKED -> {
                 val half = 0.18f * s // shackle half-width = arc radius
@@ -442,6 +456,7 @@ class MapRenderer(private val context: Context) {
         const val KIND_SELECTED = 1
         const val KIND_BOOKED = 2
         const val KIND_LOCKED = 3
+        const val KIND_OUT_OF_FILTER = 6 // bookable, misses the filter: hollow ring
         const val MARK_NONE = 0
         const val MARK_STAR = 4
         const val MARK_PERSON = 5
@@ -454,8 +469,11 @@ class MapRenderer(private val context: Context) {
         const val MARKED_LABEL_SIZE = 0.3f // max text size on marked seats (× seat edge)
         const val MARK_STROKE = 0.16f // × mark size
         const val LOCK_STROKE = 0.8f // shackle stroke × mark stroke
-        const val DASH = 0.16f // × seat edge
-        const val DASH_GAP = 0.11f // × seat edge
+        const val BOOKED_DOT = 0.4f // dot diameter × seat edge
+        const val LOCKED_SQUARE = 0.72f // square edge × seat edge
+        const val HOLLOW_STROKE = 0.14f // ring / square stroke × seat edge, at most HOLLOW_MAX_DP
+        const val HOLLOW_INSET = 0.07f // ring sits half its max relative stroke inside the seat edge
+        const val SELECTED_STROKE = 0.2f // × seat edge, at most OUTLINE_DP
         const val RING_DASH = 0.2f // × seat edge, resale ring
         const val RING_GAP = 0.12f // × seat edge
         const val RING_INSET = 0.12f // resale ring sits this far inside the seat edge (× seat edge)
@@ -471,7 +489,7 @@ class MapRenderer(private val context: Context) {
         const val SECTION_STROKE_DP = 1f
         const val OUTLINE_DP = 2f
         const val RING_DP = 1.2f
-        const val LOCKED_OUTLINE_DP = 1.5f
+        const val HOLLOW_MAX_DP = 2f
         const val HIGHLIGHT_STROKE_DP = 3f
         const val HIGHLIGHT_RADIUS = 1.1f // × seat width
         const val REF_TEXT_SIZE = 100f

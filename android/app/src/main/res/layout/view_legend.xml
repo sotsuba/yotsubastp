@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Legend: collapsible card with two groups. Ticket types (color + glyph, as on the map) toggle FilterState.hiddenTypes;
-     Status items (selected, booked, locked) are explanation only (LegendBinder). -->
+<!-- Legend: collapsible card with two groups drawn with the map's shapes (M2.22). "Bookable now": ticket types (toggle
+     FilterState.hiddenTypes), selected and out-of-filter (explanation). "Not bookable": booked, locked (explanation). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/legend"
@@ -60,8 +60,6 @@
             android:text="@string/legend_type_accessible"
             app:drawableStartCompat="@drawable/ic_type_accessible" />
 
-        <TextView style="@style/LegendGroup" android:text="@string/legend_group_status" />
-
         <TextView
             android:id="@+id/legendSelected"
             style="@style/LegendItem"
@@ -69,6 +67,16 @@
             android:contentDescription="@string/legend_selected_desc"
             android:text="@string/legend_selected"
             app:drawableStartCompat="@drawable/ic_seat_selected" />
+
+        <TextView
+            android:id="@+id/legendOutOfFilter"
+            style="@style/LegendItem"
+            android:background="@null"
+            android:contentDescription="@string/legend_out_of_filter_desc"
+            android:text="@string/legend_out_of_filter"
+            app:drawableStartCompat="@drawable/ic_seat_out_of_filter" />
+
+        <TextView style="@style/LegendGroup" android:text="@string/legend_group_status" />
 
         <TextView
             android:id="@+id/legendBooked"

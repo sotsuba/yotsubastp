@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Resale ticket at face value (MapRenderer): pink dot with a dashed white ring. -->
+<!-- Resale ticket at face value (MapRenderer): filled pink circle; the dashed white ring shows when zoomed in. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="18dp"
     android:height="18dp"
