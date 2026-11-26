@@ -195,4 +195,61 @@ class ViewportTest {
             .clamp(viewW, viewH, world, top, bottom)
         assertEquals(viewH - bottom, zoomed.worldToScreen(WorldPoint(0f, world.bottom)).y, eps)
     }
+
+    // T2.22.4: keep the view across a size / inset change (portrait 1080x2000 → landscape 2000x1080).
+    private val rWorld = WorldRect(0f, 0f, 700f, 1000f)
+    private val rMax = 20f
+
+    private fun rFit(w: Float, h: Float, top: Float, bottom: Float) = Viewport.fit(w, h, rWorld, 16f, top, bottom)
+
+    /** Zoomed portrait view and its fit, center and ratio, as the map view would save them. */
+    private fun rotate(zoom: Float, focus: WorldPoint): Pair<Viewport, Viewport> {
+        val oldFit = rFit(1080f, 2000f, 120f, 300f)
+        val oldVisible = ScreenRect(0f, 120f, 1080f, 2000f - 300f)
+        val old = Viewport(1f, 0f, 0f).centerOn(focus, oldVisible, oldFit.scale * zoom)
+            .clamp(1080f, 2000f, rWorld, 120f, 300f)
+        val center = old.visibleCenter(oldVisible)
+        val newFit = rFit(2000f, 1080f, 80f, 200f)
+        val restored = Viewport.restore(center, old.scale / oldFit.scale, newFit, rMax, 2000f, 1080f, rWorld, 80f, 200f)
+        return old to restored
+    }
+
+    @Test fun restoreKeepsVisibleCenter() {
+        val focus = WorldPoint(350f, 500f)
+        val (_, restored) = rotate(zoom = 4f, focus = focus)
+        val c = restored.visibleCenter(ScreenRect(0f, 80f, 2000f, 1080f - 200f))
+        assertEquals(focus.x, c.x, 0.01f)
+        assertEquals(focus.y, c.y, 0.01f)
+    }
+
+    @Test fun restoreKeepsZoomRelativeToFit() {
+        val (_, restored) = rotate(zoom = 4f, focus = WorldPoint(350f, 500f))
+        assertEquals(4f, restored.scale / rFit(2000f, 1080f, 80f, 200f).scale, eps)
+    }
+
+    @Test fun restoreAtFitStaysFit() {
+        val oldFit = rFit(1080f, 2000f, 120f, 300f)
+        val center = oldFit.visibleCenter(ScreenRect(0f, 120f, 1080f, 1700f))
+        val newFit = rFit(2000f, 1080f, 80f, 200f)
+        val restored = Viewport.restore(center, oldFit.scale / oldFit.scale, newFit, rMax, 2000f, 1080f, rWorld, 80f, 200f)
+        assertEquals(newFit, restored)
+        // below fit (should not happen, but never zooms out past fit)
+        assertEquals(newFit, Viewport.restore(center, 0.5f, newFit, rMax, 2000f, 1080f, rWorld, 80f, 200f))
+    }
+
+    @Test fun restoreLimitsScaleToMax() {
+        val newFit = rFit(2000f, 1080f, 80f, 200f)
+        val restored = Viewport.restore(WorldPoint(350f, 500f), 1_000f, newFit, rMax, 2000f, 1080f, rWorld, 80f, 200f)
+        assertEquals(rMax, restored.scale, eps)
+    }
+
+    @Test fun restoreClampsAtTheEdge() {
+        // a saved center on the world's top-left corner: centering it would show empty space, so the clamp pulls it in
+        val newFit = rFit(2000f, 1080f, 80f, 200f)
+        val restored = Viewport.restore(WorldPoint(0f, 0f), 6f, newFit, rMax, 2000f, 1080f, rWorld, 80f, 200f)
+        val tl = restored.worldToScreen(WorldPoint(rWorld.left, rWorld.top))
+        assertEquals(0f, tl.x, eps) // world's left edge at the view's left edge
+        assertEquals(80f, tl.y, eps) // world's top edge at the top overlay
+        assertEquals(restored, restored.clamp(2000f, 1080f, rWorld, 80f, 200f))
+    }
 }
