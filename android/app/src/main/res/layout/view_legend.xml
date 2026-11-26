@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Legend: collapsible card with two groups. Ticket types (color + glyph, as on the map) toggle FilterState.hiddenTypes;
-     Booked/Locked toggle hiddenStatuses; Selected is info only (LegendBinder). -->
+     Status items (selected, booked, locked) are explanation only (LegendBinder). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/legend"
@@ -73,12 +73,16 @@
         <TextView
             android:id="@+id/legendBooked"
             style="@style/LegendItem"
+            android:background="@null"
+            android:contentDescription="@string/legend_booked_desc"
             android:text="@string/legend_booked"
             app:drawableStartCompat="@drawable/ic_seat_booked" />
 
         <TextView
             android:id="@+id/legendLocked"
             style="@style/LegendItem"
+            android:background="@null"
+            android:contentDescription="@string/legend_locked_desc"
             android:text="@string/legend_locked"
             app:drawableStartCompat="@drawable/ic_seat_locked" />
 

@@ -6,19 +6,17 @@ import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import io.github.sotsuba.yotsubastp.R
-import io.github.sotsuba.yotsubastp.model.SeatStatus
 import io.github.sotsuba.yotsubastp.model.TicketType
 
 /**
- * Binds the legend card (view_legend.xml): the header collapses/expands it; ticket-type items call [onToggleType],
- * Booked/Locked call [onToggleStatus] (the ViewModel decides); hidden items render struck through and faded.
- * Selected is information only. Decides nothing itself.
+ * Binds the legend card (view_legend.xml): the header collapses/expands it; ticket-type items call [onToggleType]
+ * (the ViewModel decides); hidden types render struck through and faded. Status items (selected, booked, locked) are
+ * explanation only: the map already shows what is not bookable. Decides nothing itself.
  */
 class LegendBinder(
     root: View,
     expanded: Boolean,
     private val onToggleType: (TicketType) -> Unit,
-    private val onToggleStatus: (SeatStatus) -> Unit,
 ) {
     private val header: TextView = root.findViewById(R.id.legendHeader)
     private val items: View = root.findViewById(R.id.legendItems)
@@ -34,14 +32,6 @@ class LegendBinder(
         TicketType.VIP to R.string.legend_type_vip_desc,
         TicketType.ACCESSIBLE to R.string.legend_type_accessible_desc,
     )
-    private val statusViews: Map<SeatStatus, TextView> = mapOf(
-        SeatStatus.BOOKED to root.findViewById(R.id.legendBooked),
-        SeatStatus.LOCKED to root.findViewById(R.id.legendLocked),
-    )
-    private val statusDescriptions = mapOf(
-        SeatStatus.BOOKED to R.string.legend_booked_desc,
-        SeatStatus.LOCKED to R.string.legend_locked_desc,
-    )
 
     var expanded: Boolean = expanded
         private set
@@ -52,16 +42,11 @@ class LegendBinder(
             view.contentDescription = view.context.getString(typeDescriptions.getValue(type))
             view.setOnClickListener { onToggleType(type) }
         }
-        for ((status, view) in statusViews) {
-            view.contentDescription = view.context.getString(statusDescriptions.getValue(status))
-            view.setOnClickListener { onToggleStatus(status) }
-        }
         setExpanded(expanded)
     }
 
-    fun render(hiddenStatuses: Set<SeatStatus>, hiddenTypes: Set<TicketType>) {
+    fun render(hiddenTypes: Set<TicketType>) {
         for ((type, view) in typeViews) renderToggle(view, type in hiddenTypes)
-        for ((status, view) in statusViews) renderToggle(view, status in hiddenStatuses)
     }
 
     private fun renderToggle(view: TextView, isHidden: Boolean) {

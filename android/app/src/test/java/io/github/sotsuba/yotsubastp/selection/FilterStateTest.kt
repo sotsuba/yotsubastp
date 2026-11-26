@@ -18,14 +18,6 @@ class FilterStateTest {
         assertTrue(f.matches(offer(null, 0, SeatStatus.LOCKED)))
     }
 
-    @Test fun hiddenStatusMissesOnlyThatStatus() {
-        val f = FilterState(hiddenStatuses = setOf(SeatStatus.BOOKED))
-        assertFalse(f.isEmpty)
-        assertFalse(f.matches(SeatStatus.BOOKED))
-        assertTrue(f.matches(SeatStatus.AVAILABLE))
-        assertTrue(f.matches(SeatStatus.LOCKED))
-    }
-
     @Test fun hiddenTypeDimsOnlySeatsOfThatType() {
         val f = FilterState(hiddenTypes = setOf(TicketType.VIP))
         assertFalse(f.isEmpty)
@@ -44,15 +36,15 @@ class FilterStateTest {
         assertTrue(f.matches(offer(null, 0, SeatStatus.LOCKED)))
     }
 
-    @Test fun statusTypeAndPriceAllMustMatch() {
+    @Test fun typeAndPriceMustBothMatchAndSeatsNotOnSaleAlwaysMatch() {
         val f = FilterState(
-            hiddenStatuses = setOf(SeatStatus.LOCKED),
             hiddenTypes = setOf(TicketType.RESALE),
             priceRange = PriceRange(0, 400_000),
         )
         assertTrue(f.matches(offer(TicketType.STANDARD, 300_000)))
         assertFalse(f.matches(offer(TicketType.RESALE, 300_000)))
         assertFalse(f.matches(offer(TicketType.STANDARD, 450_000)))
-        assertFalse(f.matches(offer(null, 0, SeatStatus.LOCKED)))
+        assertTrue(f.matches(offer(null, 0, SeatStatus.LOCKED)))
+        assertTrue(f.matches(offer(null, 0, SeatStatus.BOOKED)))
     }
 }

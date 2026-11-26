@@ -22,8 +22,8 @@ data class UiState(
     /** Seat tapped last; shown as the selection chip while it is still selected. */
     val lastTappedId: SeatId? = null,
 ) {
-    /** Seats matching [filter]; 0 drives the empty state. */
-    val matchCount: Int = layout.seats.count { filter.matches(offerOf(it.id)) }
+    /** Bookable (AVAILABLE) seats matching [filter]; 0 drives the empty state. Booked/locked seats never count. */
+    val matchCount: Int = layout.seats.count { offerOf(it.id).let { o -> o.status == SeatStatus.AVAILABLE && filter.matches(o) } }
 
     /** Selection chip: the last tapped seat if it is still selected. */
     val focusedSeat: SeatParts? = lastTappedId?.takeIf { it in selectedIds }?.let(SeatParts::parse)
