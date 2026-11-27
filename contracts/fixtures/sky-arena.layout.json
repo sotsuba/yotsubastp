@@ -1,0 +1,43 @@
+{
+  "venueId": "sky-arena",
+  "version": 1,
+  "name": "Sky Arena",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "bounds": {"minX":32,"minY":6,"maxX":968,"maxY":604},
+  "center": {"x":500,"y":110},
+  "seatRadius": 7,
+  "stage": {"rect":{"minX":380,"minY":30,"maxX":620,"maxY":100},"label":"SÂN KHẤU"},
+  "gates": [
+    {"id":"A","position":{"x":92.97,"y":345.0}},
+    {"id":"B","position":{"x":339.25,"y":551.66}},
+    {"id":"C","position":{"x":660.75,"y":551.66}},
+    {"id":"D","position":{"x":907.03,"y":345.0}}
+  ],
+  "tiers": [
+    {"id":"floor","name":"Floor","standing":true},
+    {"id":"lower","name":"Lower","standing":false},
+    {"id":"upper","name":"Upper","standing":false}
+  ],
+  "sections": [
+    {"id":"FL-A","tier":"floor","label":"FL-A","rowSeats":[6,6,6],"geometry":{"kind":"grid","x":320,"y":150,"width":110,"gap":18}},
+    {"id":"FL-B","tier":"floor","label":"FL-B","rowSeats":[6,6,6],"geometry":{"kind":"grid","x":445,"y":150,"width":110,"gap":18}},
+    {"id":"FL-C","tier":"floor","label":"FL-C","rowSeats":[6,6,6],"geometry":{"kind":"grid","x":570,"y":150,"width":110,"gap":18}},
+    {"id":"101","tier":"lower","label":"101","rowSeats":[5,5,5],"geometry":{"kind":"arc","startDeg":-83,"endDeg":-61,"innerRadius":270,"rowGap":20,"seatGap":18}},
+    {"id":"102","tier":"lower","label":"102","rowSeats":[5,5,5],"geometry":{"kind":"arc","startDeg":-59,"endDeg":-37,"innerRadius":270,"rowGap":20,"seatGap":18}},
+    {"id":"103","tier":"lower","label":"103","rowSeats":[5,5,5],"geometry":{"kind":"arc","startDeg":-35,"endDeg":-13,"innerRadius":270,"rowGap":20,"seatGap":18}},
+    {"id":"104","tier":"lower","label":"104","rowSeats":[5,5,5],"geometry":{"kind":"arc","startDeg":-11,"endDeg":11,"innerRadius":270,"rowGap":20,"seatGap":18}},
+    {"id":"105","tier":"lower","label":"105","rowSeats":[5,5,5],"geometry":{"kind":"arc","startDeg":13,"endDeg":35,"innerRadius":270,"rowGap":20,"seatGap":18}},
+    {"id":"106","tier":"lower","label":"106","rowSeats":[5,5,5],"geometry":{"kind":"arc","startDeg":37,"endDeg":59,"innerRadius":270,"rowGap":20,"seatGap":18}},
+    {"id":"107","tier":"lower","label":"107","rowSeats":[5,5,5],"geometry":{"kind":"arc","startDeg":61,"endDeg":83,"innerRadius":270,"rowGap":20,"seatGap":18}},
+    {"id":"201","tier":"upper","label":"201","rowSeats":[5,5],"geometry":{"kind":"arc","startDeg":-85.2,"endDeg":-67.69,"innerRadius":380,"rowGap":20,"seatGap":18}},
+    {"id":"202","tier":"upper","label":"202","rowSeats":[5,5],"geometry":{"kind":"arc","startDeg":-66.09,"endDeg":-48.58,"innerRadius":380,"rowGap":20,"seatGap":18}},
+    {"id":"203","tier":"upper","label":"203","rowSeats":[5,5],"geometry":{"kind":"arc","startDeg":-46.98,"endDeg":-29.47,"innerRadius":380,"rowGap":20,"seatGap":18}},
+    {"id":"204","tier":"upper","label":"204","rowSeats":[5,5],"geometry":{"kind":"arc","startDeg":-27.87,"endDeg":-10.36,"innerRadius":380,"rowGap":20,"seatGap":18}},
+    {"id":"205","tier":"upper","label":"205","rowSeats":[5,5],"geometry":{"kind":"arc","startDeg":-8.76,"endDeg":8.75,"innerRadius":380,"rowGap":20,"seatGap":18}},
+    {"id":"206","tier":"upper","label":"206","rowSeats":[5,5],"geometry":{"kind":"arc","startDeg":10.36,"endDeg":27.87,"innerRadius":380,"rowGap":20,"seatGap":18}},
+    {"id":"207","tier":"upper","label":"207","rowSeats":[5,5],"geometry":{"kind":"arc","startDeg":29.47,"endDeg":46.98,"innerRadius":380,"rowGap":20,"seatGap":18}},
+    {"id":"208","tier":"upper","label":"208","rowSeats":[5,5],"geometry":{"kind":"arc","startDeg":48.58,"endDeg":66.09,"innerRadius":380,"rowGap":20,"seatGap":18}},
+    {"id":"209","tier":"upper","label":"209","rowSeats":[5,5],"geometry":{"kind":"arc","startDeg":67.69,"endDeg":85.2,"innerRadius":380,"rowGap":20,"seatGap":18}}
+  ],
+  "seatCount": 249
+}
