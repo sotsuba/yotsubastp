@@ -15,12 +15,12 @@ import io.github.sotsuba.yotsubastp.nav.NavRules
 import io.github.sotsuba.yotsubastp.nav.Route
 import io.github.sotsuba.yotsubastp.ui.MapInfo
 import io.github.sotsuba.yotsubastp.ui.Navigation
-import io.github.sotsuba.yotsubastp.ui.PlaceholderFragment
 import io.github.sotsuba.yotsubastp.ui.RouteScreen
 import io.github.sotsuba.yotsubastp.ui.detail.EventDetailFragment
 import io.github.sotsuba.yotsubastp.ui.events.EventsFragment
 import io.github.sotsuba.yotsubastp.ui.events.TicketsFragment
 import io.github.sotsuba.yotsubastp.ui.map.SeatMapFragment
+import io.github.sotsuba.yotsubastp.ui.queue.WaitingRoomFragment
 
 /**
  * Single activity. The seat map is the root fragment (never on the back stack); other screens are pushed on top with
@@ -75,7 +75,8 @@ class MainActivity : AppCompatActivity(), Navigation {
         Route.Events -> EventsFragment()
         Route.Tickets -> TicketsFragment()
         is Route.EventDetail -> EventDetailFragment.newInstance(route.eventId)
-        else -> PlaceholderFragment.newInstance(route) // waiting room (M2.17)
+        is Route.WaitingRoom -> WaitingRoomFragment.newInstance(route.eventId)
+        is Route.SeatMap -> error("The map is never pushed: NavRules.open resets to it")
     }
 
     private fun currentRoute(): Route? = when (val top: Fragment? = supportFragmentManager.findFragmentById(R.id.navHost)) {

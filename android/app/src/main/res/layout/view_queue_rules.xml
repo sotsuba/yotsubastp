@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Waiting room rules card (prototype .q-rules): five fair-sale rules. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_glass_card"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        style="@style/DetailHeading"
+        android:text="@string/detail_rules_title" />
+
+    <include
+        android:id="@+id/queueRuleDraw"
+        layout="@layout/item_detail_rule" />
+
+    <include
+        android:id="@+id/queueRuleNamed"
+        layout="@layout/item_detail_rule" />
+
+    <include
+        android:id="@+id/queueRuleTabs"
+        layout="@layout/item_detail_rule" />
+
+    <include
+        android:id="@+id/queueRuleTime"
+        layout="@layout/item_detail_rule" />
+
+    <include
+        android:id="@+id/queueRuleReload"
+        layout="@layout/item_detail_rule" />
+</LinearLayout>

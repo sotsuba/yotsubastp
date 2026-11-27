@@ -83,9 +83,14 @@ class EventArtDrawable(private val startColor: Int, private val endColor: Int, p
 
         /** The poster of [event]: its two catalog colors (dark gray when missing or malformed), seeded by its id. */
         fun of(event: Event): EventArtDrawable {
-            val start = event.colors.getOrNull(0)?.let(::parseColor) ?: Color.DKGRAY
-            val end = event.colors.getOrNull(1)?.let(::parseColor) ?: start
+            val (start, end) = colorsOf(event)
             return EventArtDrawable(start, end, event.id.hashCode())
+        }
+
+        /** The event's two catalog colors as ints (dark gray when missing or malformed; the second falls back to the first). */
+        fun colorsOf(event: Event): Pair<Int, Int> {
+            val start = event.colors.getOrNull(0)?.let(::parseColor) ?: Color.DKGRAY
+            return start to (event.colors.getOrNull(1)?.let(::parseColor) ?: start)
         }
 
         private fun parseColor(hex: String) = try {
