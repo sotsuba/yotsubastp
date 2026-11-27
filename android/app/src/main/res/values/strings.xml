@@ -198,7 +198,10 @@
         <item quantity="one">%1$d ticket</item>
         <item quantity="other">%1$d tickets</item>
     </plurals>
-    <string name="checkout_seat_group">Section %1$s · Row %2$d · Seats %3$s</string>
+    <plurals name="checkout_seat_group">
+        <item quantity="one">Section %1$s · Row %2$d · Seat %3$s</item>
+        <item quantity="other">Section %1$s · Row %2$d · Seats %3$s</item>
+    </plurals>
     <string name="checkout_ticket_price">Ticket price</string>
     <string name="checkout_fee">Service fee</string>
     <string name="checkout_total">Total</string>
@@ -209,7 +212,7 @@
     <string name="checkout_account_title">Verified account</string>
     <string name="checkout_account_body">Phone •••• 123 · tickets for this event: %1$d/%2$d</string>
     <string name="checkout_named_title">Named tickets</string>
-    <string name="checkout_name_hint">Name on the ticket (as on your ID card) *</string>
+    <string name="checkout_name_hint">Name as on your ID card *</string>
     <string name="checkout_name_helper">The name cannot be changed after purchase. ID is checked at the gate.</string>
     <string name="checkout_email_hint">Email for the tickets *</string>
     <string name="checkout_email_helper">QR tickets are sent to this email (simulated)</string>

@@ -10,6 +10,7 @@ import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -67,7 +68,7 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
             initializer {
                 val app = requireContext().applicationContext
                 val holds = object : SeatHolds {
-                    override fun hold(hold: Hold) = LiveInventory.hold(hold.eventId, hold.seatIds)
+                    override fun hold(hold: Hold) = LiveInventory.tryHold(app, hold.eventId, hold.seatIds, EventData.of(CatalogRepository.get(app), hold.eventId).offers)
                     override fun release(hold: Hold, reason: ReleaseReason) {
                         LiveInventory.release(hold.eventId, hold.seatIds)
                         if (reason == ReleaseReason.LEFT) Toast.makeText(app, R.string.hold_released, Toast.LENGTH_SHORT).show()
@@ -84,7 +85,7 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
         }
     }
 
-    private var expiredShown = false
+    private var expiredDialog: AlertDialog? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val catalog = CatalogRepository.get(requireContext())
@@ -99,7 +100,7 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
 
         val seats = route.seatIds
         view.findViewById<TextView>(R.id.checkoutSeats).text = SeatGroup.of(seats).joinToString("\n") {
-            getString(R.string.checkout_seat_group, it.section, it.row, it.numbersText)
+            resources.getQuantityString(R.plurals.checkout_seat_group, it.numbers.size, it.section, it.row, it.numbersText)
         }
         // After a partial hold the user chose to continue with: "3 of 4 tickets".
         view.findViewById<TextView>(R.id.checkoutCount).text = if (route.requested > seats.size) {
@@ -197,8 +198,11 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
     /** Simulated payment round trip, then the booking is stored and the tickets open. Cancelled with the view; resumed after. */
     private suspend fun finishPayment() {
         delay(PAY_LATENCY_MS)
-        viewModel.completePayment() ?: return
-        navigation().showPurchase(route.eventId)
+        if (viewModel.completePayment() != null) {
+            navigation().showPurchase(route.eventId)
+        } else if (viewModel.session.released) {
+            showExpired() // seats lost while the payment was pending (process death past the hold time)
+        }
     }
 
     private fun scrollToFirstError(view: View) {
@@ -231,14 +235,19 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
     }
 
     private fun showExpired() {
-        if (expiredShown) return
-        expiredShown = true
-        MaterialAlertDialogBuilder(requireContext())
+        if (expiredDialog?.isShowing == true) return
+        expiredDialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.hold_expired_title)
             .setMessage(R.string.hold_expired_body)
             .setCancelable(false)
             .setPositiveButton(R.string.ok) { _, _ -> navigation().navigate(Route.SeatMap(route.eventId)) }
             .show()
+    }
+
+    override fun onDestroyView() {
+        expiredDialog?.dismiss() // shown again by the clock loop of the new view (the hold stays expired)
+        expiredDialog = null
+        super.onDestroyView()
     }
 
     private fun bindInsets(view: View) {

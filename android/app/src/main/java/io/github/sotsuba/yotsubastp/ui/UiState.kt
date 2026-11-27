@@ -28,7 +28,12 @@ data class UiState(
     val lostIds: List<SeatId> = emptyList(),
     /** A partial hold the user has not decided on yet (continue with fewer seats, or go back). */
     val pendingHold: PendingHold? = null,
+    /** Tickets this account already bought for the event; they count against [purchaseLimit]. */
+    val ownedTickets: Int = 0,
 ) {
+    /** How many seats may be selected (and held) now: the event's limit minus tickets already bought. */
+    val seatsAllowed: Int = HoldRules.seatsAllowed(purchaseLimit, ownedTickets)
+
     /**
      * [lostIds] with the nearest free seat for each, offered as a choice, never selected for the user. A suggestion
      * is never a selected seat, a lost seat (the inventory may not show it taken yet) or another lost seat's suggestion.

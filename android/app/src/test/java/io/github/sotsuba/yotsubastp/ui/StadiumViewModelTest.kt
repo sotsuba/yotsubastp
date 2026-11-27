@@ -363,8 +363,22 @@ class StadiumViewModelTest {
         assertEquals(listOf(b), vm.uiState.value.pendingHold!!.lost)
     }
 
-    private fun StadiumViewModel.hold(snapshot: List<String>, owned: Int = 0, hot: Boolean = false, random: kotlin.random.Random, expiresAt: Long = 0) =
-        requestHold(snapshot, owned, hot, random, expiresAt)
+    private fun StadiumViewModel.hold(snapshot: List<String>, owned: Int = 0, hot: Boolean = false, random: kotlin.random.Random, expiresAt: Long = 0): HoldRequest {
+        setOwnedTickets(owned)
+        return requestHold(snapshot, hot, random, expiresAt)
+    }
+
+    @Test fun ticketsAlreadyBoughtLowerHowManySeatsCanBeSelected() {
+        val vm = vm() // featured event: limit 4
+        vm.setOwnedTickets(1)
+        val seats = vm.freeSeats()
+        seats.take(3).forEach { assertNull(vm.toggle(it)) }
+        assertEquals(Rejection.LIMIT_REACHED, vm.toggle(seats[3]))
+        assertEquals(3, vm.uiState.value.seatsAllowed)
+        vm.setOwnedTickets(4)
+        assertNull(vm.toggle(seats[0])) // removal is never refused
+        assertEquals(Rejection.LIMIT_REACHED, vm.toggle(seats[0]))
+    }
 
     /** Random whose doubles follow [values] in order (one per seat requested). */
     private fun sequence(vararg values: Double) = object : kotlin.random.Random() {

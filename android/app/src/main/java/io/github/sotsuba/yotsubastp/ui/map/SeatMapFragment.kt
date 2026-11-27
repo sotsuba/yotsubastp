@@ -19,6 +19,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.withStarted
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.appcompat.app.AlertDialog
@@ -27,7 +28,6 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.RangeSlider
 import io.github.sotsuba.yotsubastp.R
-import io.github.sotsuba.yotsubastp.booking.HoldRules
 import io.github.sotsuba.yotsubastp.booking.OtherBuyers
 import io.github.sotsuba.yotsubastp.booking.PendingHold
 import io.github.sotsuba.yotsubastp.data.BookingRepository
@@ -126,10 +126,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
             when (viewModel.toggle(id)) {
                 Rejection.BOOKED -> toast(getString(R.string.seat_booked))
                 Rejection.LOCKED -> toast(getString(R.string.seat_locked))
-                Rejection.LIMIT_REACHED -> {
-                    val limit = viewModel.uiState.value.purchaseLimit
-                    toast(resources.getQuantityString(R.plurals.seat_limit_reached, limit, limit))
-                }
+                Rejection.LIMIT_REACHED -> toast(limitMessage(viewModel.uiState.value))
                 Rejection.UNKNOWN_SEAT, null -> Unit
             }
         }
@@ -242,6 +239,17 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
             }
         }
         bindLiveInventory(mapView)
+        bindOwnedTickets()
+    }
+
+    /** Tickets already bought for this event count against its limit, on the map too (selection and hold). */
+    private fun bindOwnedTickets() {
+        val bookings = BookingRepository.flow(requireContext())
+        fun owned() = bookings.value.filter { it.eventId == eventId }.sumOf { it.seatIds.size }
+        viewModel.setOwnedTickets(owned())
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { bookings.collect { viewModel.setOwnedTickets(owned()) } }
+        }
     }
 
     /**
@@ -285,22 +293,31 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         val context = requireContext()
         val catalog = CatalogRepository.get(context)
         val event = catalog.event(eventId)
-        val owned = BookingRepository.bookings(context).filter { it.eventId == eventId }.sumOf { it.seatIds.size }
-        val allowed = HoldRules.seatsAllowed(viewModel.uiState.value.purchaseLimit, owned)
-        if (snapshot.size > allowed) return refuseHold(owned, allowed)
+        if (snapshot.size > viewModel.uiState.value.seatsAllowed) return longToast(limitMessage(viewModel.uiState.value))
         delay(Random.nextLong(HOLD_LATENCY_MIN_MS, HOLD_LATENCY_MAX_MS))
-        val expiresAt = SystemClock.elapsedRealtime() + catalog.holdMinutes * 60_000L
-        val request = viewModel.requestHold(snapshot, owned, event.hot, Random.Default, expiresAt)
-        if (request is HoldRequest.Refused) return refuseHold(request.owned, request.allowed)
-        val (result, requested) = request as HoldRequest.Done
-        val lost = result.lost.map { it.seatId }
-        if (lost.isNotEmpty()) LiveInventory.takenByOthers(eventId, lost)
-        if (result.held.isNotEmpty()) LiveInventory.hold(eventId, result.held)
-        when {
-            lost.isEmpty() -> navigation().navigate(Route.Checkout(eventId, result.held, expiresAt, requested))
-            result.held.isEmpty() -> mapView.flash(lost.first()) // the notice says which and offers seats nearby
-            else -> Unit // partial: the state's pendingHold shows the decision dialog
+        // The answer is applied only while the screen is started: left during the round trip (Home), it waits for the
+        // user to come back, so seats are never held without a checkout screen to show or release them.
+        viewLifecycleOwner.lifecycle.withStarted {
+            val expiresAt = SystemClock.elapsedRealtime() + catalog.holdMinutes * 60_000L
+            val request = viewModel.requestHold(snapshot, event.hot, Random.Default, expiresAt)
+            if (request is HoldRequest.Refused) return@withStarted longToast(limitMessage(viewModel.uiState.value))
+            val (result, requested) = request as HoldRequest.Done
+            val lost = result.lost.map { it.seatId }
+            if (lost.isNotEmpty()) LiveInventory.takenByOthers(eventId, lost)
+            if (result.held.isNotEmpty()) LiveInventory.hold(eventId, result.held)
+            when {
+                lost.isEmpty() -> navigation().navigate(Route.Checkout(eventId, result.held, expiresAt, requested))
+                result.held.isEmpty() -> mapView.flash(lost.first()) // the notice says which and offers seats nearby
+                else -> Unit // partial: the state's pendingHold shows the decision dialog
+            }
         }
+    }
+
+    /** Why no more seats: the event's limit, or (with tickets already bought) how many are left, or none. */
+    private fun limitMessage(state: UiState): String = when {
+        state.ownedTickets == 0 -> resources.getQuantityString(R.plurals.seat_limit_reached, state.purchaseLimit, state.purchaseLimit)
+        state.seatsAllowed == 0 -> getString(R.string.hold_limit_none)
+        else -> resources.getQuantityString(R.plurals.hold_limit_left, state.ownedTickets, state.ownedTickets, state.seatsAllowed)
     }
 
     private fun renderLostNotice(state: UiState, notice: View, text: TextView, pick: Button) {
@@ -312,13 +329,13 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
             R.plurals.lost_notice, lost.size, lost.size, lost.joinToString(", ") { it.seatId }, selected, selected + lost.size,
         )
         // One nearby seat at a time, for the first lost seat that has one and while the limit allows another seat.
-        val offer = lost.firstOrNull { it.suggestion != null }?.takeIf { selected < state.purchaseLimit }
+        val offer = lost.firstOrNull { it.suggestion != null }?.takeIf { selected < state.seatsAllowed }
         pick.isVisible = offer != null
         if (offer != null) {
             pick.text = getString(R.string.lost_pick, offer.suggestion)
             pick.setOnClickListener {
                 when (viewModel.pickInstead(offer.seatId)) {
-                    Rejection.LIMIT_REACHED -> toast(resources.getQuantityString(R.plurals.seat_limit_reached, state.purchaseLimit, state.purchaseLimit))
+                    Rejection.LIMIT_REACHED -> toast(limitMessage(viewModel.uiState.value))
                     else -> Unit
                 }
             }
@@ -351,9 +368,6 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
             .show()
     }
 
-    private fun refuseHold(owned: Int, allowed: Int) = longToast(
-        if (allowed == 0) getString(R.string.hold_limit_none) else resources.getQuantityString(R.plurals.hold_limit_left, owned, owned, allowed),
-    )
 
     private fun bindTopBar(view: View) {
         val event = CatalogRepository.get(requireContext()).event(eventId)

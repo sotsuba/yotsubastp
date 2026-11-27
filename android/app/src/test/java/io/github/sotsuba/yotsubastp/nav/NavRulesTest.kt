@@ -60,8 +60,13 @@ class NavRulesTest {
     }
 
     @Test
+    fun `a checkout route saved before the requested count existed still decodes`() {
+        assertEquals(Route.Checkout("ev", listOf("a", "b"), 5L, requested = 2), Route.decode("checkout:ev|a,b|5"))
+    }
+
+    @Test
     fun `malformed routes decode to null`() {
-        listOf("", "map", "map:", "detail:", "events:x", "nope", "checkout:ev|a", "checkout:ev||1", "checkout:ev|a|soon", "checkout:ev|a|1", "checkout:ev|a,b|1|1", "checkout:ev|a|1|x").forEach { assertNull(it, Route.decode(it)) }
+        listOf("", "map", "map:", "detail:", "events:x", "nope", "checkout:ev|a", "checkout:ev||1", "checkout:ev|a|soon", "checkout:ev|a,b|1|1", "checkout:ev|a|1|x", "checkout:ev|a|1|2|3").forEach { assertNull(it, Route.decode(it)) }
     }
 
     @Test

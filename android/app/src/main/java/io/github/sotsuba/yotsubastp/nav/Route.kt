@@ -41,9 +41,11 @@ sealed interface Route {
                 MAP -> arg.takeIf { it.isNotEmpty() }?.let(::SeatMap)
                 DETAIL -> arg.takeIf { it.isNotEmpty() }?.let(::EventDetail)
                 QUEUE -> arg.takeIf { it.isNotEmpty() }?.let(::WaitingRoom)
-                CHECKOUT -> arg.split('|').takeIf { it.size == 4 && it[0].isNotEmpty() && it[1].isNotEmpty() }?.let { (event, seats, until, asked) ->
+                // 3 parts: saved by builds before "requested" existed (a back stack restored after an update).
+                CHECKOUT -> arg.split('|').takeIf { (it.size == 3 || it.size == 4) && it[0].isNotEmpty() && it[1].isNotEmpty() }?.let { parts ->
+                    val (event, seats, until) = parts
                     val ids = seats.split(',')
-                    val requested = asked.toIntOrNull()?.takeIf { it >= ids.size } ?: return null
+                    val requested = parts.getOrNull(3)?.let { asked -> asked.toIntOrNull()?.takeIf { it >= ids.size } ?: return null } ?: ids.size
                     until.toLongOrNull()?.let { Checkout(event, ids, it, requested) }
                 }
                 EVENTS -> Events.takeIf { arg.isEmpty() }

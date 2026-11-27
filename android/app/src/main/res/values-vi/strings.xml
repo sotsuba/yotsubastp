@@ -181,7 +181,9 @@
     <plurals name="checkout_tickets">
         <item quantity="other">%1$d vé</item>
     </plurals>
-    <string name="checkout_seat_group">Khu %1$s · Hàng %2$d · Ghế %3$s</string>
+    <plurals name="checkout_seat_group">
+        <item quantity="other">Khu %1$s · Hàng %2$d · Ghế %3$s</item>
+    </plurals>
     <string name="checkout_ticket_price">Giá vé</string>
     <string name="checkout_fee">Phí dịch vụ</string>
     <string name="checkout_total">Tổng</string>
@@ -192,7 +194,7 @@
     <string name="checkout_account_title">Tài khoản đã xác minh</string>
     <string name="checkout_account_body">SĐT •••• 123 · sự kiện này: %1$d/%2$d vé</string>
     <string name="checkout_named_title">Vé ghi danh</string>
-    <string name="checkout_name_hint">Họ tên trên vé (theo CCCD) *</string>
+    <string name="checkout_name_hint">Họ tên theo CCCD *</string>
     <string name="checkout_name_helper">Không đổi tên sau khi mua. Nhân viên kiểm tra CCCD tại cổng.</string>
     <string name="checkout_email_hint">Email nhận vé *</string>
     <string name="checkout_email_helper">Vé QR gửi tới email này (mô phỏng)</string>
