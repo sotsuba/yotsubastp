@@ -170,18 +170,10 @@
     <string name="queue_rule_reload_title">Tải lại không mất chỗ</string>
     <string name="queue_rule_reload_body">Vị trí gắn với tài khoản, không gắn với trang.</string>
     <string name="hold_holding">Đang giữ…</string>
-    <string name="hold_lost_one_suggest">Ghế %1$s đã được người khác giữ trước bạn. Đã chọn sẵn ghế %2$s gần nhất, bấm “Giữ ghế” để thử lại.</string>
-    <string name="hold_lost_one">Ghế %1$s đã được người khác giữ trước bạn. Hãy chọn ghế khác.</string>
-    <plurals name="hold_lost_many">
-        <item quantity="other">%1$d ghế đã được người khác giữ trước bạn. Đã chọn sẵn ghế gần nhất nếu còn, bấm “Giữ ghế” để thử lại.</item>
-    </plurals>
-    <string name="hold_partial">Người khác đã giữ trước: %1$s. Các ghế còn lại đã được giữ cho bạn.</string>
     <plurals name="hold_limit_left">
         <item quantity="other">Bạn đã có %1$d vé cho sự kiện này, chỉ giữ thêm được %2$d ghế.</item>
     </plurals>
     <string name="hold_limit_none">Bạn đã mua đủ số vé tối đa cho sự kiện này.</string>
-    <string name="seat_taken_live_suggest">Ghế %1$s vừa có người giữ. Đã chọn sẵn ghế %2$s gần đó.</string>
-    <string name="seat_taken_live">Ghế %1$s vừa có người giữ. Hãy chọn ghế khác.</string>
     <string name="hold_released">Đã trả ghế lại cho người khác</string>
     <string name="checkout_title">Thanh toán</string>
     <string name="hold_banner_title">Đang giữ ghế cho bạn</string>
@@ -196,4 +188,41 @@
     <string name="hold_expired_title">Hết thời gian giữ ghế</string>
     <string name="hold_expired_body">Ghế đã được trả lại để người khác có thể mua. Hãy chọn lại ghế.</string>
     <string name="ok">OK</string>
+    <string name="checkout_tickets_partial">%1$d/%2$d vé</string>
+    <string name="checkout_account_title">Tài khoản đã xác minh</string>
+    <string name="checkout_account_body">SĐT •••• 123 · sự kiện này: %1$d/%2$d vé</string>
+    <string name="checkout_named_title">Vé ghi danh</string>
+    <string name="checkout_name_hint">Họ tên trên vé (theo CCCD) *</string>
+    <string name="checkout_name_helper">Không đổi tên sau khi mua. Nhân viên kiểm tra CCCD tại cổng.</string>
+    <string name="checkout_email_hint">Email nhận vé *</string>
+    <string name="checkout_email_helper">Vé QR gửi tới email này (mô phỏng)</string>
+    <string name="checkout_method_title">Phương thức thanh toán</string>
+    <string name="checkout_method_card">Thẻ ngân hàng · thẻ thử nghiệm sandbox</string>
+    <string name="checkout_method_wallet">Ví điện tử · sandbox</string>
+    <string name="checkout_method_qr">Chuyển khoản QR · sandbox</string>
+    <string name="checkout_agree">Tôi đồng ý: vé ghi danh, chỉ nhượng lại qua kênh chính thức với giá gốc</string>
+    <string name="checkout_error_name">Vui lòng nhập họ tên theo CCCD</string>
+    <string name="checkout_error_email">Email chưa hợp lệ</string>
+    <string name="checkout_error_agree">Vui lòng đồng ý điều khoản</string>
+    <plurals name="checkout_bottom_count">
+        <item quantity="other">%1$d vé · đã gồm phí</item>
+    </plurals>
+    <string name="checkout_pay">Thanh toán</string>
+    <string name="checkout_paying">Đang xử lý…</string>
+    <string name="checkout_pay_note">Đừng đóng ứng dụng. Bấm lại cũng không bị trừ tiền hai lần.</string>
+    <string name="checkout_paying_back">Đang thanh toán, vui lòng chờ.</string>
+    <plurals name="hold_seats_count">
+        <item quantity="other">Giữ %1$d ghế</item>
+    </plurals>
+    <plurals name="lost_notice">
+        <item quantity="other">%1$d ghế bạn chọn vừa bị người khác lấy: %2$s · đã chọn %3$d/%4$d</item>
+    </plurals>
+    <string name="lost_pick">Chọn %1$s thay thế</string>
+    <string name="lost_dismiss">Đóng</string>
+    <string name="partial_title">Một số ghế đã bị lấy</string>
+    <string name="partial_body">Đã giữ %1$d/%2$d ghế. Người khác lấy trước: %3$s.</string>
+    <plurals name="partial_continue">
+        <item quantity="other">Tiếp tục với %1$d ghế</item>
+    </plurals>
+    <string name="partial_back">Quay lại chọn ghế</string>
 </resources>

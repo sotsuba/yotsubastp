@@ -10,6 +10,9 @@ import java.util.Locale
 interface Navigation {
     fun navigate(route: Route)
 
+    /** A purchase for [eventId] went through: back stack cleared to that event's map, tickets shown over it. */
+    fun showPurchase(eventId: String)
+
     /** The seat map under the current screen (event + how many seats are selected), or null before it exists. */
     fun currentMap(): MapInfo?
 }

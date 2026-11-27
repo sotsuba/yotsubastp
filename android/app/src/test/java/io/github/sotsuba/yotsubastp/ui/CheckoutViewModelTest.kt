@@ -1,12 +1,17 @@
 package io.github.sotsuba.yotsubastp.ui
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.sotsuba.yotsubastp.booking.Booking
+import io.github.sotsuba.yotsubastp.booking.FormError
 import io.github.sotsuba.yotsubastp.booking.Hold
+import io.github.sotsuba.yotsubastp.booking.PayMethod
 import io.github.sotsuba.yotsubastp.ui.checkout.CheckoutViewModel
+import io.github.sotsuba.yotsubastp.ui.checkout.PayStart
 import io.github.sotsuba.yotsubastp.ui.checkout.ReleaseReason
 import io.github.sotsuba.yotsubastp.ui.checkout.SeatHolds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -17,6 +22,15 @@ class CheckoutViewModelTest {
         val log = ArrayList<String>()
         override fun hold(hold: Hold) { log += "hold" }
         override fun release(hold: Hold, reason: ReleaseReason) { log += "release:$reason" }
+        val bought = ArrayList<Booking>()
+        override fun buy(booking: Booking) { log += "buy"; bought += booking }
+    }
+
+    private fun CheckoutViewModel.fillIn() {
+        setName("  Nguyễn Văn A ")
+        setEmail("a@example.com")
+        setMethod(PayMethod.WALLET)
+        setAgreed(true)
     }
 
     @Test
@@ -66,5 +80,68 @@ class CheckoutViewModelTest {
         val afterRelease = FakeHolds()
         CheckoutViewModel(releasedState, hold, afterRelease, nowMs = 1_000)
         assertTrue(afterRelease.log.isEmpty())
+    }
+
+    @Test
+    fun `pay with an empty form shows every error and books nothing`() {
+        val holds = FakeHolds()
+        val vm = CheckoutViewModel(SavedStateHandle(), hold, holds, nowMs = 0)
+        assertEquals(PayStart.INVALID, vm.pay(0) { error("no id for an invalid form") })
+        assertEquals(setOf(FormError.NAME_MISSING, FormError.EMAIL_INVALID, FormError.NOT_AGREED), vm.ui.value.shownErrors)
+        assertFalse(vm.ui.value.paying)
+        vm.setName("A")
+        vm.setAgreed(true)
+        assertEquals(setOf(FormError.EMAIL_INVALID), vm.ui.value.shownErrors) // fixing a field clears its error
+        assertEquals(listOf("hold"), holds.log)
+    }
+
+    @Test
+    fun `tapping pay twice books once`() {
+        val holds = FakeHolds()
+        val vm = CheckoutViewModel(SavedStateHandle(), hold, holds, nowMs = 0)
+        vm.fillIn()
+        var ids = 0
+        assertEquals(PayStart.STARTED, vm.pay(1_000) { "B${++ids}" })
+        assertEquals(PayStart.ALREADY, vm.pay(1_100) { "B${++ids}" })
+        assertTrue(vm.ui.value.paying)
+        val booking = vm.completePayment()
+        assertEquals(Booking("B1", "ev", "Nguyễn Văn A", hold.seatIds), booking)
+        assertNull(vm.completePayment())
+        assertEquals(PayStart.ALREADY, vm.pay(1_200) { "B${++ids}" })
+        assertEquals(1, ids)
+        assertEquals(listOf(booking), holds.bought)
+        vm.leave() // a paid hold is never released
+        assertEquals(listOf("hold", "buy"), holds.log)
+    }
+
+    @Test
+    fun `a payment started before process death finishes once with the same id and form`() {
+        val saved = SavedStateHandle()
+        val first = CheckoutViewModel(saved, hold, FakeHolds(), nowMs = 0)
+        first.fillIn()
+        first.pay(1_000) { "B1" }
+        val holds = FakeHolds()
+        val again = CheckoutViewModel(saved, hold, holds, nowMs = 2_000)
+        assertTrue(again.paymentPending)
+        assertEquals(PayMethod.WALLET, again.ui.value.form.method)
+        assertEquals("B1", again.completePayment()?.id)
+        val after = CheckoutViewModel(saved, hold, FakeHolds(), nowMs = 3_000)
+        assertFalse(after.paymentPending)
+        assertNull(after.completePayment())
+    }
+
+    @Test
+    fun `the clock does not cut off a payment already accepted, but no payment starts after expiry`() {
+        val holds = FakeHolds()
+        val vm = CheckoutViewModel(SavedStateHandle(), hold, holds, nowMs = 0)
+        vm.fillIn()
+        vm.pay(299_000) { "B1" }
+        assertFalse(vm.expireIfDue(301_000))
+        assertTrue(vm.completePayment() != null)
+
+        val late = CheckoutViewModel(SavedStateHandle(), hold, FakeHolds(), nowMs = 0)
+        late.fillIn()
+        assertEquals(PayStart.CLOSED, late.pay(300_000) { "B2" })
+        assertFalse(late.paymentPending)
     }
 }

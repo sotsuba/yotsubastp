@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Hold + checkout (prototype "checkout"): top bar, hold banner with the countdown, order summary with the price
-     breakdown. The form and payment are added in M2.18 group 3. -->
+     breakdown, verified account, named-ticket form, payment method (sandbox), consent; bottom bar with total + Pay. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/checkoutRoot"
@@ -205,6 +205,187 @@
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_glass_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_verified"
+                    app:tint="@color/md_primary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/DetailItemTitle"
+                        android:text="@string/checkout_account_title" />
+
+                    <TextView
+                        android:id="@+id/checkoutAccount"
+                        style="@style/DetailItemBody" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/checkoutNamedTitle"
+                style="@style/DetailHeading"
+                android:layout_marginTop="20dp"
+                android:text="@string/checkout_named_title" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/checkoutNameLayout"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="@string/checkout_name_hint"
+                app:helperText="@string/checkout_name_helper"
+                app:helperTextEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/checkoutName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="name"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName|textCapWords"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/checkoutEmailLayout"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="@string/checkout_email_hint"
+                app:helperText="@string/checkout_email_helper"
+                app:helperTextEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/checkoutEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="emailAddress"
+                    android:imeOptions="actionDone"
+                    android:inputType="textEmailAddress"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/checkoutPayTitle"
+                style="@style/DetailHeading"
+                android:layout_marginTop="20dp"
+                android:text="@string/checkout_method_title" />
+
+            <RadioGroup
+                android:id="@+id/checkoutMethods"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="vertical">
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/methodCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawableEnd="@drawable/ic_card"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/checkout_method_card" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/methodWallet"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawableEnd="@drawable/ic_wallet"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/checkout_method_wallet" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/methodQr"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawableEnd="@drawable/ic_qr"
+                    android:drawablePadding="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/checkout_method_qr" />
+            </RadioGroup>
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/checkoutAgree"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="48dp"
+                android:text="@string/checkout_agree" />
+
+            <TextView
+                android:id="@+id/checkoutAgreeError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/checkout_error_agree"
+                android:textColor="@color/md_error"
+                android:textSize="12sp"
+                android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:id="@+id/checkoutBottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/md_surface_container_low"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/checkoutBottomCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/md_on_surface_variant"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/checkoutBottomTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/md_on_surface"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/checkoutPay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/checkout_pay" />
+    </LinearLayout>
 </LinearLayout>

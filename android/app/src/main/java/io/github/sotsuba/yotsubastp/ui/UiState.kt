@@ -1,5 +1,8 @@
 package io.github.sotsuba.yotsubastp.ui
 
+import io.github.sotsuba.yotsubastp.booking.HoldRules
+import io.github.sotsuba.yotsubastp.booking.LostSeat
+import io.github.sotsuba.yotsubastp.booking.PendingHold
 import io.github.sotsuba.yotsubastp.model.PriceTable
 import io.github.sotsuba.yotsubastp.model.SeatId
 import io.github.sotsuba.yotsubastp.model.SeatOffer
@@ -21,7 +24,20 @@ data class UiState(
     val purchaseLimit: Int = Int.MAX_VALUE,
     /** Seat tapped last; shown as the selection chip while it is still selected. */
     val lastTappedId: SeatId? = null,
+    /** Seats the user picked that another buyer took (while browsing or at the last hold); shown until dismissed. */
+    val lostIds: List<SeatId> = emptyList(),
+    /** A partial hold the user has not decided on yet (continue with fewer seats, or go back). */
+    val pendingHold: PendingHold? = null,
 ) {
+    /**
+     * [lostIds] with the nearest free seat for each, offered as a choice, never selected for the user. A suggestion
+     * is never a selected seat, a lost seat (the inventory may not show it taken yet) or another lost seat's suggestion.
+     */
+    val lostSeats: List<LostSeat> = if (lostIds.isEmpty()) emptyList() else {
+        val taken = HashSet(selectedIds).apply { addAll(lostIds) }
+        lostIds.map { id -> LostSeat(id, HoldRules.nearestFree(id, offers, taken)?.also { taken += it }) }
+    }
+
     /** Bookable (AVAILABLE) seats matching [filter]; 0 drives the empty state. Booked/locked seats never count. */
     val matchCount: Int = layout.seats.count { offerOf(it.id).let { o -> o.status == SeatStatus.AVAILABLE && filter.matches(o) } }
 

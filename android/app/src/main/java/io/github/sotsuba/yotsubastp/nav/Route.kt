@@ -11,8 +11,11 @@ sealed interface Route {
     data object Tickets : Route
     data class WaitingRoom(val eventId: String) : Route
 
-    /** Hold + checkout for [seatIds] of [eventId], held until [expiresAtMs] (elapsed-realtime clock). */
-    data class Checkout(val eventId: String, val seatIds: List<String>, val expiresAtMs: Long) : Route
+    /**
+     * Hold + checkout for [seatIds] of [eventId], held until [expiresAtMs] (elapsed-realtime clock). [requested] is how
+     * many seats the hold asked for: more than [seatIds] after a partial hold the user chose to continue with ("3/4").
+     */
+    data class Checkout(val eventId: String, val seatIds: List<String>, val expiresAtMs: Long, val requested: Int = seatIds.size) : Route
 
     fun encode(): String = when (this) {
         is SeatMap -> "$MAP:$eventId"
@@ -20,7 +23,7 @@ sealed interface Route {
         is EventDetail -> "$DETAIL:$eventId"
         Tickets -> TICKETS
         is WaitingRoom -> "$QUEUE:$eventId"
-        is Checkout -> "$CHECKOUT:$eventId|${seatIds.joinToString(",")}|$expiresAtMs"
+        is Checkout -> "$CHECKOUT:$eventId|${seatIds.joinToString(",")}|$expiresAtMs|$requested"
     }
 
     companion object {
@@ -38,8 +41,10 @@ sealed interface Route {
                 MAP -> arg.takeIf { it.isNotEmpty() }?.let(::SeatMap)
                 DETAIL -> arg.takeIf { it.isNotEmpty() }?.let(::EventDetail)
                 QUEUE -> arg.takeIf { it.isNotEmpty() }?.let(::WaitingRoom)
-                CHECKOUT -> arg.split('|').takeIf { it.size == 3 && it[0].isNotEmpty() && it[1].isNotEmpty() }?.let { (event, seats, until) ->
-                    until.toLongOrNull()?.let { Checkout(event, seats.split(','), it) }
+                CHECKOUT -> arg.split('|').takeIf { it.size == 4 && it[0].isNotEmpty() && it[1].isNotEmpty() }?.let { (event, seats, until, asked) ->
+                    val ids = seats.split(',')
+                    val requested = asked.toIntOrNull()?.takeIf { it >= ids.size } ?: return null
+                    until.toLongOrNull()?.let { Checkout(event, ids, it, requested) }
                 }
                 EVENTS -> Events.takeIf { arg.isEmpty() }
                 TICKETS -> Tickets.takeIf { arg.isEmpty() }
@@ -54,8 +59,11 @@ sealed interface NavOp {
     /** Open [route] on top of the current screen; back returns to it. */
     data class Push(val route: Route) : NavOp
 
-    /** Drop every screen above the map and show [map] (switching event, or after a purchase). */
+    /** Drop every screen above the map and show [map] (switching event). */
     data class ResetTo(val map: Route.SeatMap) : NavOp
+
+    /** Drop every screen above the map, show [map], then open [top] over it (after a purchase: tickets, back → map). */
+    data class ResetAndPush(val map: Route.SeatMap, val top: Route) : NavOp
 
     /** Nothing to do (e.g. the screen is already on top: a double tap must not stack it twice). */
     data object None : NavOp
@@ -85,8 +93,8 @@ object NavRules {
         else -> NavOp.Push(target)
     }
 
-    /** After a purchase the stack is cleared to the map of the event bought for. */
-    fun afterPurchase(eventId: String): NavOp = NavOp.ResetTo(Route.SeatMap(eventId))
+    /** After a purchase the stack is cleared to the map of the event bought for, and the tickets open over it. */
+    fun afterPurchase(eventId: String): NavOp = NavOp.ResetAndPush(Route.SeatMap(eventId), Route.Tickets)
 
     /**
      * Picking event [eventId] on the Events screen while the map shows [mapEventId] with [selectedCount] seats selected.

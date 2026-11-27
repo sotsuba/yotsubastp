@@ -49,23 +49,41 @@ class MainActivity : AppCompatActivity(), Navigation {
     override fun navigate(route: Route) {
         val fm = supportFragmentManager
         if (fm.isStateSaved) return // a click racing onSaveInstanceState: drop it rather than lose the transaction
-        when (val op = NavRules.open(currentRoute(), route)) {
-            is NavOp.Push -> fm.commit {
-                setReorderingAllowed(true)
-                replace(R.id.navHost, screenFor(op.route))
-                addToBackStack(op.route.encode())
-            }
-            is NavOp.ResetTo -> {
-                fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-                val map = fm.findFragmentByTag(TAG_MAP) as? SeatMapFragment
-                if (map?.eventId != op.map.eventId) {
-                    fm.commit {
-                        setReorderingAllowed(true)
-                        replace(R.id.navHost, SeatMapFragment.newInstance(op.map.eventId), TAG_MAP)
-                    }
-                }
+        apply(NavRules.open(currentRoute(), route))
+    }
+
+    override fun showPurchase(eventId: String) {
+        if (supportFragmentManager.isStateSaved) return
+        apply(NavRules.afterPurchase(eventId))
+    }
+
+    private fun apply(op: NavOp) {
+        when (op) {
+            is NavOp.Push -> push(op.route)
+            is NavOp.ResetTo -> resetTo(op.map)
+            is NavOp.ResetAndPush -> {
+                resetTo(op.map) // pops and commits run in order, so the pushed screen lands on top of the map
+                push(op.top)
             }
             NavOp.None -> Unit
+        }
+    }
+
+    private fun push(route: Route) = supportFragmentManager.commit {
+        setReorderingAllowed(true)
+        replace(R.id.navHost, screenFor(route))
+        addToBackStack(route.encode())
+    }
+
+    private fun resetTo(mapRoute: Route.SeatMap) {
+        val fm = supportFragmentManager
+        fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        val map = fm.findFragmentByTag(TAG_MAP) as? SeatMapFragment
+        if (map?.eventId != mapRoute.eventId) {
+            fm.commit {
+                setReorderingAllowed(true)
+                replace(R.id.navHost, SeatMapFragment.newInstance(mapRoute.eventId), TAG_MAP)
+            }
         }
     }
 
