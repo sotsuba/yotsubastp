@@ -26,7 +26,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import io.github.sotsuba.yotsubastp.R
+import io.github.sotsuba.yotsubastp.alerts.AlertKind
+import io.github.sotsuba.yotsubastp.alerts.Alerts
 import io.github.sotsuba.yotsubastp.data.CatalogRepository
+import io.github.sotsuba.yotsubastp.data.PrefsAlertMarks
 import io.github.sotsuba.yotsubastp.data.PrefsQueueStore
 import io.github.sotsuba.yotsubastp.format.EventDateFormat
 import io.github.sotsuba.yotsubastp.model.Event
@@ -34,17 +37,18 @@ import io.github.sotsuba.yotsubastp.nav.Route
 import io.github.sotsuba.yotsubastp.queue.QueuePhase
 import io.github.sotsuba.yotsubastp.queue.QueueTicket
 import io.github.sotsuba.yotsubastp.queue.WaitingRoom
+import io.github.sotsuba.yotsubastp.ui.Buzzer
 import io.github.sotsuba.yotsubastp.ui.RouteScreen
 import io.github.sotsuba.yotsubastp.ui.events.EventArtDrawable
 import io.github.sotsuba.yotsubastp.ui.locale
 import io.github.sotsuba.yotsubastp.ui.navigation
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.random.Random
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Virtual waiting room for hot events (prototype "queue", simulated): before sale open → device check → random draw
@@ -98,11 +102,17 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
         view.findViewById<View>(R.id.queueGo).setOnClickListener { enter() }
         bindInsets(view)
 
+        val alerts = Alerts(PrefsAlertMarks(requireContext()))
+        val buzzer = Buzzer(requireContext())
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
                     val phase = WaitingRoom.phaseAt(ticket, System.currentTimeMillis())
                     render(view, ticket, phase, event.purchaseLimit)
+                    // One buzz per place in line (a new draw is a new place), never again after rotating or returning.
+                    if (alerts.shouldFire(AlertKind.TURN, "${ticket.eventId}@${ticket.joinedAtMs}", phase == QueuePhase.Admitted)) {
+                        buzzer.buzz(Buzzer.TURN)
+                    }
                     if (phase == QueuePhase.Admitted) {
                         // Only while the screen is visible: if the user left, this runs when they come back.
                         delay(OPEN_MAP_DELAY_MS)
