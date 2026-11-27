@@ -48,7 +48,9 @@ import kotlin.random.Random
 
 /**
  * Virtual waiting room for hot events (prototype "queue", simulated): before sale open → device check → random draw
- * → place in line → admitted, then "Pick seats" opens the event's map. "Skip waiting room (demo)" goes there at once.
+ * → place in line → admitted. At the turn it shows "It's your turn!" for [OPEN_MAP_DELAY_MS], then opens the event's
+ * map by itself (like a real queue redirecting to the sale); "Pick seats" goes there at once. There is no skip: the
+ * whole wait is about 20 s (user, 2026-11-27).
  *
  * The place belongs to the account, not the screen: it is stored ([PrefsQueueStore]) and every frame is
  * [WaitingRoom.phaseAt] of the stored ticket and the clock, so rotation, leaving and coming back, or a process restart
@@ -89,12 +91,11 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
 
         view.findViewById<View>(R.id.queueBack).setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
         ViewCompat.setAccessibilityHeading(view.findViewById(R.id.queueBarTitle), true)
-        val enter = View.OnClickListener {
+        val enter = {
             store.clear(eventId)
             navigation().navigate(Route.SeatMap(eventId))
         }
-        view.findViewById<View>(R.id.queueGo).setOnClickListener(enter)
-        view.findViewById<View>(R.id.queueSkip).setOnClickListener(enter)
+        view.findViewById<View>(R.id.queueGo).setOnClickListener { enter() }
         bindInsets(view)
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -102,7 +103,12 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
                 while (true) {
                     val phase = WaitingRoom.phaseAt(ticket, System.currentTimeMillis())
                     render(view, ticket, phase, event.purchaseLimit)
-                    if (phase == QueuePhase.Admitted) break
+                    if (phase == QueuePhase.Admitted) {
+                        // Only while the screen is visible: if the user left, this runs when they come back.
+                        delay(OPEN_MAP_DELAY_MS)
+                        enter()
+                        break
+                    }
                     delay(TICK_MS)
                 }
             }
@@ -192,7 +198,7 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
                 getString(R.string.queue_admitted_title),
                 res.getQuantityString(R.plurals.queue_admitted_text, limit, limit, TURN_MINUTES),
                 getString(R.string.queue_admitted_small),
-                null, "", RING_MAX,
+                null, getString(R.string.queue_admitted_opening), RING_MAX,
                 listOf(
                     R.drawable.ic_timer to getString(R.string.queue_stat_turn, String.format(Locale.ROOT, "%d:00", TURN_MINUTES)),
                     R.drawable.ic_person to res.getQuantityString(R.plurals.queue_stat_limit, limit, limit),
@@ -214,7 +220,6 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
         val admitted = phase == QueuePhase.Admitted
         view.findViewById<View>(R.id.queueDone).isVisible = admitted
         view.findViewById<View>(R.id.queueGo).isVisible = admitted
-        view.findViewById<View>(R.id.queueSkip).isVisible = !admitted
         view.findViewById<CircularProgressIndicator>(R.id.queueRing).apply {
             if (progress != look.progress) setProgressCompat(look.progress, true)
             if (admitted) setIndicatorColor(color(R.color.queue_admitted))
@@ -279,6 +284,7 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
     companion object {
         private const val ARG_EVENT_ID = "event_id"
         private const val TICK_MS = 250L
+        private const val OPEN_MAP_DELAY_MS = 2_000L
         private const val RING_MAX = 1000 // the ring's android:max
         private val TURN_MINUTES = (WaitingRoom.TURN_MS / 60_000).toInt()
         private const val HALO_PULSE_MS = 1500L
