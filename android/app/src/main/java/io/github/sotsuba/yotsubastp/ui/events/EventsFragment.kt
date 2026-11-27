@@ -60,7 +60,7 @@ class EventsFragment : Fragment(R.layout.fragment_events), RouteScreen {
 
         bindCategories(view.findViewById(R.id.categoryChips))
 
-        val adapter = HubAdapter(locale(), { formatVnd(it) }, onEvent = ::pick, onPass = { navigation().navigate(Route.Tickets) })
+        val adapter = HubAdapter(locale(), { formatVnd(it) }, onEvent = ::pick, onPass = { navigation().navigate(Route.Pass(it.id)) })
         val columns = resources.getInteger(R.integer.event_columns)
         list.layoutManager = GridLayoutManager(requireContext(), columns).apply {
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {

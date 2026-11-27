@@ -133,7 +133,7 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
                     }
                 }
                 // Paid already (navigation was dropped) or a payment still running (rotation, process death): finish it.
-                if (viewModel.session.paid) return@repeatOnLifecycle navigation().showPurchase(route.eventId)
+                if (viewModel.session.paid) return@repeatOnLifecycle navigation().showPurchase(route.eventId, requireNotNull(viewModel.session.bookingId))
                 if (viewModel.paymentPending) launch { finishPayment() }
                 while (true) {
                     val now = SystemClock.elapsedRealtime()
@@ -185,8 +185,9 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
     /** Simulated payment round trip, then the booking is stored and the tickets open. Cancelled with the view; resumed after. */
     private suspend fun finishPayment() {
         delay(PAY_LATENCY_MS)
-        if (viewModel.completePayment() != null) {
-            navigation().showPurchase(route.eventId)
+        val booking = viewModel.completePayment()
+        if (booking != null) {
+            navigation().showPurchase(route.eventId, booking.id)
         } else if (viewModel.session.released) {
             showExpired() // seats lost while the payment was pending (process death past the hold time)
         }

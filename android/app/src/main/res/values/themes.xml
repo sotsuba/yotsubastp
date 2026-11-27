@@ -163,4 +163,36 @@
         <item name="android:textColor">@color/md_on_surface</item>
         <item name="android:textSize">13sp</item>
     </style>
+    <!-- Ticket pass seat band (prototype .seatband): small spaced label over a large number. -->
+    <style name="PassBandCell">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <style name="PassBandLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textColor">@color/pass_text_muted</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Shrinks to fit the column ("FL-C"), 16–28sp; needs a fixed width, so it fills the cell. -->
+    <style name="PassBandValue">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/pass_text</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">16sp</item>
+        <item name="autoSizeMaxTextSize">28sp</item>
+        <item name="autoSizeStepGranularity">1sp</item>
+    </style>
 </resources>

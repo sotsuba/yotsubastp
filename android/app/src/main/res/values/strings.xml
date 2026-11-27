@@ -242,4 +242,41 @@
         <item quantity="other">Continue with %1$d</item>
     </plurals>
     <string name="partial_back">Back to pick seats</string>
+    <string name="pass_title">Your tickets</string>
+    <string name="pass_purchased_title">You\'re going!</string>
+    <string name="pass_purchased_body">Order %1$s · %2$s</string>
+    <string name="pass_brand" translatable="false">YOTSUBA · PASS</string>
+    <string name="pass_chip_multi">%1$d/%2$d · %3$s</string>
+    <string name="pass_date_side">%1$s\n%2$s · %3$s</string>
+    <string name="pass_venue_line">%1$s · %2$s</string>
+    <string name="pass_gate_label">GATE</string>
+    <string name="pass_tier_line">%1$s · doors open %2$s</string>
+    <string name="pass_code_label">TICKET CODE</string>
+    <plurals name="pass_qr_changes">
+        <item quantity="one">Live QR · changes in %1$d second</item>
+        <item quantity="other">Live QR · changes in %1$d seconds</item>
+    </plurals>
+    <string name="pass_qr_tap">Tap the code to enlarge it</string>
+    <string name="pass_qr_desc">QR code of ticket %1$s. Tap to enlarge</string>
+    <string name="pass_back_title">Route to your seat</string>
+    <string name="pass_back_close">Back to the ticket</string>
+    <string name="pass_route_desc">Map: gate %1$s, then section %2$s</string>
+    <string name="pass_step_gate">Enter through gate %1$s</string>
+    <string name="pass_step_tier">Go to the %1$s</string>
+    <string name="pass_step_seat">Section %1$s · row %2$d · seat %3$d</string>
+    <string name="pass_fact_doors">Doors open</string>
+    <string name="pass_fact_start">Starts</string>
+    <string name="pass_fine">Screenshots do not work: the QR code changes every 30 seconds. Resale only through the official channel, at face value at most.</string>
+    <string name="pass_action_calendar">Add to calendar</string>
+    <string name="pass_action_route">Route</string>
+    <string name="pass_action_resale">Resell</string>
+    <string name="pass_resale_message">Resale goes through the official channel, at face value at most (simulated).</string>
+    <string name="pass_calendar_none">No app can open calendar events</string>
+    <string name="pass_calendar_share">Share calendar event</string>
+    <string name="pass_calendar_desc">%1$s · Order %2$s</string>
+    <string name="pass_zoom_close">Close the enlarged code</string>
+    <string name="pass_zoom_way">GATE %1$s · SEC %2$s · ROW %3$d · SEAT %4$d</string>
+    <string name="pass_zoom_hint">Show this code at the gate · screen brightness is at maximum</string>
+    <string name="pass_page_desc">Ticket %1$d of %2$d</string>
+    <string name="pass_not_found">This booking no longer exists</string>
 </resources>

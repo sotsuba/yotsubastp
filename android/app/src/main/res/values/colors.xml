@@ -66,6 +66,8 @@
     <color name="tier_upper">#D98200</color>
     <!-- Mini pass (prototype .mini-pass): near-black card, light text. -->
     <color name="pass_background">#17181F</color>
+    <color name="qr_dark">#FF1B1B21</color> <!-- QR modules on white (prototype mockQR fill) -->
+    <color name="route_venue">#FF2C2D36</color> <!-- other sections on the route map, behind the ticket's section -->
     <color name="pass_text">#F2F0F7</color>
     <color name="pass_text_muted">#99F2F0F7</color>
     <color name="pass_divider">#24FFFFFF</color>

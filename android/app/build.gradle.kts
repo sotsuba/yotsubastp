@@ -61,6 +61,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.zxing.core) // QR codes on the ticket pass (ADR 041); pure Java, also decodes in unit tests
     testImplementation(libs.junit)
     testImplementation(libs.org.json) // real org.json for JVM tests; android.jar only has stubs (ADR 024)
     androidTestImplementation(libs.androidx.espresso.core)

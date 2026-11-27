@@ -20,6 +20,7 @@ import io.github.sotsuba.yotsubastp.ui.checkout.CheckoutFragment
 import io.github.sotsuba.yotsubastp.ui.detail.EventDetailFragment
 import io.github.sotsuba.yotsubastp.ui.events.EventsFragment
 import io.github.sotsuba.yotsubastp.ui.events.TicketsFragment
+import io.github.sotsuba.yotsubastp.ui.pass.PassFragment
 import io.github.sotsuba.yotsubastp.ui.map.SeatMapFragment
 import io.github.sotsuba.yotsubastp.ui.queue.WaitingRoomFragment
 
@@ -52,9 +53,9 @@ class MainActivity : AppCompatActivity(), Navigation {
         apply(NavRules.open(currentRoute(), route))
     }
 
-    override fun showPurchase(eventId: String) {
+    override fun showPurchase(eventId: String, bookingId: String) {
         if (supportFragmentManager.isStateSaved) return
-        apply(NavRules.afterPurchase(eventId))
+        apply(NavRules.afterPurchase(eventId, bookingId))
     }
 
     private fun apply(op: NavOp) {
@@ -93,6 +94,7 @@ class MainActivity : AppCompatActivity(), Navigation {
     private fun screenFor(route: Route): Fragment = when (route) {
         Route.Events -> EventsFragment()
         Route.Tickets -> TicketsFragment()
+        is Route.Pass -> PassFragment.newInstance(route)
         is Route.EventDetail -> EventDetailFragment.newInstance(route.eventId)
         is Route.WaitingRoom -> WaitingRoomFragment.newInstance(route.eventId)
         is Route.Checkout -> CheckoutFragment.newInstance(route)
