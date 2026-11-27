@@ -145,7 +145,7 @@
     <string name="detail_status_on_sale">On sale now: pick your seats on the map</string>
     <string name="detail_status_sold_out">Sold out: no seats are on sale</string>
     <string name="detail_from">From</string>
-    <string name="detail_back_to_map">Back to seat map</string>
+    <string name="detail_choose_seats">Choose seats</string>
     <string name="queue_event_meta">%1$s · %2$s</string>
     <string name="queue_before_title">Sale has not opened yet</string>
     <string name="queue_before_text">You joined the waiting room at %1$s. When sale opens, everyone in the waiting room is put in a random order.</string>

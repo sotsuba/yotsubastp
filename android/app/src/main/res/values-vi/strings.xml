@@ -134,7 +134,7 @@
     <string name="detail_status_on_sale">Đang mở bán: chọn ghế trên sơ đồ</string>
     <string name="detail_status_sold_out">Đã bán hết, không còn ghế mở bán</string>
     <string name="detail_from">Giá từ</string>
-    <string name="detail_back_to_map">Về sơ đồ ghế</string>
+    <string name="detail_choose_seats">Chọn ghế</string>
     <string name="queue_event_meta">%1$s · %2$s</string>
     <string name="queue_before_title">Chưa đến giờ mở bán</string>
     <string name="queue_before_text">Bạn vào phòng chờ lúc %1$s. Lúc mở bán, mọi người trong phòng chờ được bốc thăm thứ tự.</string>

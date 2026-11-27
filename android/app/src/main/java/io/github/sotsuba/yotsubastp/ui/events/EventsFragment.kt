@@ -32,7 +32,7 @@ import io.github.sotsuba.yotsubastp.ui.locale
 import io.github.sotsuba.yotsubastp.ui.navigation
 import kotlinx.coroutines.launch
 
-/** Start screen and root (prototype home): search, categories, upcoming pass, event cards; picking one opens its map. */
+/** Start screen and root (prototype home): search, categories, upcoming pass, event cards; picking one opens its detail. */
 class EventsFragment : Fragment(R.layout.fragment_events) {
     private val viewModel: EventsViewModel by viewModels {
         viewModelFactory { initializer { EventsViewModel(createSavedStateHandle(), HubData.load(requireContext())) } }
@@ -90,8 +90,8 @@ class EventsFragment : Fragment(R.layout.fragment_events) {
         }
     }
 
-    /** NavRules.pick: hot → waiting room, otherwise the event's map. */
-    private fun pick(event: Event) = navigation().navigate(NavRules.pick(event.id, event.hot))
+    /** A card opens the event's detail; its "Choose seats" button goes on to the map (NavRules.pick). */
+    private fun pick(event: Event) = navigation().navigate(Route.EventDetail(event.id))
 
     private companion object {
         const val LIST_BOTTOM_PX = 24

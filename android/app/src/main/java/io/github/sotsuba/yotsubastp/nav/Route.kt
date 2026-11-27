@@ -72,10 +72,13 @@ sealed interface NavOp {
     /** Pop back to [route], which is already on the back stack (e.g. detail → the map it was opened from). */
     data class PopTo(val route: Route) : NavOp
 
+    /** Replace the screen on top with [route] (waiting room → map: back must not return to the line). */
+    data class ReplaceTop(val route: Route) : NavOp
+
     /** Drop every screen above Events. */
     data object ToRoot : NavOp
 
-    /** Drop every screen above Events, then open [top] over it (waiting room → map; purchase → pass). */
+    /** Drop every screen above Events, then open [top] over it (purchase → pass; a map of another event). */
     data class ResetAndPush(val top: Route) : NavOp
 
     /** Nothing to do (e.g. the screen is already on top: a double tap must not stack it twice). */
@@ -83,26 +86,34 @@ sealed interface NavOp {
 }
 
 /** What system back does on the seat map. */
-enum class MapBack { COLLAPSE_SHEET, BACK_TO_EVENTS }
+enum class MapBack { COLLAPSE_SHEET, LEAVE }
 
 object NavRules {
     /**
-     * Opening [target] over [stack] (the routes above Events, top last). Events pops to the root; a map already on the
-     * stack is popped back to; any other map replaces the stack, so there is never more than one map.
+     * Opening [target] over [stack] (the routes above Events, top last). Events pops to the root. A map already on
+     * the stack is popped back to; a map of another event replaces the stack, so there is never more than one map; a
+     * map opened from the waiting room replaces it; otherwise the map is pushed (detail → map, back → detail). The
+     * waiting room of an event whose map is already open pops back to that map: the user is past the line.
      */
     fun open(stack: List<Route>, target: Route): NavOp = when {
         target == Route.Events -> NavOp.ToRoot
         target == stack.lastOrNull() -> NavOp.None
-        target is Route.SeatMap -> if (target in stack) NavOp.PopTo(target) else NavOp.ResetAndPush(target)
+        target is Route.SeatMap -> when {
+            target in stack -> NavOp.PopTo(target)
+            stack.any { it is Route.SeatMap } -> NavOp.ResetAndPush(target)
+            stack.lastOrNull() is Route.WaitingRoom -> NavOp.ReplaceTop(target)
+            else -> NavOp.Push(target)
+        }
+        target is Route.WaitingRoom && Route.SeatMap(target.eventId) in stack -> NavOp.PopTo(Route.SeatMap(target.eventId))
         else -> NavOp.Push(target)
     }
 
     /** After a purchase the stack is cleared to Events and the new pass opens over it. */
     fun afterPurchase(bookingId: String): NavOp = NavOp.ResetAndPush(Route.Pass(bookingId, purchased = true))
 
-    /** Picking an event on the Events screen: hot events go through the waiting room first, others open their map. */
+    /** "Choose seats" on an event's detail: hot events go through the waiting room first, others open their map. */
     fun pick(eventId: String, hot: Boolean): Route = if (hot) Route.WaitingRoom(eventId) else Route.SeatMap(eventId)
 
-    /** Back on the map collapses an expanded sheet first, then returns to Events. */
-    fun backOnMap(sheetExpanded: Boolean): MapBack = if (sheetExpanded) MapBack.COLLAPSE_SHEET else MapBack.BACK_TO_EVENTS
+    /** Back on the map collapses an expanded sheet first, then leaves the map (pops to the screen under it). */
+    fun backOnMap(sheetExpanded: Boolean): MapBack = if (sheetExpanded) MapBack.COLLAPSE_SHEET else MapBack.LEAVE
 }

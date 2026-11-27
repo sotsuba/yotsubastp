@@ -57,6 +57,10 @@ class MainActivity : AppCompatActivity(), Navigation {
         when (op) {
             is NavOp.Push -> push(op.route)
             is NavOp.PopTo -> fm.popBackStack(op.route.encode(), 0)
+            is NavOp.ReplaceTop -> {
+                fm.popBackStack() // pops and commits run in order
+                push(op.route)
+            }
             NavOp.ToRoot -> fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
             is NavOp.ResetAndPush -> {
                 fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE) // pops and commits run in order
