@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Poster shade, portrait (prototype .hero-shade + art mask): darker top for the back button and status bar icons;
+     the art fades into the page from 40% down, so the title sits on a dark ground. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="#00000000"
+                android:centerY="0.3"
+                android:endColor="#00000000"
+                android:startColor="#59000000" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="#000E0F14"
+                android:centerY="0.4"
+                android:endColor="@color/md_surface"
+                android:startColor="#000E0F14" />
+        </shape>
+    </item>
+</layer-list>

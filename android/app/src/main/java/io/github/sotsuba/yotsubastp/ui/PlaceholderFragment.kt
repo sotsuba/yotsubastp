@@ -12,8 +12,8 @@ import io.github.sotsuba.yotsubastp.data.CatalogRepository
 import io.github.sotsuba.yotsubastp.nav.Route
 
 /**
- * Stand-in for the event detail (M2.16) and waiting room (M2.17) screens until their milestones replace it.
- * Shows the route's title and a back arrow; the waiting room also offers "Skip waiting room (demo)" to the event's map.
+ * Stand-in for the waiting room (M2.17) until its milestone replaces it.
+ * Shows the route's title and a back arrow, and "Skip waiting room (demo)" to the event's map.
  */
 class PlaceholderFragment : Fragment(R.layout.fragment_placeholder), RouteScreen {
     override val route: Route by lazy { requireNotNull(Route.decode(requireArguments().getString(ARG_ROUTE).orEmpty())) }

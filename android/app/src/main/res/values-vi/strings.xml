@@ -98,4 +98,38 @@
     <string name="cancel">Huỷ</string>
     <string name="waiting_room_title">Phòng chờ</string>
     <string name="skip_waiting_room">Bỏ qua phòng chờ (demo)</string>
+    <string name="detail_doors_open">Mở cửa %1$s</string>
+    <plurals name="detail_sections">
+        <item quantity="other">%1$d khu</item>
+    </plurals>
+    <plurals name="detail_seats_total">
+        <item quantity="other">%1$d ghế</item>
+    </plurals>
+    <string name="detail_venue_facts">%1$s · %2$s</string>
+    <string name="detail_price_range">%1$s – %2$s</string>
+    <plurals name="detail_seats_left">
+        <item quantity="other">%1$d ghế còn trống</item>
+    </plurals>
+    <string name="detail_sold_out">Đã bán hết</string>
+    <string name="detail_about">Giới thiệu</string>
+    <string name="detail_rules_title">Luật mua vé công bằng</string>
+    <plurals name="detail_rule_named_title">
+        <item quantity="other">Mỗi tài khoản %1$d vé, vé ghi danh</item>
+    </plurals>
+    <string name="detail_rule_named_body">Tài khoản đã xác minh số điện thoại. Tên trên vé theo CCCD, kiểm tra tại cổng.</string>
+    <string name="detail_rule_draw_title">Bốc thăm, không phải ai nhanh tay</string>
+    <string name="detail_rule_draw_body">Sự kiện đông người mua mở bán qua phòng chờ ảo. Ai vào phòng chờ trước giờ mở bán đều được xếp thứ tự ngẫu nhiên lúc mở bán. Vào sớm không được ưu tiên.</string>
+    <string name="detail_rule_resale_title">Nhượng lại đúng giá gốc</string>
+    <string name="detail_rule_resale_body">Chỉ nhượng lại qua kênh chính thức, giá tối đa bằng giá gốc.</string>
+    <string name="detail_map_title">Sơ đồ chỗ ngồi</string>
+    <string name="detail_map_body">Phóng to, lọc theo giá và chọn ghế</string>
+    <string name="detail_demo_note">Dữ liệu mô phỏng cho bản demo. Thanh toán ở bước sau là sandbox, không bán vé thật.</string>
+    <plurals name="detail_status_owned">
+        <item quantity="other">Bạn đã có %1$d vé cho sự kiện này</item>
+    </plurals>
+    <string name="detail_status_waiting_room">Mở bán qua phòng chờ ảo, thứ tự bốc thăm ngẫu nhiên</string>
+    <string name="detail_status_on_sale">Đang mở bán: chọn ghế trên sơ đồ</string>
+    <string name="detail_status_sold_out">Đã bán hết, không còn ghế mở bán</string>
+    <string name="detail_from">Giá từ</string>
+    <string name="detail_back_to_map">Về sơ đồ ghế</string>
 </resources>

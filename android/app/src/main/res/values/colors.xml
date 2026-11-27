@@ -69,4 +69,12 @@
     <color name="pass_text">#F2F0F7</color>
     <color name="pass_text_muted">#99F2F0F7</color>
     <color name="pass_divider">#24FFFFFF</color>
+    <!-- Event detail (prototype dark poster screen): glass cards and chips, venue thumbnail (.vo), action bar. -->
+    <color name="detail_glass">#0DFFFFFF</color>
+    <color name="detail_glass_stroke">#12FFFFFF</color>
+    <color name="detail_chip">#29FFFFFF</color>
+    <color name="detail_cta_hairline">#FF1F2024</color> <!-- 7% white over md_surface, opaque -->
+    <color name="venue_thumb_background">#FF1E1F27</color>
+    <color name="venue_thumb_section">#FF3A3B46</color>
+    <color name="venue_thumb_stage">#FF8E8D99</color>
 </resources>

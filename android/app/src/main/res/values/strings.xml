@@ -103,4 +103,43 @@
     <string name="cancel">Cancel</string>
     <string name="waiting_room_title">Waiting room</string>
     <string name="skip_waiting_room">Skip waiting room (demo)</string>
+    <string name="detail_doors_open">Doors open %1$s</string>
+    <plurals name="detail_sections">
+        <item quantity="one">%1$d section</item>
+        <item quantity="other">%1$d sections</item>
+    </plurals>
+    <plurals name="detail_seats_total">
+        <item quantity="one">%1$d seat</item>
+        <item quantity="other">%1$d seats</item>
+    </plurals>
+    <string name="detail_venue_facts">%1$s · %2$s</string>
+    <string name="detail_price_range">%1$s – %2$s</string>
+    <plurals name="detail_seats_left">
+        <item quantity="one">%1$d seat left</item>
+        <item quantity="other">%1$d seats left</item>
+    </plurals>
+    <string name="detail_sold_out">Sold out</string>
+    <string name="detail_about">About</string>
+    <string name="detail_rules_title">Fair ticket rules</string>
+    <plurals name="detail_rule_named_title">
+        <item quantity="one">Named tickets · %1$d per account</item>
+        <item quantity="other">Named tickets · up to %1$d per account</item>
+    </plurals>
+    <string name="detail_rule_named_body">Accounts are verified by phone number. The name on the ticket must match your ID card and is checked at the gate.</string>
+    <string name="detail_rule_draw_title">A draw, not a race</string>
+    <string name="detail_rule_draw_body">High-demand sales open through a waiting room. Everyone who joins before sale opens gets a random place in line; joining early gives no advantage.</string>
+    <string name="detail_rule_resale_title">Resale at face value only</string>
+    <string name="detail_rule_resale_body">Tickets can be resold only through the official channel, for no more than their face value.</string>
+    <string name="detail_map_title">Seat map</string>
+    <string name="detail_map_body">Zoom, filter by price and pick seats</string>
+    <string name="detail_demo_note">Simulated data for this demo. Payment in a later step is a sandbox: no real tickets are sold.</string>
+    <plurals name="detail_status_owned">
+        <item quantity="one">You already have a ticket for this event</item>
+        <item quantity="other">You already have %1$d tickets for this event</item>
+    </plurals>
+    <string name="detail_status_waiting_room">Opens through a waiting room: places are drawn at random</string>
+    <string name="detail_status_on_sale">On sale now: pick your seats on the map</string>
+    <string name="detail_status_sold_out">Sold out: no seats are on sale</string>
+    <string name="detail_from">From</string>
+    <string name="detail_back_to_map">Back to seat map</string>
 </resources>

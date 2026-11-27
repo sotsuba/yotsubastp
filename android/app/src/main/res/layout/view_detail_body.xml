@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Event detail body: status line, info card (date and time, venue and city, prices), description, fair-sale rules,
+     mini venue map (tap → seat map) and the demo note. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/detailBody"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="24dp">
+
+    <TextView
+        android:id="@+id/detailStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_status_line"
+        android:drawablePadding="12dp"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:id="@+id/infoCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_glass_card"
+        android:divider="@drawable/divider_glass"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="6dp"
+        android:showDividers="middle">
+
+        <include
+            android:id="@+id/infoDate"
+            layout="@layout/item_detail_info" />
+
+        <include
+            android:id="@+id/infoPlace"
+            layout="@layout/item_detail_info" />
+
+        <include
+            android:id="@+id/infoPrice"
+            layout="@layout/item_detail_info" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/aboutHeading"
+        style="@style/DetailHeading"
+        android:layout_marginTop="20dp"
+        android:text="@string/detail_about" />
+
+    <TextView
+        android:id="@+id/detailDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/md_on_surface_variant"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:id="@+id/rulesCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/bg_glass_card"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/rulesHeading"
+            style="@style/DetailHeading"
+            android:text="@string/detail_rules_title" />
+
+        <include
+            android:id="@+id/ruleNamed"
+            layout="@layout/item_detail_rule" />
+
+        <include
+            android:id="@+id/ruleDraw"
+            layout="@layout/item_detail_rule" />
+
+        <include
+            android:id="@+id/ruleResale"
+            layout="@layout/item_detail_rule" />
+    </LinearLayout>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/miniMap"
+        style="@style/Widget.Material3.CardView.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:clickable="true"
+        android:focusable="true"
+        app:cardBackgroundColor="@color/detail_glass"
+        app:cardCornerRadius="20dp"
+        app:strokeColor="@color/detail_glass_stroke"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="10dp">
+
+            <ImageView
+                android:id="@+id/miniMapImage"
+                android:layout_width="96dp"
+                android:layout_height="60dp"
+                android:background="@drawable/bg_venue_thumb"
+                android:importantForAccessibility="no"
+                android:padding="4dp"
+                android:scaleType="fitXY" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/DetailItemTitle"
+                    android:text="@string/detail_map_title" />
+
+                <TextView
+                    style="@style/DetailItemBody"
+                    android:text="@string/detail_map_body" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/detailDemoNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/detail_demo_note"
+        android:textColor="@color/md_on_surface_variant"
+        android:textSize="12sp" />
+</LinearLayout>

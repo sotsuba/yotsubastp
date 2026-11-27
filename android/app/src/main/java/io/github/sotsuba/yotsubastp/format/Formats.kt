@@ -38,9 +38,20 @@ object EventDateFormat {
     }
 }
 
-/** Calendar arithmetic on catalog dates (yyyy-MM-dd), in UTC so time zones and DST never shift a day. */
+/** Calendar arithmetic on catalog dates (yyyy-MM-dd), in UTC so time zones and DST never shift a day, and times (HH:mm). */
 object CatalogDates {
     private const val DAY_MS = 86_400_000L
+    private const val DAY_MINUTES = 24 * 60
+
+    /** Clock time [minutesBefore] minutes before a catalog time, across midnight ("20:00", 120 → "18:00"). Null when malformed. */
+    fun timeBefore(time: String, minutesBefore: Int): String? {
+        val parts = time.split(':')
+        if (parts.size != 2) return null
+        val h = parts[0].toIntOrNull()?.takeIf { it in 0..23 } ?: return null
+        val m = parts[1].toIntOrNull()?.takeIf { it in 0..59 } ?: return null
+        val t = (h * 60 + m - minutesBefore).mod(DAY_MINUTES)
+        return String.format(Locale.ROOT, "%02d:%02d", t / 60, t % 60)
+    }
 
     private fun parse(isoDate: String): Date? = try {
         SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply {

@@ -12,7 +12,6 @@ import io.github.sotsuba.yotsubastp.model.SeatId
 import io.github.sotsuba.yotsubastp.model.SeatParts
 import io.github.sotsuba.yotsubastp.model.SeatShape
 import io.github.sotsuba.yotsubastp.model.SeatStatus
-import io.github.sotsuba.yotsubastp.model.SectionOutline
 import io.github.sotsuba.yotsubastp.model.StadiumLayout
 import io.github.sotsuba.yotsubastp.model.TicketType
 import io.github.sotsuba.yotsubastp.model.WorldRect
@@ -400,7 +399,7 @@ class MapRenderer(private val context: Context) {
     }
 
     private fun buildSections(layout: StadiumLayout) {
-        sectionPaths = layout.sections.map { pathOf(it.outline) }.toTypedArray()
+        sectionPaths = layout.sections.map { sectionPath(it.outline) }.toTypedArray()
         sectionLabels = layout.sections.map { it.label }.toTypedArray()
         sectionLabelX = FloatArray(layout.sections.size) { layout.sections[it].labelAt.x }
         sectionLabelBaselineOffset = -(sectionLabelPaint.ascent() + sectionLabelPaint.descent()) / 2f
@@ -416,22 +415,6 @@ class MapRenderer(private val context: Context) {
         }.toTypedArray()
         gateLabels = layout.gates.map { it.id }.toTypedArray()
         gateBaseline = -(gateTextPaint.ascent() + gateTextPaint.descent()) / 2f
-    }
-
-    private fun pathOf(outline: SectionOutline): Path = Path().apply {
-        when (outline) {
-            is SectionOutline.RoundedRect -> addRoundRect(outline.rect.toRectF(), outline.radius, outline.radius, Path.Direction.CW)
-            is SectionOutline.ArcBand -> {
-                val c = outline.center
-                val outer = RectF(c.x - outline.outerRadius, c.y - outline.outerRadius, c.x + outline.outerRadius, c.y + outline.outerRadius)
-                val inner = RectF(c.x - outline.innerRadius, c.y - outline.innerRadius, c.x + outline.innerRadius, c.y + outline.innerRadius)
-                val sweep = outline.endDeg - outline.startDeg
-                // Catalog angle a (0 = down, + toward +x) is Android angle 90 - a: increasing a runs counter-clockwise.
-                arcTo(outer, 90f - outline.startDeg, -sweep, true)
-                arcTo(inner, 90f - outline.endDeg, sweep, false) // the line to the inner arc's start closes the band's side
-                close()
-            }
-        }
     }
 
     private fun buildSeatLabels(layout: StadiumLayout) {

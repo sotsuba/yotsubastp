@@ -1,6 +1,7 @@
 package io.github.sotsuba.yotsubastp.ui.events
 
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -9,6 +10,8 @@ import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import androidx.core.graphics.toColorInt
+import io.github.sotsuba.yotsubastp.model.Event
 import kotlin.random.Random
 
 /**
@@ -72,10 +75,23 @@ class EventArtDrawable(private val startColor: Int, private val endColor: Int, p
     @Deprecated("Deprecated in Java")
     override fun getOpacity() = PixelFormat.OPAQUE
 
-    private companion object {
-        const val CIRCLES = 7
-        const val LINES = 4
-        const val VIEW_W = 400f
-        const val VIEW_H = 240f
+    companion object {
+        private const val CIRCLES = 7
+        private const val LINES = 4
+        private const val VIEW_W = 400f
+        private const val VIEW_H = 240f
+
+        /** The poster of [event]: its two catalog colors (dark gray when missing or malformed), seeded by its id. */
+        fun of(event: Event): EventArtDrawable {
+            val start = event.colors.getOrNull(0)?.let(::parseColor) ?: Color.DKGRAY
+            val end = event.colors.getOrNull(1)?.let(::parseColor) ?: start
+            return EventArtDrawable(start, end, event.id.hashCode())
+        }
+
+        private fun parseColor(hex: String) = try {
+            hex.toColorInt()
+        } catch (_: IllegalArgumentException) {
+            null
+        }
     }
 }

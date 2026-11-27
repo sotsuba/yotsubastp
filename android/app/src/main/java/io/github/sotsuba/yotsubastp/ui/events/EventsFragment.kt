@@ -85,7 +85,7 @@ class EventsFragment : Fragment(R.layout.fragment_events), RouteScreen {
         categories.forEach { category ->
             val chip = layoutInflater.inflate(R.layout.item_category_chip, group, false) as Chip
             chip.id = View.generateViewId()
-            chip.text = CATEGORY_NAMES[category.id]?.let(::getString) ?: category.label
+            chip.text = CategoryNames.of(requireContext(), category)
             chip.isChecked = category.id == selected
             chip.setOnCheckedChangeListener { _, checked -> if (checked) viewModel.setCategory(category.id) }
             group.addView(chip)
@@ -112,12 +112,5 @@ class EventsFragment : Fragment(R.layout.fragment_events), RouteScreen {
 
     private companion object {
         const val LIST_BOTTOM_PX = 24
-        val CATEGORY_NAMES = mapOf(
-            "all" to R.string.category_all,
-            "music" to R.string.category_music,
-            "sports" to R.string.category_sports,
-            "theatre" to R.string.category_theatre,
-            "esports" to R.string.category_esports,
-        )
     }
 }

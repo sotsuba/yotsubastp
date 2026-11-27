@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Stand-in for screens built in later milestones (Events, event detail, tickets): a title, back and a short note. -->
+<!-- Stand-in for the waiting room until M2.17: a title, back, a short note and "Skip waiting room (demo)". -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/placeholderRoot"

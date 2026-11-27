@@ -1,13 +1,11 @@
 package io.github.sotsuba.yotsubastp.ui.events
 
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.toColorInt
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
@@ -68,7 +66,7 @@ class HubAdapter(
     private fun bindCard(v: View, row: HubRow.Card) {
         val event = row.summary.event
         val res = v.resources
-        v.findViewById<ImageView>(R.id.eventArt).setImageDrawable(art(event))
+        v.findViewById<ImageView>(R.id.eventArt).setImageDrawable(EventArtDrawable.of(event))
         val (day, month) = CatalogDates.dayAndMonth(event.date, locale) ?: ("" to "")
         v.findViewById<TextView>(R.id.badgeDay).text = day
         v.findViewById<TextView>(R.id.badgeMonth).text = month
@@ -95,7 +93,7 @@ class HubAdapter(
     private fun bindPass(v: View, row: HubRow.Pass) {
         val res = v.resources
         val event = row.event
-        v.findViewById<ImageView>(R.id.passArt).setImageDrawable(art(event))
+        v.findViewById<ImageView>(R.id.passArt).setImageDrawable(EventArtDrawable.of(event))
         val (day, month) = CatalogDates.dayAndMonth(event.date, locale) ?: ("" to "")
         v.findViewById<TextView>(R.id.passDay).text = day
         v.findViewById<TextView>(R.id.passMonth).text = month
@@ -120,18 +118,6 @@ class HubAdapter(
         val click = onPass
         v.isClickable = click != null
         v.setOnClickListener(click?.let { { _: View -> it(row.booking) } })
-    }
-
-    private fun art(event: Event): EventArtDrawable {
-        val start = event.colors.getOrNull(0)?.let(::parseColor) ?: Color.DKGRAY
-        val end = event.colors.getOrNull(1)?.let(::parseColor) ?: start
-        return EventArtDrawable(start, end, event.id.hashCode())
-    }
-
-    private fun parseColor(hex: String) = try {
-        hex.toColorInt()
-    } catch (_: IllegalArgumentException) {
-        null
     }
 
     private fun tierColor(tier: SectionTier) = when (tier) {
