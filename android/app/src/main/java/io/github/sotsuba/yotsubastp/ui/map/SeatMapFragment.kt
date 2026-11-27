@@ -8,6 +8,7 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnAttach
@@ -19,10 +20,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.withStarted
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.withStarted
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -43,6 +43,7 @@ import io.github.sotsuba.yotsubastp.nav.Route
 import io.github.sotsuba.yotsubastp.selection.PriceRange
 import io.github.sotsuba.yotsubastp.selection.Rejection
 import io.github.sotsuba.yotsubastp.selection.TapFeedback
+import io.github.sotsuba.yotsubastp.ui.Buzzer
 import io.github.sotsuba.yotsubastp.ui.HoldRequest
 import io.github.sotsuba.yotsubastp.ui.LegendBinder
 import io.github.sotsuba.yotsubastp.ui.SelectedSeatAdapter
@@ -51,9 +52,9 @@ import io.github.sotsuba.yotsubastp.ui.UiState
 import io.github.sotsuba.yotsubastp.ui.formatVnd
 import io.github.sotsuba.yotsubastp.ui.locale
 import io.github.sotsuba.yotsubastp.ui.navigation
+import kotlin.random.Random
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.random.Random
 
 /** The hub: seat map of one event (argument), with filter, legend, map controls, selection sheet and the top bar. */
 class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
@@ -69,6 +70,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
 
     private var legend: LegendBinder? = null
     private var partialDialog: AlertDialog? = null
+    private val buzzer by lazy { Buzzer(requireContext()) }
     private var legendExpanded: Boolean? = null // survives while the view is destroyed (fragment on the back stack)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -267,7 +269,12 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 LiveInventory.offers(requireContext(), eventId, base).collect { offers ->
                     // Every lost seat joins the sheet's notice (it says what happened and offers a nearby seat).
-                    viewModel.applyOffers(offers).firstOrNull()?.let(mapView::flash)
+                    val lost = viewModel.applyOffers(offers)
+                    if (lost.isNotEmpty()) {
+                        mapView.flash(lost.first())
+                        // A change, reported once by applyOffers: no repeat after rotation (the ViewModel keeps the offers).
+                        buzzer.buzz(Buzzer.SEAT_TAKEN)
+                    }
                 }
             }
         }
@@ -306,7 +313,10 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
             if (request is HoldRequest.Refused) return@withStarted longToast(limitMessage(viewModel.uiState.value))
             val (result, requested) = request as HoldRequest.Done
             val lost = result.lost.map { it.seatId }
-            if (lost.isNotEmpty()) LiveInventory.takenByOthers(eventId, lost)
+            if (lost.isNotEmpty()) {
+                LiveInventory.takenByOthers(eventId, lost)
+                buzzer.buzz(Buzzer.SEAT_TAKEN) // with the notice or the partial-hold dialog
+            }
             if (result.held.isNotEmpty()) LiveInventory.hold(eventId, result.held)
             when {
                 lost.isEmpty() -> navigation().navigate(Route.Checkout(eventId, result.held, expiresAt, requested))

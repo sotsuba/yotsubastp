@@ -29,6 +29,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.sotsuba.yotsubastp.R
+import io.github.sotsuba.yotsubastp.alerts.AlertKind
+import io.github.sotsuba.yotsubastp.alerts.Alerts
 import io.github.sotsuba.yotsubastp.booking.Booking
 import io.github.sotsuba.yotsubastp.booking.FormError
 import io.github.sotsuba.yotsubastp.booking.Hold
@@ -39,15 +41,17 @@ import io.github.sotsuba.yotsubastp.data.BookingRepository
 import io.github.sotsuba.yotsubastp.data.CatalogRepository
 import io.github.sotsuba.yotsubastp.data.EventData
 import io.github.sotsuba.yotsubastp.data.LiveInventory
+import io.github.sotsuba.yotsubastp.data.PrefsAlertMarks
 import io.github.sotsuba.yotsubastp.format.EventDateFormat
 import io.github.sotsuba.yotsubastp.nav.Route
+import io.github.sotsuba.yotsubastp.ui.Buzzer
 import io.github.sotsuba.yotsubastp.ui.RouteScreen
 import io.github.sotsuba.yotsubastp.ui.formatVnd
 import io.github.sotsuba.yotsubastp.ui.locale
 import io.github.sotsuba.yotsubastp.ui.navigation
+import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 /**
  * Hold + checkout (prototype "checkout"): the seats are held for the catalog's hold time with no extension; a banner
@@ -124,6 +128,8 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
             override fun handleOnBackPressed() = Toast.makeText(requireContext(), R.string.checkout_paying_back, Toast.LENGTH_SHORT).show()
         }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backWhilePaying)
+        val alerts = Alerts(PrefsAlertMarks(requireContext()))
+        val buzzer = Buzzer(requireContext())
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
@@ -138,6 +144,11 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
                 while (true) {
                     val now = SystemClock.elapsedRealtime()
                     renderClock(view, viewModel.secondsLeft(now))
+                    // Once per hold: not again after rotating, leaving and coming back, or a re-hold after process death.
+                    val hold = viewModel.hold
+                    if (alerts.shouldFire(AlertKind.HOLD_LAST_MINUTE, hold.alertId, hold.inLastMinute(now) && viewModel.session.open(now))) {
+                        buzzer.buzz(Buzzer.LAST_MINUTE)
+                    }
                     if (viewModel.session.paid || viewModel.paymentPending) break // the clock stops at Pay (prototype)
                     if (viewModel.expireIfDue(now)) {
                         showExpired()
