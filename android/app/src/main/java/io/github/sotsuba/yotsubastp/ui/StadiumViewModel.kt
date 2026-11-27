@@ -49,12 +49,12 @@ class StadiumViewModel(
     val uiState: StateFlow<UiState> = _uiState
 
     /**
-     * Toggles selection of an AVAILABLE seat; returns why it was refused (booked, locked, or the event's purchase
-     * limit reached), or null when it worked. Removing a seat is never refused.
+     * Toggles selection of an AVAILABLE seat; returns why it was refused (booked, locked, or no more seats allowed:
+     * the event's limit minus tickets already bought), or null when it worked. Removing a seat is never refused.
      */
     fun toggle(id: SeatId): Rejection? {
         val state = _uiState.value
-        SeatSelection.rejection(state.statuses, id, state.selectedIds, state.purchaseLimit)?.let { return it }
+        SeatSelection.rejection(state.statuses, id, state.selectedIds, state.seatsAllowed)?.let { return it }
         val selected = SeatSelection.toggled(state.selectedIds, id)
         saved[KEY_LAST_TAPPED] = id
         setState(state.copy(selectedIds = selected, lastTappedId = id))
@@ -78,7 +78,7 @@ class StadiumViewModel(
     fun pickInstead(lostSeat: SeatId): Rejection? {
         val state = _uiState.value
         val suggestion = state.lostSeats.firstOrNull { it.seatId == lostSeat }?.suggestion ?: return Rejection.UNKNOWN_SEAT
-        SeatSelection.rejection(state.statuses, suggestion, state.selectedIds, state.purchaseLimit)?.let { return it }
+        SeatSelection.rejection(state.statuses, suggestion, state.selectedIds, state.seatsAllowed)?.let { return it }
         setState(state.copy(selectedIds = state.selectedIds + suggestion, lastTappedId = suggestion, lostIds = state.lostIds - lostSeat))
         saved[KEY_LAST_TAPPED] = suggestion
         return null
@@ -92,15 +92,14 @@ class StadiumViewModel(
     /**
      * "Hold seats" (partial holds, [HoldRules.request]) for [snapshot], the seats selected when the button was tapped;
      * a seat deselected meanwhile is not requested, one taken meanwhile is requested and lost. Refused when that is more
-     * than the account may still buy ([ownedTickets] count against the limit). Requested seats leave the selection and
+     * than the account may still buy ([UiState.seatsAllowed]). Requested seats leave the selection and
      * the notice now shows this hold's losses only. A partial result waits in [UiState.pendingHold] (held until
      * [expiresAtMs]) for [continueHold] or [abandonHold].
      */
-    fun requestHold(snapshot: List<SeatId>, ownedTickets: Int, hot: Boolean, random: Random, expiresAtMs: Long): HoldRequest {
+    fun requestHold(snapshot: List<SeatId>, hot: Boolean, random: Random, expiresAtMs: Long): HoldRequest {
         val state = _uiState.value
         val requested = snapshot.filter { it in state.selectedIds || it in state.lostIds }
-        val allowed = HoldRules.seatsAllowed(state.purchaseLimit, ownedTickets)
-        if (requested.isEmpty() || requested.size > allowed) return HoldRequest.Refused(ownedTickets, allowed)
+        if (requested.isEmpty() || requested.size > state.seatsAllowed) return HoldRequest.Refused(state.ownedTickets, state.seatsAllowed)
         val result = HoldRules.request(requested, state.offers, hot, random)
         val lost = result.lost.map { it.seatId }
         val partial = result.held.isNotEmpty() && lost.isNotEmpty()
@@ -112,6 +111,15 @@ class StadiumViewModel(
             ),
         )
         return HoldRequest.Done(result, requested.size)
+    }
+
+    /**
+     * Tickets already bought for this event (from the bookings, also after a purchase). Selected seats beyond the new
+     * allowance stay selected (removal is never refused); adding more and holding are refused.
+     */
+    fun setOwnedTickets(count: Int) {
+        val state = _uiState.value
+        if (state.ownedTickets != count) _uiState.value = state.copy(ownedTickets = count)
     }
 
     /** "Continue with N": the pending hold goes to checkout as it is. */

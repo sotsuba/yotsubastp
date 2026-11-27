@@ -16,7 +16,8 @@ enum class ReleaseReason { LEFT, EXPIRED }
 
 /** The simulated server's hold and purchase operations, behind an interface so the ViewModel runs in JVM tests. */
 interface SeatHolds {
-    fun hold(hold: Hold)
+    /** Holds the seats if each is still free or already held for this account; false (nothing held) otherwise. */
+    fun hold(hold: Hold): Boolean
     fun release(hold: Hold, reason: ReleaseReason)
 
     /** The payment went through: store [booking] (idempotent by id); its seats are now bought, no longer held. */
@@ -70,8 +71,11 @@ class CheckoutViewModel(
     )
     val ui: StateFlow<CheckoutUi> = _ui
 
+    /** True once the seats are known to be held in this process (the simulation forgets holds on process death). */
+    private var heldHere = false
+
     init {
-        if (session.open(nowMs)) holds.hold(hold)
+        if (session.open(nowMs)) heldHere = holds.hold(hold)
     }
 
     fun secondsLeft(nowMs: Long): Int = hold.secondsLeft(nowMs)
@@ -102,9 +106,18 @@ class CheckoutViewModel(
         return PayStart.STARTED
     }
 
-    /** The payment answered: stores the booking once and returns it; null if no payment was pending. */
+    /**
+     * The payment answered: stores the booking once and returns it; null if no payment was pending, or if the seats
+     * are no longer held and cannot be held again (a payment resumed after process death past the hold time, with the
+     * seats taken meanwhile): then the checkout is released and the screen shows the expiry dialog.
+     */
     fun completePayment(): Booking? {
         if (!session.paymentPending) return null
+        if (!heldHere && !holds.hold(hold)) {
+            release(ReleaseReason.EXPIRED)
+            return null
+        }
+        heldHere = true
         val booking = Booking(requireNotNull(session.bookingId), hold.eventId, _ui.value.form.name.trim(), hold.seatIds)
         holds.buy(booking)
         session = session.completed()
@@ -128,6 +141,7 @@ class CheckoutViewModel(
 
     private fun release(reason: ReleaseReason) {
         if (session.released || session.paid) return
+        heldHere = false
         session = session.release()
         saved[KEY_RELEASED] = true
         holds.release(hold, reason)

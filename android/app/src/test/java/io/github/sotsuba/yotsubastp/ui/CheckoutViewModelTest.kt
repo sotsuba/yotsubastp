@@ -20,7 +20,8 @@ class CheckoutViewModelTest {
 
     private class FakeHolds : SeatHolds {
         val log = ArrayList<String>()
-        override fun hold(hold: Hold) { log += "hold" }
+        var free = true
+        override fun hold(hold: Hold): Boolean { log += "hold"; return free }
         override fun release(hold: Hold, reason: ReleaseReason) { log += "release:$reason" }
         val bought = ArrayList<Booking>()
         override fun buy(booking: Booking) { log += "buy"; bought += booking }
@@ -143,5 +144,24 @@ class CheckoutViewModelTest {
         late.fillIn()
         assertEquals(PayStart.CLOSED, late.pay(300_000) { "B2" })
         assertFalse(late.paymentPending)
+    }
+
+    @Test
+    fun `a payment resumed after the hold time books only if the seats can still be held`() {
+        val saved = SavedStateHandle()
+        CheckoutViewModel(saved, hold, FakeHolds(), nowMs = 0).apply { fillIn(); pay(299_000) { "B1" } }
+
+        val taken = FakeHolds().apply { free = false }
+        val late = CheckoutViewModel(saved, hold, taken, nowMs = 400_000) // process death, back after the hold time
+        assertTrue(taken.log.isEmpty()) // not re-held at creation: the hold is over
+        assertNull(late.completePayment())
+        assertTrue(late.session.released)
+        assertEquals(listOf("hold", "release:EXPIRED"), taken.log)
+
+        val savedFree = SavedStateHandle()
+        CheckoutViewModel(savedFree, hold, FakeHolds(), nowMs = 0).apply { fillIn(); pay(299_000) { "B2" } }
+        val free = FakeHolds()
+        assertEquals("B2", CheckoutViewModel(savedFree, hold, free, nowMs = 400_000).completePayment()?.id)
+        assertEquals(listOf("hold", "buy"), free.log)
     }
 }

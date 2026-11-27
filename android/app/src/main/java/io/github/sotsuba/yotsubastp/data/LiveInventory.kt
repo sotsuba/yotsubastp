@@ -4,6 +4,7 @@ import android.content.Context
 import io.github.sotsuba.yotsubastp.booking.InventoryChanges
 import io.github.sotsuba.yotsubastp.model.SeatId
 import io.github.sotsuba.yotsubastp.model.SeatOffer
+import io.github.sotsuba.yotsubastp.model.SeatStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -31,6 +32,15 @@ object LiveInventory {
     fun takenByOthers(eventId: String, seats: Collection<SeatId>) = update(eventId) { it.copy(takenByOthers = it.takenByOthers + seats) }
 
     fun hold(eventId: String, seats: Collection<SeatId>) = update(eventId) { it.copy(heldByMe = it.heldByMe + seats) }
+
+    /** Holds [seats] if each is still on sale or already held by this account; otherwise holds nothing. */
+    fun tryHold(context: Context, eventId: String, seats: Collection<SeatId>, base: Map<SeatId, SeatOffer>): Boolean {
+        val mine = changes.value[eventId]?.heldByMe.orEmpty()
+        val offers = snapshot(context, eventId, base)
+        if (seats.any { it !in mine && offers[it]?.status != SeatStatus.AVAILABLE }) return false
+        hold(eventId, seats)
+        return true
+    }
 
     fun release(eventId: String, seats: Collection<SeatId>) = update(eventId) { it.copy(heldByMe = it.heldByMe - seats.toSet()) }
 
