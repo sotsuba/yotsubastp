@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="event_art_height">148dp</dimen>
+    <!-- Event detail poster (prototype .p-date / .p-title; smaller in landscape). The text block keeps room above it
+         for the status bar and the back button, so a long title grows the poster instead of covering them. -->
+    <dimen name="detail_hero_min_height">300dp</dimen>
+    <dimen name="detail_hero_text_top">88dp</dimen>
+    <dimen name="detail_day_size">56sp</dimen>
+    <dimen name="detail_title_size">28sp</dimen>
 </resources>

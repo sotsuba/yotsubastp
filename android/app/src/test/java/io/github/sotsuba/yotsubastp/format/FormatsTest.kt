@@ -48,4 +48,24 @@ class FormatsTest {
         assertEquals("24" to "DEC", CatalogDates.dayAndMonth("2026-12-24", Locale.US))
         assertEquals("9" to "Th1", CatalogDates.dayAndMonth("2027-01-09", vi))
     }
+
+    @Test
+    fun `doors open time is the event time minus the lead time`() {
+        assertEquals("18:00", CatalogDates.timeBefore("20:00", 120))
+        assertEquals("17:30", CatalogDates.timeBefore("19:30", 120))
+        assertEquals("09:05", CatalogDates.timeBefore("09:05", 0))
+    }
+
+    @Test
+    fun `doors open time wraps past midnight`() {
+        assertEquals("23:30", CatalogDates.timeBefore("01:30", 120))
+        assertEquals("00:00", CatalogDates.timeBefore("02:00", 120))
+    }
+
+    @Test
+    fun `a malformed time has no doors open time`() {
+        listOf("", "20", "20:00:00", "24:00", "20:60", "ab:cd").forEach {
+            assertEquals(it, null, CatalogDates.timeBefore(it, 120))
+        }
+    }
 }

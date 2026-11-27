@@ -17,6 +17,7 @@ import io.github.sotsuba.yotsubastp.ui.MapInfo
 import io.github.sotsuba.yotsubastp.ui.Navigation
 import io.github.sotsuba.yotsubastp.ui.PlaceholderFragment
 import io.github.sotsuba.yotsubastp.ui.RouteScreen
+import io.github.sotsuba.yotsubastp.ui.detail.EventDetailFragment
 import io.github.sotsuba.yotsubastp.ui.events.EventsFragment
 import io.github.sotsuba.yotsubastp.ui.events.TicketsFragment
 import io.github.sotsuba.yotsubastp.ui.map.SeatMapFragment
@@ -73,7 +74,8 @@ class MainActivity : AppCompatActivity(), Navigation {
     private fun screenFor(route: Route): Fragment = when (route) {
         Route.Events -> EventsFragment()
         Route.Tickets -> TicketsFragment()
-        else -> PlaceholderFragment.newInstance(route) // event detail (M2.16), waiting room (M2.17)
+        is Route.EventDetail -> EventDetailFragment.newInstance(route.eventId)
+        else -> PlaceholderFragment.newInstance(route) // waiting room (M2.17)
     }
 
     private fun currentRoute(): Route? = when (val top: Fragment? = supportFragmentManager.findFragmentById(R.id.navHost)) {

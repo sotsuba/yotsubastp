@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="event_art_height">118dp</dimen>
+    <dimen name="detail_day_size">44sp</dimen>
+    <dimen name="detail_title_size">22sp</dimen>
 </resources>
