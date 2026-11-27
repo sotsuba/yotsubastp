@@ -37,6 +37,9 @@
     <string name="zoom_out">Thu nhỏ</string>
     <string name="price_range_label">Giá vé: %1$s – %2$s</string>
     <string name="price_slider_desc">Lọc theo khoảng giá</string>
+    <string name="price_chip">Giá vé</string>
+    <string name="price_chip_clear_desc">Xoá lọc giá</string>
+    <string name="price_chip_open_desc">Đổi khoảng giá</string>
     <string name="selection_chip">Khu %1$s · Hàng %2$d · Ghế %3$d</string>
     <string name="hold_seats">Giữ ghế</string>
     <string name="sheet_title">Vé đã chọn</string>

@@ -49,6 +49,18 @@ class StadiumViewModelTest {
         assertEquals(seats, vm.uiState.value.selectedIds)
     }
 
+    @Test fun clearPriceRangeKeepsHiddenTypesAndSelection() {
+        val vm = vm()
+        val seat = vm.available().first().also { vm.toggle(it) }
+        val bounds = vm.uiState.value.priceBounds!!
+        vm.setPriceRange(bounds.minVnd, bounds.minVnd)
+        vm.toggleType(TicketType.VIP)
+        vm.clearPriceRange()
+        assertNull(vm.uiState.value.filter.priceRange)
+        assertEquals(setOf(TicketType.VIP), vm.uiState.value.filter.hiddenTypes)
+        assertEquals(setOf(seat), vm.uiState.value.selectedIds)
+    }
+
     @Test fun emptyStateWhenNothingMatches() {
         val vm = vm()
         val total = vm.uiState.value.statuses.count { it.value == SeatStatus.AVAILABLE } // only bookable seats count

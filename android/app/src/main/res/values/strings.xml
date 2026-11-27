@@ -37,6 +37,9 @@
     <string name="zoom_out">Zoom out</string>
     <string name="price_range_label">Price: %1$s – %2$s</string>
     <string name="price_slider_desc">Price range filter</string>
+    <string name="price_chip">Price</string>
+    <string name="price_chip_clear_desc">Clear price filter</string>
+    <string name="price_chip_open_desc">Change price filter</string>
     <string name="selection_chip">Section %1$s · Row %2$d · Seat %3$d</string>
     <string name="hold_seats">Hold seats</string>
     <string name="sheet_title">Selected tickets</string>

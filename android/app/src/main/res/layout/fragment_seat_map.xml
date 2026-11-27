@@ -35,12 +35,37 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
-            <include
-                layout="@layout/view_price_filter"
+            <!-- Price filter as a chip (T2.22.8): the slider opens in a bottom sheet. Clear (all filters) shows while
+                 any filter is on; INVISIBLE keeps the row height. -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="4dp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/priceChip"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:checkedIconVisible="false"
+                    app:closeIconVisible="true" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/clearFilter"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/filter_clear"
+                    android:visibility="invisible" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Legend at the start corner, reset button at the end corner (clear of the bottom sheet). -->

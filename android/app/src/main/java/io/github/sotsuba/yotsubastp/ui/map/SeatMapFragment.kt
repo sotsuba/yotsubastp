@@ -1,5 +1,6 @@
 package io.github.sotsuba.yotsubastp.ui.map
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.TypedValue
@@ -26,8 +27,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.withStarted
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.slider.RangeSlider
 import io.github.sotsuba.yotsubastp.R
 import io.github.sotsuba.yotsubastp.booking.OtherBuyers
 import io.github.sotsuba.yotsubastp.booking.PendingHold
@@ -42,7 +44,6 @@ import io.github.sotsuba.yotsubastp.model.SeatStatus
 import io.github.sotsuba.yotsubastp.nav.MapBack
 import io.github.sotsuba.yotsubastp.nav.NavRules
 import io.github.sotsuba.yotsubastp.nav.Route
-import io.github.sotsuba.yotsubastp.selection.PriceRange
 import io.github.sotsuba.yotsubastp.selection.Rejection
 import io.github.sotsuba.yotsubastp.selection.TapFeedback
 import io.github.sotsuba.yotsubastp.ui.Buzzer
@@ -73,6 +74,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
 
     private var legend: LegendBinder? = null
     private var partialDialog: AlertDialog? = null
+    private var priceSheet: Pair<BottomSheetDialog, PriceFilterBinder>? = null
     private val buzzer by lazy { Buzzer(requireContext()) }
     private var legendExpanded: Boolean? = null // survives while the view is destroyed (fragment on the back stack)
 
@@ -180,27 +182,17 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         val lostText = view.findViewById<TextView>(R.id.lostText)
         val lostPick = view.findViewById<Button>(R.id.lostPick)
         view.findViewById<View>(R.id.lostDismiss).setOnClickListener { viewModel.dismissLost() }
-        val priceRow = view.findViewById<View>(R.id.priceRow)
-        val priceLabel = view.findViewById<TextView>(R.id.priceLabel)
-        val priceSlider = view.findViewById<RangeSlider>(R.id.priceSlider)
-        priceSlider.setLabelFormatter { formatVnd(it.toInt()) }
-        priceSlider.addOnChangeListener { slider, _, fromUser ->
-            if (fromUser) viewModel.setPriceRange(slider.values[0].toInt(), slider.values[1].toInt())
+        // Landscape: label + slider inline in the side panel. Portrait: a chip that opens them in a sheet (T2.22.8).
+        val inlinePrice = view.findViewById<View>(R.id.priceRow)?.let { PriceFilterBinder(it, formatVnd, viewModel::setPriceRange) }
+        val priceChip: Chip? = view.findViewById(R.id.priceChip)
+        priceChip?.setOnClickListener { openPriceSheet(); renderPriceChip(it as Chip, viewModel.uiState.value) }
+        priceChip?.setOnCloseIconClickListener {
+            if (viewModel.uiState.value.filter.priceRange == null) openPriceSheet() else viewModel.clearPriceRange()
         }
         val renderPrice = { state: UiState ->
-            val bounds = state.priceBounds
-            priceRow.isVisible = bounds != null
-            if (bounds != null) {
-                if (priceSlider.valueFrom != bounds.minVnd.toFloat() || priceSlider.valueTo != bounds.maxVnd.toFloat()) {
-                    priceSlider.valueFrom = bounds.minVnd.toFloat()
-                    priceSlider.valueTo = bounds.maxVnd.toFloat()
-                    priceSlider.stepSize = PriceRange.STEP_VND.toFloat()
-                }
-                val range = state.filter.priceRange ?: bounds
-                val shown = listOf(range.minVnd.toFloat(), range.maxVnd.toFloat())
-                if (priceSlider.values != shown) priceSlider.setValues(shown)
-                priceLabel.text = getString(R.string.price_range_label, formatVnd(range.minVnd), formatVnd(range.maxVnd))
-            }
+            inlinePrice?.render(state)
+            priceSheet?.second?.render(state)
+            priceChip?.let { renderPriceChip(it, state) }
         }
         renderPrice(viewModel.uiState.value) // before the first draw: the slider must have a valid range
         val adapter = TicketCardAdapter(
@@ -456,12 +448,45 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
 
     private fun toast(text: String) = Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show()
 
+    /** "Price ▾" when unfiltered (the arrow also opens the sheet); the active range + × when filtered. */
+    private fun renderPriceChip(chip: Chip, state: UiState) {
+        val bounds = state.priceBounds
+        chip.isVisible = bounds != null
+        val range = state.filter.priceRange
+        chip.isChecked = range != null // a click toggles it: always put it back to the state
+        chip.text = if (range == null) getString(R.string.price_chip)
+            else getString(R.string.detail_price_range, formatVnd(range.minVnd), formatVnd(range.maxVnd))
+        chip.setCloseIconResource(if (range == null) R.drawable.ic_dropdown else R.drawable.ic_close)
+        chip.closeIconContentDescription = getString(if (range == null) R.string.price_chip_open_desc else R.string.price_chip_clear_desc)
+    }
+
+    /** Slider in a sheet with no dim, so the seats re-color behind it while dragging. Not restored after rotation. */
+    @SuppressLint("InflateParams") // dialog content: no parent until setContentView
+    private fun openPriceSheet() {
+        if (priceSheet?.first?.isShowing == true) return
+        val content = layoutInflater.inflate(R.layout.view_price_sheet, null)
+        content.findViewById<View>(R.id.clearFilter).isVisible = false // the chip row has Clear
+        val binder = PriceFilterBinder(content.findViewById(R.id.priceRow), { formatVnd(it) }, viewModel::setPriceRange)
+        binder.render(viewModel.uiState.value)
+        val dialog = BottomSheetDialog(requireContext()).apply {
+            setContentView(content)
+            window?.setDimAmount(0f)
+            behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            behavior.skipCollapsed = true
+            setOnDismissListener { if (priceSheet?.first === this) priceSheet = null }
+        }
+        priceSheet = dialog to binder
+        dialog.show()
+    }
+
     /** Hold and takeover messages are sentences that tell the user what to do next: give them time to read. */
     private fun longToast(text: String) = Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show()
 
     override fun onDestroyView() {
         partialDialog?.dismiss() // shown again from the state when the view comes back
         partialDialog = null
+        priceSheet?.first?.dismiss()
+        priceSheet = null
         legendExpanded = legend?.expanded ?: legendExpanded
         legend = null
         super.onDestroyView()
