@@ -11,12 +11,16 @@ sealed interface Route {
     data object Tickets : Route
     data class WaitingRoom(val eventId: String) : Route
 
+    /** Hold + checkout for [seatIds] of [eventId], held until [expiresAtMs] (elapsed-realtime clock). */
+    data class Checkout(val eventId: String, val seatIds: List<String>, val expiresAtMs: Long) : Route
+
     fun encode(): String = when (this) {
         is SeatMap -> "$MAP:$eventId"
         Events -> EVENTS
         is EventDetail -> "$DETAIL:$eventId"
         Tickets -> TICKETS
         is WaitingRoom -> "$QUEUE:$eventId"
+        is Checkout -> "$CHECKOUT:$eventId|${seatIds.joinToString(",")}|$expiresAtMs"
     }
 
     companion object {
@@ -25,6 +29,7 @@ sealed interface Route {
         private const val DETAIL = "detail"
         private const val TICKETS = "tickets"
         private const val QUEUE = "queue"
+        private const val CHECKOUT = "checkout"
 
         fun decode(value: String): Route? {
             val name = value.substringBefore(':')
@@ -33,6 +38,9 @@ sealed interface Route {
                 MAP -> arg.takeIf { it.isNotEmpty() }?.let(::SeatMap)
                 DETAIL -> arg.takeIf { it.isNotEmpty() }?.let(::EventDetail)
                 QUEUE -> arg.takeIf { it.isNotEmpty() }?.let(::WaitingRoom)
+                CHECKOUT -> arg.split('|').takeIf { it.size == 3 && it[0].isNotEmpty() && it[1].isNotEmpty() }?.let { (event, seats, until) ->
+                    until.toLongOrNull()?.let { Checkout(event, seats.split(','), it) }
+                }
                 EVENTS -> Events.takeIf { arg.isEmpty() }
                 TICKETS -> Tickets.takeIf { arg.isEmpty() }
                 else -> null

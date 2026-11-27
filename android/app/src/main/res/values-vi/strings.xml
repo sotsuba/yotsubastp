@@ -39,7 +39,6 @@
     <string name="price_slider_desc">Lọc theo khoảng giá</string>
     <string name="selection_chip">Khu %1$s · Hàng %2$d · Ghế %3$d</string>
     <string name="hold_seats">Giữ ghế</string>
-    <string name="hold_not_available">Chưa giữ ghế được trong bản demo này</string>
     <plurals name="sheet_summary">
         <item quantity="other">%1$d ghế · %2$s</item>
     </plurals>
@@ -170,4 +169,31 @@
     </plurals>
     <string name="queue_rule_reload_title">Tải lại không mất chỗ</string>
     <string name="queue_rule_reload_body">Vị trí gắn với tài khoản, không gắn với trang.</string>
+    <string name="hold_holding">Đang giữ…</string>
+    <string name="hold_lost_one_suggest">Ghế %1$s đã được người khác giữ trước bạn. Đã chọn sẵn ghế %2$s gần nhất, bấm “Giữ ghế” để thử lại.</string>
+    <string name="hold_lost_one">Ghế %1$s đã được người khác giữ trước bạn. Hãy chọn ghế khác.</string>
+    <plurals name="hold_lost_many">
+        <item quantity="other">%1$d ghế đã được người khác giữ trước bạn. Đã chọn sẵn ghế gần nhất nếu còn, bấm “Giữ ghế” để thử lại.</item>
+    </plurals>
+    <string name="hold_partial">Người khác đã giữ trước: %1$s. Các ghế còn lại đã được giữ cho bạn.</string>
+    <plurals name="hold_limit_left">
+        <item quantity="other">Bạn đã có %1$d vé cho sự kiện này, chỉ giữ thêm được %2$d ghế.</item>
+    </plurals>
+    <string name="hold_limit_none">Bạn đã mua đủ số vé tối đa cho sự kiện này.</string>
+    <string name="seat_taken_live_suggest">Ghế %1$s vừa có người giữ. Đã chọn sẵn ghế %2$s gần đó.</string>
+    <string name="seat_taken_live">Ghế %1$s vừa có người giữ. Hãy chọn ghế khác.</string>
+    <string name="hold_released">Đã trả ghế lại cho người khác</string>
+    <string name="checkout_title">Thanh toán</string>
+    <string name="hold_banner_title">Đang giữ ghế cho bạn</string>
+    <string name="hold_banner_body">Không gia hạn · hết giờ ghế được trả cho người khác</string>
+    <plurals name="checkout_tickets">
+        <item quantity="other">%1$d vé</item>
+    </plurals>
+    <string name="checkout_seat_group">Khu %1$s · Hàng %2$d · Ghế %3$s</string>
+    <string name="checkout_ticket_price">Giá vé</string>
+    <string name="checkout_fee">Phí dịch vụ</string>
+    <string name="checkout_total">Tổng</string>
+    <string name="hold_expired_title">Hết thời gian giữ ghế</string>
+    <string name="hold_expired_body">Ghế đã được trả lại để người khác có thể mua. Hãy chọn lại ghế.</string>
+    <string name="ok">OK</string>
 </resources>

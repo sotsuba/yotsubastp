@@ -39,7 +39,6 @@
     <string name="price_slider_desc">Price range filter</string>
     <string name="selection_chip">Section %1$s · Row %2$d · Seat %3$d</string>
     <string name="hold_seats">Hold seats</string>
-    <string name="hold_not_available">Holding seats is not available yet (demo)</string>
     <plurals name="sheet_summary">
         <item quantity="one">%1$d seat · %2$s</item>
         <item quantity="other">%1$d seats · %2$s</item>
@@ -185,4 +184,34 @@
     </plurals>
     <string name="queue_rule_reload_title">Reloading keeps your place</string>
     <string name="queue_rule_reload_body">Your place belongs to your account, not to the screen.</string>
+    <string name="hold_holding">Holding…</string>
+    <string name="hold_lost_one_suggest">Seat %1$s was taken by another buyer first. Picked %2$s nearby; tap Hold seats to try again.</string>
+    <string name="hold_lost_one">Seat %1$s was taken by another buyer first. Pick another seat.</string>
+    <plurals name="hold_lost_many">
+        <item quantity="one">%1$d seat was taken by another buyer first. Seats nearby are picked where possible; tap Hold seats to try again.</item>
+        <item quantity="other">%1$d seats were taken by other buyers first. Seats nearby are picked where possible; tap Hold seats to try again.</item>
+    </plurals>
+    <string name="hold_partial">Taken by another buyer first: %1$s. Your other seats are held.</string>
+    <plurals name="hold_limit_left">
+        <item quantity="one">You already have %1$d ticket for this event, so you can hold %2$d more.</item>
+        <item quantity="other">You already have %1$d tickets for this event, so you can hold %2$d more.</item>
+    </plurals>
+    <string name="hold_limit_none">You already have the most tickets allowed for this event.</string>
+    <string name="seat_taken_live_suggest">Seat %1$s was just taken by another buyer. Picked %2$s nearby.</string>
+    <string name="seat_taken_live">Seat %1$s was just taken by another buyer. Pick another seat.</string>
+    <string name="hold_released">Seats released for other buyers</string>
+    <string name="checkout_title">Checkout</string>
+    <string name="hold_banner_title">Holding your seats</string>
+    <string name="hold_banner_body">No extension: when time runs out, the seats go back to other buyers</string>
+    <plurals name="checkout_tickets">
+        <item quantity="one">%1$d ticket</item>
+        <item quantity="other">%1$d tickets</item>
+    </plurals>
+    <string name="checkout_seat_group">Section %1$s · Row %2$d · Seats %3$s</string>
+    <string name="checkout_ticket_price">Ticket price</string>
+    <string name="checkout_fee">Service fee</string>
+    <string name="checkout_total">Total</string>
+    <string name="hold_expired_title">Hold time is over</string>
+    <string name="hold_expired_body">The seats went back so other buyers can get them. Pick seats again.</string>
+    <string name="ok">OK</string>
 </resources>
