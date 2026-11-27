@@ -25,8 +25,8 @@ class NavRulesTest {
     }
 
     @Test
-    fun `a map from Events is opened over it`() {
-        assertEquals(NavOp.ResetAndPush(Route.SeatMap("ev-a")), NavRules.open(emptyList(), Route.SeatMap("ev-a")))
+    fun `a map is pushed when no map is open`() {
+        assertEquals(NavOp.Push(Route.SeatMap("ev-a")), NavRules.open(emptyList(), Route.SeatMap("ev-a")))
     }
 
     @Test
@@ -47,9 +47,9 @@ class NavRulesTest {
     }
 
     @Test
-    fun `back on the map collapses the sheet first, then returns to Events`() {
+    fun `back on the map collapses the sheet first, then leaves the map`() {
         assertEquals(MapBack.COLLAPSE_SHEET, NavRules.backOnMap(sheetExpanded = true))
-        assertEquals(MapBack.BACK_TO_EVENTS, NavRules.backOnMap(sheetExpanded = false))
+        assertEquals(MapBack.LEAVE, NavRules.backOnMap(sheetExpanded = false))
     }
 
     @Test
@@ -76,8 +76,22 @@ class NavRulesTest {
     }
 
     @Test
-    fun `the waiting room is pushed and leaving it opens the map in its place`() {
+    fun `the waiting room is pushed and the map replaces it`() {
         assertEquals(NavOp.Push(Route.WaitingRoom("ev-hot")), NavRules.open(emptyList(), Route.WaitingRoom("ev-hot")))
-        assertEquals(NavOp.ResetAndPush(Route.SeatMap("ev-hot")), NavRules.open(listOf(Route.WaitingRoom("ev-hot")), Route.SeatMap("ev-hot")))
+        val stack = listOf(Route.EventDetail("ev-hot"), Route.WaitingRoom("ev-hot"))
+        assertEquals(NavOp.ReplaceTop(Route.SeatMap("ev-hot")), NavRules.open(stack, Route.SeatMap("ev-hot")))
+    }
+
+    @Test
+    fun `the waiting room of an event whose map is open pops back to that map`() {
+        val stack = listOf(Route.SeatMap("ev-hot"), Route.EventDetail("ev-hot"))
+        assertEquals(NavOp.PopTo(Route.SeatMap("ev-hot")), NavRules.open(stack, Route.WaitingRoom("ev-hot")))
+    }
+
+    @Test
+    fun `detail opened from Events goes on to the seats, and back returns to the detail`() {
+        val stack = listOf(Route.EventDetail("ev-a"))
+        assertEquals(NavOp.Push(Route.SeatMap("ev-a")), NavRules.open(stack, NavRules.pick("ev-a", hot = false)))
+        assertEquals(NavOp.Push(Route.WaitingRoom("ev-hot")), NavRules.open(listOf(Route.EventDetail("ev-hot")), NavRules.pick("ev-hot", hot = true)))
     }
 }

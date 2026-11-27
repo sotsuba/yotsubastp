@@ -423,7 +423,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         view.findViewById<View>(R.id.myTickets).setOnClickListener { navigation().navigate(Route.Tickets) }
     }
 
-    /** Back collapses an expanded sheet first (NavRules.backOnMap); otherwise the callback is off and back returns to Events. */
+    /** Back collapses an expanded sheet first (NavRules.backOnMap); otherwise the callback is off and back leaves the map (to the detail or Events under it). */
     private fun bindBack(sheetBehavior: BottomSheetBehavior<View>) {
         val callback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {

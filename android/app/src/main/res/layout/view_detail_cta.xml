@@ -41,12 +41,12 @@
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/ctaBackToMap"
+        android:id="@+id/ctaChooseSeats"
         android:layout_width="wrap_content"
         android:layout_height="56dp"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
-        android:text="@string/detail_back_to_map"
+        android:text="@string/detail_choose_seats"
         app:cornerRadius="28dp"
         app:icon="@drawable/ic_event_seat" />
 </LinearLayout>

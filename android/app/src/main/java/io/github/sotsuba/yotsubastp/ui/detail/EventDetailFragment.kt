@@ -31,7 +31,7 @@ import io.github.sotsuba.yotsubastp.format.EventDateFormat
 import io.github.sotsuba.yotsubastp.model.Catalog
 import io.github.sotsuba.yotsubastp.model.Event
 import io.github.sotsuba.yotsubastp.model.StadiumLayout
-import io.github.sotsuba.yotsubastp.nav.Route
+import io.github.sotsuba.yotsubastp.nav.NavRules
 import io.github.sotsuba.yotsubastp.ui.events.CategoryNames
 import io.github.sotsuba.yotsubastp.ui.events.EventArtDrawable
 import io.github.sotsuba.yotsubastp.ui.formatVnd
@@ -39,9 +39,9 @@ import io.github.sotsuba.yotsubastp.ui.locale
 import io.github.sotsuba.yotsubastp.ui.navigation
 
 /**
- * Event detail (prototype "detail"), opened from the seat map's info button: poster, status line, info card,
- * description, fair-sale rules, mini venue map and the demo note. Back returns to the map, and so do the mini map and
- * "Back to seat map". Everything is read once from the catalog and the bookings: nothing here changes while the screen
+ * Event detail (prototype "detail"), opened from an Events card or the seat map's info button: poster, status line,
+ * info card, description, fair-sale rules, mini venue map and the demo note. "Choose seats" and the mini map go on to
+ * the seats; back returns to where it was opened from. Everything is read once from the catalog and the bookings: nothing here changes while the screen
  * is open, so there is no ViewModel (like My tickets); the scroll position survives rotation through the view state.
  */
 class EventDetailFragment : Fragment(R.layout.fragment_event_detail) {
@@ -61,16 +61,19 @@ class EventDetailFragment : Fragment(R.layout.fragment_event_detail) {
         view.findViewById<ImageView>(R.id.miniMapImage).setImageDrawable(
             VenueThumbDrawable(data.layout, color(R.color.venue_thumb_section), color(R.color.venue_thumb_stage)),
         )
-        view.findViewById<View>(R.id.miniMap).setOnClickListener { backToMap() }
+        view.findViewById<View>(R.id.miniMap).setOnClickListener { chooseSeats(data.event) }
         view.findViewById<View>(R.id.ctaPrice).isInvisible = info.priceRange == null
         view.findViewById<TextView>(R.id.ctaPriceValue).text = info.priceRange?.let { formatVnd(it.first) }
-        view.findViewById<View>(R.id.ctaBackToMap).setOnClickListener { backToMap() }
+        view.findViewById<View>(R.id.ctaChooseSeats).setOnClickListener { chooseSeats(data.event) }
         view.findViewById<View>(R.id.detailBack).setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
         bindInsets(view)
     }
 
-    /** The map under this screen shows the same event, so navigating to it just pops back (NavRules.open). */
-    private fun backToMap() = navigation().navigate(Route.SeatMap(eventId))
+    /**
+     * Opened from Events: hot events go to the waiting room, others to their map (NavRules.pick). Opened from the map's
+     * info button: the map is under this screen, so both routes just pop back to it (NavRules.open).
+     */
+    private fun chooseSeats(event: Event) = navigation().navigate(NavRules.pick(event.id, event.hot))
 
     private fun bindPoster(view: View, event: Event, catalog: Catalog) {
         view.findViewById<ImageView>(R.id.heroArt).setImageDrawable(EventArtDrawable.of(event))
