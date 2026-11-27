@@ -279,4 +279,12 @@
     <string name="pass_zoom_hint">Show this code at the gate · screen brightness is at maximum</string>
     <string name="pass_page_desc">Ticket %1$d of %2$d</string>
     <string name="pass_not_found">This booking no longer exists</string>
+    <string name="queue_pip_button">Watch in a small window</string>
+    <string name="queue_pip_turn">Your turn</string>
+    <string name="queue_pip_line">%1$s · %2$s</string>
+    <plurals name="queue_pip_ahead">
+        <item quantity="one">%1$s ahead</item>
+        <item quantity="other">%1$s ahead</item>
+    </plurals>
+    <string name="queue_pip_expand">Expand to pick seats</string>
 </resources>

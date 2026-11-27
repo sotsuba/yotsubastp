@@ -174,4 +174,16 @@
         android:visibility="gone"
         app:cornerRadius="28dp"
         app:icon="@drawable/ic_event_seat" />
+
+    <!-- Opt-in small window (T2.23.3): only when the device supports PiP and allows it for this app; never automatic. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/queuePipButton"
+        style="@style/Widget.Material3.Button.TextButton.Icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:minHeight="48dp"
+        android:text="@string/queue_pip_button"
+        android:visibility="gone"
+        app:icon="@drawable/ic_pip" />
 </LinearLayout>
