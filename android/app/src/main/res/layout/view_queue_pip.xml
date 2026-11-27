@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Waiting room in picture-in-picture (T2.23.4): a 16:9 bar, the smallest window Android allows by default (user,
+     2026-11-27: the square and 2:1 windows were too big): small ring on the left; on the right the event, a label, the
+     place or countdown and one useful line (people waiting / wait and people ahead / how to pick seats). The system
+     keeps the window at least 108 dp high, so that height carries information (user).
+     Shown instead of the top bar and the scrolling page while the activity is in PiP.
+     Not a <merge>: the root needs its id to be shown and hidden. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/queuePip"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:visibility="gone"
+    tools:ignore="MergeRootFrame">
+
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/queuePipRing"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:max="1000"
+        app:indicatorSize="40dp"
+        app:trackColor="#24FFFFFF"
+        app:trackCornerRadius="3dp"
+        app:trackThickness="5dp" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/queuePipEvent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/md_on_surface_variant"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/queuePipSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textAllCaps="true"
+            android:textColor="@color/md_on_surface_variant"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/queuePipBig"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/md_on_surface"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/queuePipLine"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/md_on_surface"
+            android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

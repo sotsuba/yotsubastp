@@ -6,7 +6,9 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <include layout="@layout/view_queue_top_bar" />
+    <include
+        android:id="@+id/queueTopBar"
+        layout="@layout/view_queue_top_bar" />
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/queueScroll"
@@ -38,4 +40,6 @@
                 android:layout_weight="1" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <include layout="@layout/view_queue_pip" />
 </LinearLayout>

@@ -255,4 +255,11 @@
     <string name="pass_zoom_hint">Đưa mã cho nhân viên soát vé · màn hình đang ở độ sáng tối đa</string>
     <string name="pass_page_desc">Vé %1$d/%2$d</string>
     <string name="pass_not_found">Đơn này không còn nữa</string>
+    <string name="queue_pip_button">Xem trong cửa sổ nhỏ</string>
+    <string name="queue_pip_turn">Đến lượt bạn</string>
+    <string name="queue_pip_line">%1$s · %2$s</string>
+    <plurals name="queue_pip_ahead">
+        <item quantity="other">%1$s người phía trước</item>
+    </plurals>
+    <string name="queue_pip_expand">Mở to để chọn ghế</string>
 </resources>

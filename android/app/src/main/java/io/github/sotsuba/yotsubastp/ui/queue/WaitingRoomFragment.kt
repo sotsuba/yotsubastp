@@ -3,16 +3,25 @@ package io.github.sotsuba.yotsubastp.ui.queue
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
+import android.app.AppOpsManager
+import android.app.PictureInPictureParams
+import android.content.pm.PackageManager
+import android.graphics.Rect
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.os.Build
 import android.os.Bundle
+import android.os.Process
+import android.util.Rational
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.app.PictureInPictureModeChangedInfo
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.os.bundleOf
+import androidx.core.util.Consumer
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnAttach
@@ -66,6 +75,7 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
     override val route: Route get() = Route.WaitingRoom(eventId)
 
     private var haloPulse: ValueAnimator? = null
+    private var pipListener: Consumer<PictureInPictureModeChangedInfo>? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val catalog = CatalogRepository.get(requireContext())
@@ -100,6 +110,8 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
             navigation().navigate(Route.SeatMap(eventId))
         }
         view.findViewById<View>(R.id.queueGo).setOnClickListener { enter() }
+        bindPip(view, endColor)
+        view.findViewById<TextView>(R.id.queuePipEvent).text = event.title
         bindInsets(view)
 
         val alerts = Alerts(PrefsAlertMarks(requireContext()))
@@ -113,11 +125,14 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
                     if (alerts.shouldFire(AlertKind.TURN, "${ticket.eventId}@${ticket.joinedAtMs}", phase == QueuePhase.Admitted)) {
                         buzzer.buzz(Buzzer.TURN)
                     }
-                    if (phase == QueuePhase.Admitted) {
+                    // In the small window the turn is only shown (and buzzed); the map opens once the user expands it.
+                    if (phase == QueuePhase.Admitted && !inPip()) {
                         // Only while the screen is visible: if the user left, this runs when they come back.
                         delay(OPEN_MAP_DELAY_MS)
-                        enter()
-                        break
+                        if (!inPip()) {
+                            enter()
+                            break
+                        }
                     }
                     delay(TICK_MS)
                 }
@@ -125,7 +140,63 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
         }
     }
 
+    /** T2.23.3: the small-window button and the compact view while in picture-in-picture (T2.23.4). */
+    private fun bindPip(view: View, ringColor: Int) {
+        view.findViewById<CircularProgressIndicator>(R.id.queuePipRing).setIndicatorColor(ringColor)
+        view.findViewById<View>(R.id.queuePipButton).setOnClickListener {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@setOnClickListener
+            val ring = Rect().also { view.findViewById<View>(R.id.queueRing).getGlobalVisibleRect(it) }
+            val params = PictureInPictureParams.Builder()
+                .setAspectRatio(Rational(PIP_WIDTH, PIP_HEIGHT)) // a low bar, not a big square (user)
+                .setSourceRectHint(ring) // the window grows out of the ring
+                .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setAutoEnterEnabled(false) } // never automatic
+                .build()
+            runCatching { requireActivity().enterPictureInPictureMode(params) } // refused by the system: stay full screen
+        }
+        showPip(view, inPip())
+        val listener = Consumer<PictureInPictureModeChangedInfo> { info -> showPip(view, info.isInPictureInPictureMode) }
+        requireActivity().addOnPictureInPictureModeChangedListener(listener)
+        pipListener = listener
+    }
+
+    /** The extra line of the small window: what a waiting person wants to know in each phase. */
+    private fun pipLine(ticket: QueueTicket, phase: QueuePhase, n: NumberFormat): String = when (phase) {
+        is QueuePhase.BeforeOpen -> resources.getQuantityString(R.plurals.queue_stat_waiting, ticket.total, n.format(ticket.total))
+        QueuePhase.DeviceCheck -> ""
+        is QueuePhase.InLine -> getString(
+            R.string.queue_pip_line,
+            getString(R.string.queue_stat_eta, phase.etaMinutes),
+            resources.getQuantityString(R.plurals.queue_pip_ahead, phase.position - 1, n.format(phase.position - 1)),
+        )
+        QueuePhase.Admitted -> getString(R.string.queue_pip_expand)
+    }
+
+    private fun showPip(view: View, pip: Boolean) {
+        view.findViewById<View>(R.id.queueTopBar).isVisible = !pip
+        view.findViewById<View>(R.id.queueScroll).isVisible = !pip
+        view.findViewById<View>(R.id.queuePip).isVisible = pip
+    }
+
+    private fun inPip(): Boolean = activity?.isInPictureInPictureMode == true
+
+    /** PiP exists on the device (API 26+) and the user has not turned it off for this app in the system settings. */
+    private fun pipAllowed(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        val context = context ?: return false
+        if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return false
+        val ops = context.getSystemService(AppOpsManager::class.java) ?: return true
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_PICTURE_IN_PICTURE, Process.myUid(), context.packageName)
+        } else {
+            @Suppress("DEPRECATION")
+            ops.checkOpNoThrow(AppOpsManager.OPSTR_PICTURE_IN_PICTURE, Process.myUid(), context.packageName)
+        }
+        return mode == AppOpsManager.MODE_ALLOWED
+    }
+
     override fun onDestroyView() {
+        pipListener?.let { requireActivity().removeOnPictureInPictureModeChangedListener(it) }
+        pipListener = null
         haloPulse?.cancel()
         haloPulse = null
         super.onDestroyView()
@@ -230,6 +301,21 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
         val admitted = phase == QueuePhase.Admitted
         view.findViewById<View>(R.id.queueDone).isVisible = admitted
         view.findViewById<View>(R.id.queueGo).isVisible = admitted
+        view.findViewById<View>(R.id.queuePipButton).isVisible = !admitted && pipAllowed()
+        view.findViewById<TextView>(R.id.queuePipSmall).setIfChanged(if (admitted) getString(R.string.queue_pip_turn) else look.small)
+        view.findViewById<TextView>(R.id.queuePipBig).apply {
+            isVisible = look.big != null
+            setIfChanged(look.big.orEmpty())
+        }
+        view.findViewById<TextView>(R.id.queuePipLine).apply {
+            val line = pipLine(ticket, phase, n)
+            isVisible = line.isNotEmpty()
+            setIfChanged(line)
+        }
+        view.findViewById<CircularProgressIndicator>(R.id.queuePipRing).apply {
+            if (progress != look.progress) progress = look.progress
+            if (admitted) setIndicatorColor(color(R.color.queue_admitted))
+        }
         view.findViewById<CircularProgressIndicator>(R.id.queueRing).apply {
             if (progress != look.progress) setProgressCompat(look.progress, true)
             if (admitted) setIndicatorColor(color(R.color.queue_admitted))
@@ -292,6 +378,10 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
     private fun color(res: Int) = ContextCompat.getColor(requireContext(), res)
 
     companion object {
+        // 16:9 = the smallest window Android gives by default: its shorter side never goes below the system minimum
+        // (108 dp), and at 16:9 the longer side is shortest (user, 2026-11-27: "as small as possible").
+        private const val PIP_WIDTH = 16
+        private const val PIP_HEIGHT = 9
         private const val ARG_EVENT_ID = "event_id"
         private const val TICK_MS = 250L
         private const val OPEN_MAP_DELAY_MS = 2_000L
