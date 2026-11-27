@@ -101,7 +101,6 @@
     <string name="switch_event_ok">Switch</string>
     <string name="cancel">Cancel</string>
     <string name="waiting_room_title">Virtual waiting room</string>
-    <string name="skip_waiting_room">Skip waiting room (demo)</string>
     <string name="detail_doors_open">Doors open %1$s</string>
     <plurals name="detail_sections">
         <item quantity="one">%1$d section</item>
@@ -168,6 +167,7 @@
         <item quantity="one">You have %2$d minutes to pick %1$d seat.</item>
         <item quantity="other">You have %2$d minutes to pick up to %1$d seats.</item>
     </plurals>
+    <string name="queue_admitted_opening">Opening the seat map…</string>
     <string name="queue_admitted_small">Your turn</string>
     <string name="queue_stat_turn">Pick seats within %1$s</string>
     <plurals name="queue_stat_limit">

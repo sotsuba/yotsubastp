@@ -96,7 +96,6 @@
     <string name="switch_event_ok">Đổi</string>
     <string name="cancel">Huỷ</string>
     <string name="waiting_room_title">Phòng chờ ảo</string>
-    <string name="skip_waiting_room">Bỏ qua phòng chờ (demo)</string>
     <string name="detail_doors_open">Mở cửa %1$s</string>
     <plurals name="detail_sections">
         <item quantity="other">%1$d khu</item>
@@ -155,6 +154,7 @@
     <plurals name="queue_admitted_text">
         <item quantity="other">Bạn có %2$d phút để chọn %1$d ghế.</item>
     </plurals>
+    <string name="queue_admitted_opening">Đang mở sơ đồ ghế…</string>
     <string name="queue_admitted_small">Đến lượt</string>
     <string name="queue_stat_turn">Chọn ghế trong %1$s</string>
     <plurals name="queue_stat_limit">
