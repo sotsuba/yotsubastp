@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Hold + checkout (prototype "checkout"): top bar, hold banner with the countdown, order summary with the price
-     breakdown, verified account, named-ticket form, payment method (sandbox), consent; bottom bar with total + Pay. -->
+     breakdown, verified account, payment method (sandbox), consent (no name or email, T2.18.8); bottom bar with total + Pay. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/checkoutRoot"
@@ -237,52 +237,6 @@
                         style="@style/DetailItemBody" />
                 </LinearLayout>
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/checkoutNamedTitle"
-                style="@style/DetailHeading"
-                android:layout_marginTop="20dp"
-                android:text="@string/checkout_named_title" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/checkoutNameLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:hint="@string/checkout_name_hint"
-                app:helperText="@string/checkout_name_helper"
-                app:helperTextEnabled="true">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/checkoutName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:autofillHints="name"
-                    android:imeOptions="actionNext"
-                    android:inputType="textPersonName|textCapWords"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/checkoutEmailLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:hint="@string/checkout_email_hint"
-                app:helperText="@string/checkout_email_helper"
-                app:helperTextEnabled="true">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/checkoutEmail"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:autofillHints="emailAddress"
-                    android:imeOptions="actionDone"
-                    android:inputType="textEmailAddress"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
                 android:id="@+id/checkoutPayTitle"

@@ -16,7 +16,7 @@
         layout="@layout/item_detail_rule" />
 
     <include
-        android:id="@+id/queueRuleNamed"
+        android:id="@+id/queueRuleLimit"
         layout="@layout/item_detail_rule" />
 
     <include

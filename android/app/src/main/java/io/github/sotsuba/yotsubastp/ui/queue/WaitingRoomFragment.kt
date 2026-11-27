@@ -133,8 +133,8 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
         val res = resources
         bindRule(view, R.id.queueRuleDraw, R.drawable.ic_shuffle, getString(R.string.detail_rule_draw_title), getString(R.string.queue_rule_draw_body))
         bindRule(
-            view, R.id.queueRuleNamed, R.drawable.ic_person,
-            res.getQuantityString(R.plurals.detail_rule_named_title, limit, limit), getString(R.string.detail_rule_named_body),
+            view, R.id.queueRuleLimit, R.drawable.ic_person,
+            res.getQuantityString(R.plurals.detail_rule_limit_title, limit, limit), getString(R.string.detail_rule_limit_body),
         )
         bindRule(view, R.id.queueRuleTabs, R.drawable.ic_tab, getString(R.string.queue_rule_tabs_title), getString(R.string.queue_rule_tabs_body))
         bindRule(

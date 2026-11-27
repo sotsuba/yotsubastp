@@ -118,11 +118,11 @@
     <string name="detail_sold_out">Sold out</string>
     <string name="detail_about">About</string>
     <string name="detail_rules_title">Fair ticket rules</string>
-    <plurals name="detail_rule_named_title">
-        <item quantity="one">Named tickets · %1$d per account</item>
-        <item quantity="other">Named tickets · up to %1$d per account</item>
+    <plurals name="detail_rule_limit_title">
+        <item quantity="one">%1$d ticket per account</item>
+        <item quantity="other">Up to %1$d tickets per account</item>
     </plurals>
-    <string name="detail_rule_named_body">Accounts are verified by phone number. The name on the ticket must match your ID card and is checked at the gate.</string>
+    <string name="detail_rule_limit_body">Accounts are verified by phone number. Tickets you already bought count toward the limit.</string>
     <string name="detail_rule_draw_title">A draw, not a race</string>
     <string name="detail_rule_draw_body">High-demand sales open through a waiting room. Everyone who joins before sale opens gets a random place in line; joining early gives no advantage.</string>
     <string name="detail_rule_resale_title">Resale at face value only</string>
@@ -211,18 +211,11 @@
     <string name="checkout_tickets_partial">Tickets: %1$d of %2$d</string>
     <string name="checkout_account_title">Verified account</string>
     <string name="checkout_account_body">Phone •••• 123 · tickets for this event: %1$d/%2$d</string>
-    <string name="checkout_named_title">Named tickets</string>
-    <string name="checkout_name_hint">Name as on your ID card *</string>
-    <string name="checkout_name_helper">The name cannot be changed after purchase. ID is checked at the gate.</string>
-    <string name="checkout_email_hint">Email for the tickets *</string>
-    <string name="checkout_email_helper">QR tickets are sent to this email (simulated)</string>
     <string name="checkout_method_title">Payment method</string>
     <string name="checkout_method_card">Bank card · sandbox test card</string>
     <string name="checkout_method_wallet">E-wallet · sandbox</string>
     <string name="checkout_method_qr">QR bank transfer · sandbox</string>
-    <string name="checkout_agree">I agree: tickets are named and can only be resold through the official channel at face value</string>
-    <string name="checkout_error_name">Enter the name as on your ID card</string>
-    <string name="checkout_error_email">Enter a valid email</string>
+    <string name="checkout_agree">I agree: tickets can only be resold through the official channel at face value</string>
     <string name="checkout_error_agree">Please agree to the terms</string>
     <plurals name="checkout_bottom_count">
         <item quantity="one">%1$d ticket · fee included</item>

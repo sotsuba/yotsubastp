@@ -62,8 +62,8 @@ class EventDetailInfoTest {
     @Test
     fun `owned tickets count the seats of this event's bookings only`() {
         val bookings = listOf(
-            Booking("B1", plain.id, "Holder", listOf("x-1-1", "x-1-2")),
-            Booking("B2", "ev-other", "Holder", listOf("y-1-1")),
+            Booking("B1", plain.id, listOf("x-1-1", "x-1-2")),
+            Booking("B2", "ev-other", listOf("y-1-1")),
         )
         val info = EventDetailInfo.of(plain, offers, bookings)
         assertEquals(2, info.ownedTickets)

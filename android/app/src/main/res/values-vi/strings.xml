@@ -110,10 +110,10 @@
     <string name="detail_sold_out">Đã bán hết</string>
     <string name="detail_about">Giới thiệu</string>
     <string name="detail_rules_title">Luật mua vé công bằng</string>
-    <plurals name="detail_rule_named_title">
-        <item quantity="other">Mỗi tài khoản %1$d vé, vé ghi danh</item>
+    <plurals name="detail_rule_limit_title">
+        <item quantity="other">Mỗi tài khoản tối đa %1$d vé</item>
     </plurals>
-    <string name="detail_rule_named_body">Tài khoản đã xác minh số điện thoại. Tên trên vé theo CCCD, kiểm tra tại cổng.</string>
+    <string name="detail_rule_limit_body">Tài khoản đã xác minh số điện thoại. Vé bạn đã mua được tính vào giới hạn.</string>
     <string name="detail_rule_draw_title">Bốc thăm, không phải ai nhanh tay</string>
     <string name="detail_rule_draw_body">Sự kiện đông người mua mở bán qua phòng chờ ảo. Ai vào phòng chờ trước giờ mở bán đều được xếp thứ tự ngẫu nhiên lúc mở bán. Vào sớm không được ưu tiên.</string>
     <string name="detail_rule_resale_title">Nhượng lại đúng giá gốc</string>
@@ -193,18 +193,11 @@
     <string name="checkout_tickets_partial">%1$d/%2$d vé</string>
     <string name="checkout_account_title">Tài khoản đã xác minh</string>
     <string name="checkout_account_body">SĐT •••• 123 · sự kiện này: %1$d/%2$d vé</string>
-    <string name="checkout_named_title">Vé ghi danh</string>
-    <string name="checkout_name_hint">Họ tên theo CCCD *</string>
-    <string name="checkout_name_helper">Không đổi tên sau khi mua. Nhân viên kiểm tra CCCD tại cổng.</string>
-    <string name="checkout_email_hint">Email nhận vé *</string>
-    <string name="checkout_email_helper">Vé QR gửi tới email này (mô phỏng)</string>
     <string name="checkout_method_title">Phương thức thanh toán</string>
     <string name="checkout_method_card">Thẻ ngân hàng · thẻ thử nghiệm sandbox</string>
     <string name="checkout_method_wallet">Ví điện tử · sandbox</string>
     <string name="checkout_method_qr">Chuyển khoản QR · sandbox</string>
-    <string name="checkout_agree">Tôi đồng ý: vé ghi danh, chỉ nhượng lại qua kênh chính thức với giá gốc</string>
-    <string name="checkout_error_name">Vui lòng nhập họ tên theo CCCD</string>
-    <string name="checkout_error_email">Email chưa hợp lệ</string>
+    <string name="checkout_agree">Tôi đồng ý: vé chỉ được nhượng lại qua kênh chính thức với giá gốc</string>
     <string name="checkout_error_agree">Vui lòng đồng ý điều khoản</string>
     <plurals name="checkout_bottom_count">
         <item quantity="other">%1$d vé · đã gồm phí</item>

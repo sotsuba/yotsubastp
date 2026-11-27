@@ -7,19 +7,19 @@ import org.junit.Test
 
 class BookingCodecTest {
     @Test
-    fun `bookings survive encode and decode, names with quotes and accents included`() {
+    fun `bookings survive encode and decode`() {
         val bookings = listOf(
-            Booking("B1", "ev-a", "Nguyễn Văn \"A\" | x", listOf("104-1-5", "104-1-6")),
-            Booking("B2", "ev-b", "", listOf("FL-A-2-1")),
+            Booking("B1", "ev-a", listOf("104-1-5", "104-1-6")),
+            Booking("B2", "ev-b", listOf("FL-A-2-1")),
         )
         assertEquals(bookings, BookingCodec.decode(BookingCodec.encode(bookings)))
     }
 
     @Test
-    fun `nothing stored or broken data gives no bookings, a broken entry is skipped`() {
+    fun `nothing stored or broken data gives no bookings, a broken entry is skipped, an old holder name is ignored`() {
         assertTrue(BookingCodec.decode(null).isEmpty())
         assertTrue(BookingCodec.decode("not json").isEmpty())
         val text = """[{"id":"B1","eventId":"ev","holderName":"A","seatIds":["104-1-1"]},{"id":"","eventId":"ev","seatIds":["x"]},{"id":"B3","eventId":"ev","seatIds":[]},7]"""
-        assertEquals(listOf(Booking("B1", "ev", "A", listOf("104-1-1"))), BookingCodec.decode(text))
+        assertEquals(listOf(Booking("B1", "ev", listOf("104-1-1"))), BookingCodec.decode(text))
     }
 }

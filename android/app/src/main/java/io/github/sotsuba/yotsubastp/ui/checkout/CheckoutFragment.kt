@@ -18,7 +18,6 @@ import androidx.core.view.doOnAttach
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.NestedScrollView
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -29,7 +28,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.textfield.TextInputLayout
 import io.github.sotsuba.yotsubastp.R
 import io.github.sotsuba.yotsubastp.booking.Booking
 import io.github.sotsuba.yotsubastp.booking.FormError
@@ -54,7 +52,7 @@ import java.util.Locale
 /**
  * Hold + checkout (prototype "checkout"): the seats are held for the catalog's hold time with no extension; a banner
  * counts down (warning color in the last minute); at zero the seats go back and a dialog returns to the map. Back
- * gives the seats back too. Order summary with the price breakdown, the named-ticket form and a sandbox payment: Pay
+ * gives the seats back too. Order summary with the price breakdown, the payment method (sandbox) and consent: Pay
  * is idempotent (one booking per checkout however often it is tapped); after it the stack is cleared to the map and the
  * tickets open over it.
  */
@@ -118,7 +116,6 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
         val owned = BookingRepository.bookings(requireContext()).filter { it.eventId == route.eventId }.sumOf { it.seatIds.size }
         view.findViewById<TextView>(R.id.checkoutAccount).text =
             getString(R.string.checkout_account_body, owned + seats.size, data.purchaseLimit)
-        ViewCompat.setAccessibilityHeading(view.findViewById(R.id.checkoutNamedTitle), true)
         ViewCompat.setAccessibilityHeading(view.findViewById(R.id.checkoutPayTitle), true)
 
         bindForm(view)
@@ -154,12 +151,6 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
 
     private fun bindForm(view: View) {
         val form = viewModel.ui.value.form
-        val name = view.findViewById<TextView>(R.id.checkoutName)
-        val email = view.findViewById<TextView>(R.id.checkoutEmail)
-        if (name.text.toString() != form.name) name.text = form.name
-        if (email.text.toString() != form.email) email.text = form.email
-        name.doAfterTextChanged { viewModel.setName(it?.toString().orEmpty()) }
-        email.doAfterTextChanged { viewModel.setEmail(it?.toString().orEmpty()) }
         val methods = view.findViewById<RadioGroup>(R.id.checkoutMethods)
         methods.check(METHOD_IDS.getValue(form.method))
         methods.setOnCheckedChangeListener { _, id ->
@@ -172,15 +163,11 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
     }
 
     private fun renderForm(view: View, ui: CheckoutUi) {
-        val nameLayout = view.findViewById<TextInputLayout>(R.id.checkoutNameLayout)
-        val emailLayout = view.findViewById<TextInputLayout>(R.id.checkoutEmailLayout)
-        nameLayout.error = if (FormError.NAME_MISSING in ui.shownErrors) getString(R.string.checkout_error_name) else null
-        emailLayout.error = if (FormError.EMAIL_INVALID in ui.shownErrors) getString(R.string.checkout_error_email) else null
         view.findViewById<View>(R.id.checkoutAgreeError).isVisible = FormError.NOT_AGREED in ui.shownErrors
         val pay = view.findViewById<Button>(R.id.checkoutPay)
         pay.isEnabled = !ui.paying
         pay.setText(if (ui.paying) R.string.checkout_paying else R.string.checkout_pay)
-        listOf(R.id.checkoutName, R.id.checkoutEmail, R.id.checkoutAgree, R.id.methodCard, R.id.methodWallet, R.id.methodQr)
+        listOf(R.id.checkoutAgree, R.id.methodCard, R.id.methodWallet, R.id.methodQr)
             .forEach { view.findViewById<View>(it).isEnabled = !ui.paying }
     }
 
@@ -190,7 +177,7 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
                 Toast.makeText(requireContext(), R.string.checkout_pay_note, Toast.LENGTH_LONG).show()
                 viewLifecycleOwner.lifecycleScope.launch { finishPayment() }
             }
-            PayStart.INVALID -> scrollToFirstError(view)
+            PayStart.INVALID -> scrollToConsent(view)
             PayStart.ALREADY, PayStart.CLOSED -> Unit
         }
     }
@@ -205,17 +192,11 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
         }
     }
 
-    private fun scrollToFirstError(view: View) {
-        val errors = viewModel.ui.value.shownErrors
-        val target = when {
-            FormError.NAME_MISSING in errors -> R.id.checkoutNameLayout
-            FormError.EMAIL_INVALID in errors -> R.id.checkoutEmailLayout
-            else -> R.id.checkoutAgree
-        }
+    /** The only thing Pay can miss is the consent: bring it into view, with its error under it. */
+    private fun scrollToConsent(view: View) {
         val scroll = view.findViewById<NestedScrollView>(R.id.checkoutScroll)
-        val child = view.findViewById<View>(target)
-        scroll.post { scroll.smoothScrollTo(0, (child.top - SCROLL_MARGIN_PX).coerceAtLeast(0)) }
-        if (target != R.id.checkoutAgree) view.findViewById<View>(if (target == R.id.checkoutNameLayout) R.id.checkoutName else R.id.checkoutEmail).requestFocus()
+        val agree = view.findViewById<View>(R.id.checkoutAgree)
+        scroll.post { scroll.smoothScrollTo(0, (agree.top - SCROLL_MARGIN_PX).coerceAtLeast(0)) }
     }
 
     private fun bindRow(view: View, id: Int, label: String, value: String) {
@@ -255,9 +236,8 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
         val bottomBarPadding = bottomBar.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
-            bottomBar.updatePadding(bottom = bottomBarPadding + maxOf(bars.bottom, ime.bottom))
+            bottomBar.updatePadding(bottom = bottomBarPadding + bars.bottom)
             insets
         }
         view.doOnAttach { it.requestApplyInsets() }
