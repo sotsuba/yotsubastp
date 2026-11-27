@@ -230,18 +230,49 @@ class StadiumViewModelTest {
         assertEquals(emptyList<String>(), vm.applyOffers(offers)) // same offers: nothing changes
     }
 
-    @Test fun selectNearestPicksAFreeSeatWithinTheLimit() {
+    @Test fun severalSeatsLostInOneUpdateAreAllInTheNoticeAndNothingIsPickedForTheUser() {
         val vm = vm()
+        val (a, b, c) = vm.freeSeats()
+        listOf(a, b, c).forEach { vm.toggle(it) }
+        val offers = vm.uiState.value.offers.toMutableMap()
+        offers[a] = offers.getValue(a).copy(status = SeatStatus.LOCKED)
+        offers[b] = offers.getValue(b).copy(status = SeatStatus.LOCKED)
+        assertEquals(listOf(a, b), vm.applyOffers(offers).sorted())
+        val state = vm.uiState.value
+        assertEquals(setOf(c), state.selectedIds) // no silent swap
+        assertEquals(listOf(a, b), state.lostSeats.map { it.seatId }.sorted())
+        val suggestions = state.lostSeats.mapNotNull { it.suggestion }
+        assertEquals(2, suggestions.toSet().size) // two different seats offered
+        assertTrue(suggestions.none { it == c || it == a || it == b })
+    }
+
+    @Test fun pickInsteadSelectsTheSuggestionAndDismissClearsTheNotice() {
+        val vm = vm()
+        val (a, b) = vm.freeSeats()
+        vm.toggle(a)
+        vm.toggle(b)
+        vm.applyOffers(vm.uiState.value.offers.toMutableMap().also { it[a] = it.getValue(a).copy(status = SeatStatus.LOCKED); it[b] = it.getValue(b).copy(status = SeatStatus.LOCKED) })
+        val first = vm.uiState.value.lostSeats.first { it.seatId == a }
+        assertNull(vm.pickInstead(a))
+        assertEquals(setOf(first.suggestion), vm.uiState.value.selectedIds)
+        assertEquals(listOf(b), vm.uiState.value.lostIds)
+        vm.dismissLost()
+        assertTrue(vm.uiState.value.lostSeats.isEmpty())
+    }
+
+    @Test fun lostNoticeSurvivesRecreation() {
+        val saved = SavedStateHandle()
+        val vm = vm(saved)
         val a = vm.freeSeats().first()
-        val pick = vm.selectNearest(a)
-        assertTrue(pick != null && pick != a && pick in vm.uiState.value.selectedIds)
-        assertEquals(SeatStatus.AVAILABLE, vm.uiState.value.statusOf(pick!!))
+        vm.toggle(a)
+        vm.applyOffers(vm.uiState.value.offers.toMutableMap().also { it[a] = it.getValue(a).copy(status = SeatStatus.LOCKED) })
+        assertEquals(listOf(a), vm(saved).uiState.value.lostIds)
     }
 
     @Test fun holdIsRefusedBeyondWhatTheAccountMayStillBuy() {
         val vm = vm() // featured event: limit 4
-        vm.freeSeats().take(4).forEach { vm.toggle(it) }
-        assertEquals(HoldRequest.Refused(owned = 1, allowed = 3), vm.requestHold(ownedTickets = 1, hot = false, random = fixed(0.99)))
+        val seats = vm.freeSeats().take(4).onEach { vm.toggle(it) }
+        assertEquals(HoldRequest.Refused(owned = 1, allowed = 3), vm.hold(seats, owned = 1, random = fixed(0.99)))
         assertEquals(4, vm.uiState.value.selectedIds.size) // nothing changed
     }
 
@@ -249,19 +280,96 @@ class StadiumViewModelTest {
         val vm = vm()
         val seats = vm.freeSeats().take(2)
         seats.forEach { vm.toggle(it) }
-        val done = vm.requestHold(ownedTickets = 0, hot = false, random = fixed(0.99)) as HoldRequest.Done
+        val done = vm.hold(seats, random = fixed(0.99)) as HoldRequest.Done
         assertEquals(seats.toSet(), done.result.held.toSet())
-        assertTrue(vm.uiState.value.selectedIds.isEmpty())
+        assertEquals(2, done.requested)
+        val state = vm.uiState.value
+        assertTrue(state.selectedIds.isEmpty() && state.lostIds.isEmpty() && state.pendingHold == null)
     }
 
-    @Test fun whenEverySeatIsLostTheNearestFreeSeatsAreSelectedInstead() {
+    @Test fun whenEverySeatIsLostTheNoticeOffersNearbySeatsButSelectsNone() {
         val vm = vm()
         val seats = vm.freeSeats().take(2)
         seats.forEach { vm.toggle(it) }
-        val done = vm.requestHold(ownedTickets = 0, hot = true, random = fixed(0.0)) as HoldRequest.Done
+        val done = vm.hold(seats, hot = true, random = fixed(0.0)) as HoldRequest.Done
         assertTrue(done.result.held.isEmpty())
-        assertEquals(seats.toSet(), done.result.lost.map { it.seatId }.toSet())
-        assertEquals(done.suggested.toSet(), vm.uiState.value.selectedIds)
-        assertTrue(done.suggested.none { it in seats })
+        val state = vm.uiState.value
+        assertTrue(state.selectedIds.isEmpty())
+        assertEquals(seats.toSet(), state.lostSeats.map { it.seatId }.toSet())
+        assertTrue(state.lostSeats.all { it.suggestion != null && it.suggestion !in seats })
+        assertNull(state.pendingHold)
+    }
+
+    @Test fun aPartialHoldWaitsForTheUserToContinue() {
+        val vm = vm()
+        val seats = vm.freeSeats().take(4)
+        seats.forEach { vm.toggle(it) }
+        vm.hold(seats, random = sequence(0.99, 0.0, 0.99, 0.99), expiresAt = 42) // the second seat loses
+        val pending = vm.uiState.value.pendingHold!!
+        assertEquals(listOf(seats[0], seats[2], seats[3]), pending.held)
+        assertEquals(listOf(seats[1]), pending.lost)
+        assertEquals(4, pending.requested)
+        assertEquals(42L, pending.expiresAtMs)
+        assertTrue(vm.uiState.value.lostIds.isEmpty()) // the dialog says it, not the notice
+        assertEquals(pending, vm.continueHold())
+        assertNull(vm.uiState.value.pendingHold)
+        assertTrue(vm.uiState.value.selectedIds.isEmpty())
+        assertNull(vm.continueHold()) // decided once
+    }
+
+    @Test fun goingBackFromAPartialHoldSelectsTheHeldSeatsAgainAndListsTheLostOne() {
+        val vm = vm()
+        val seats = vm.freeSeats().take(4)
+        seats.forEach { vm.toggle(it) }
+        vm.hold(seats, random = sequence(0.99, 0.0, 0.99, 0.99))
+        val pending = vm.abandonHold()!!
+        assertEquals(pending.held.toSet(), vm.uiState.value.selectedIds)
+        assertEquals(listOf(seats[1]), vm.uiState.value.lostIds)
+        assertNull(vm.uiState.value.pendingHold)
+    }
+
+    @Test fun pendingHoldSurvivesRecreation() {
+        val saved = SavedStateHandle()
+        val vm = vm(saved)
+        val seats = vm.freeSeats().take(2)
+        seats.forEach { vm.toggle(it) }
+        vm.hold(seats, random = sequence(0.99, 0.0), expiresAt = 7)
+        assertEquals(vm.uiState.value.pendingHold, vm(saved).uiState.value.pendingHold)
+    }
+
+    @Test fun whileHoldingNoSeatIsPickedOrHeldThatTheUserDidNotChoose() {
+        val vm = vm()
+        val (a, b, c) = vm.freeSeats()
+        vm.toggle(a)
+        vm.toggle(b)
+        val snapshot = listOf(a, b) // "Hold 2 seats" tapped
+        vm.toggle(b) // deselected while holding: not requested
+        vm.toggle(c) // selected while holding: stays selected, not held
+        val done = vm.hold(snapshot, random = fixed(0.99)) as HoldRequest.Done
+        assertEquals(listOf(a), done.result.held)
+        assertEquals(setOf(c), vm.uiState.value.selectedIds)
+    }
+
+    @Test fun aSeatTakenWhileHoldingIsLostAndReported() {
+        val vm = vm()
+        val (a, b) = vm.freeSeats()
+        vm.toggle(a)
+        vm.toggle(b)
+        val snapshot = listOf(a, b)
+        vm.applyOffers(vm.uiState.value.offers.toMutableMap().also { it[b] = it.getValue(b).copy(status = SeatStatus.LOCKED) })
+        val done = vm.hold(snapshot, random = fixed(0.99)) as HoldRequest.Done
+        assertEquals(listOf(a), done.result.held)
+        assertEquals(listOf(b), done.result.lost.map { it.seatId })
+        assertEquals(listOf(b), vm.uiState.value.pendingHold!!.lost)
+    }
+
+    private fun StadiumViewModel.hold(snapshot: List<String>, owned: Int = 0, hot: Boolean = false, random: kotlin.random.Random, expiresAt: Long = 0) =
+        requestHold(snapshot, owned, hot, random, expiresAt)
+
+    /** Random whose doubles follow [values] in order (one per seat requested). */
+    private fun sequence(vararg values: Double) = object : kotlin.random.Random() {
+        private var i = 0
+        override fun nextBits(bitCount: Int) = 0
+        override fun nextDouble() = values[i++]
     }
 }

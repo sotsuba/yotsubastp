@@ -15,6 +15,13 @@ data class Hold(val eventId: String, val seatIds: List<SeatId>, val expiresAtMs:
 /** A seat that lost the race, with the nearest free seat to try instead (null when the section has none left). */
 data class LostSeat(val seatId: SeatId, val suggestion: SeatId?)
 
+/**
+ * A partial hold waiting for the user's decision (T2.18.7): [held] are held until [expiresAtMs], [lost] went to another
+ * buyer first, out of [requested] seats asked for. The user continues to checkout with [held] or goes back to pick
+ * seats (the held ones are released and selected again).
+ */
+data class PendingHold(val held: List<SeatId>, val lost: List<SeatId>, val requested: Int, val expiresAtMs: Long)
+
 /** Outcome of one hold request: the seats now held for the account and the ones another buyer got first. */
 data class HoldResult(val held: List<SeatId>, val lost: List<LostSeat>)
 

@@ -92,7 +92,9 @@
         app:behavior_peekHeight="72dp"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
-        <!-- Collapsed sheet = this row: count + total, and the "Hold seats" CTA. -->
+        <include layout="@layout/view_lost_notice" />
+
+        <!-- Collapsed sheet = the lost-seat notice (when shown) + this row: count + total, and the "Hold seats" CTA. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="72dp"

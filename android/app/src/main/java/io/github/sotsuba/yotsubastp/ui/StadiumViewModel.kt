@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import io.github.sotsuba.yotsubastp.booking.HoldResult
 import io.github.sotsuba.yotsubastp.booking.HoldRules
+import io.github.sotsuba.yotsubastp.booking.PendingHold
 import io.github.sotsuba.yotsubastp.data.EventData
 import io.github.sotsuba.yotsubastp.model.SeatId
 import io.github.sotsuba.yotsubastp.model.SeatOffer
@@ -23,8 +24,11 @@ sealed interface HoldRequest {
     /** Nothing requested: the account already has [owned] tickets and may hold only [allowed] more. */
     data class Refused(val owned: Int, val allowed: Int) : HoldRequest
 
-    /** Request sent: [result] says what was held and lost; [suggested] are the nearby seats now selected instead. */
-    data class Done(val result: HoldResult, val suggested: List<SeatId>) : HoldRequest
+    /**
+     * Request sent: [result] says what was held and lost out of [requested] seats. Every seat held → checkout; none →
+     * the lost seats are in the notice ([UiState.lostSeats]); some → [UiState.pendingHold] waits for the user.
+     */
+    data class Done(val result: HoldResult, val requested: Int) : HoldRequest
 }
 
 class StadiumViewModel(
@@ -37,7 +41,10 @@ class StadiumViewModel(
     val baseOffers: Map<SeatId, SeatOffer> = data.offers
 
     private val _uiState = MutableStateFlow(
-        UiState(layout, data.offers, restoreSelection(layout), restoreFilter(), data.purchaseLimit, saved[KEY_LAST_TAPPED]),
+        UiState(
+            layout, data.offers, restoreSelection(layout), restoreFilter(), data.purchaseLimit, saved[KEY_LAST_TAPPED],
+            lostIds = saved.get<ArrayList<SeatId>>(KEY_LOST).orEmpty(), pendingHold = restorePendingHold(),
+        ),
     )
     val uiState: StateFlow<UiState> = _uiState
 
@@ -56,43 +63,84 @@ class StadiumViewModel(
 
     /**
      * New live inventory. Selected seats that are no longer AVAILABLE (another buyer took them) leave the selection,
-     * so the sheet never lists a seat that cannot be bought (R11); they are returned so the screen can say so.
+     * so the sheet never lists a seat that cannot be bought (R11). They join the lost-seat notice, all of them, and are
+     * returned so the screen can flash them. Nothing is selected in their place: the notice offers a nearby seat.
      */
     fun applyOffers(offers: Map<SeatId, SeatOffer>): List<SeatId> {
         val state = _uiState.value
         if (offers == state.offers) return emptyList()
         val dropped = state.selectedIds.filter { offers[it]?.status != SeatStatus.AVAILABLE }
-        setState(state.copy(offers = offers, selectedIds = state.selectedIds - dropped.toSet()))
+        setState(state.copy(offers = offers, selectedIds = state.selectedIds - dropped.toSet(), lostIds = (state.lostIds + dropped).distinct()))
         return dropped
     }
 
-    /** Selects the nearest free seat to [lostSeat] if the purchase limit allows; returns it, or null. */
-    fun selectNearest(lostSeat: SeatId): SeatId? {
+    /** "Pick X instead" on the notice: selects the suggestion for [lostSeat] (if the limit allows) and drops it from the notice. */
+    fun pickInstead(lostSeat: SeatId): Rejection? {
         val state = _uiState.value
-        if (state.selectedIds.size >= state.purchaseLimit) return null
-        val seat = HoldRules.nearestFree(lostSeat, state.offers, state.selectedIds) ?: return null
-        setState(state.copy(selectedIds = state.selectedIds + seat, lastTappedId = seat))
-        return seat
+        val suggestion = state.lostSeats.firstOrNull { it.seatId == lostSeat }?.suggestion ?: return Rejection.UNKNOWN_SEAT
+        SeatSelection.rejection(state.statuses, suggestion, state.selectedIds, state.purchaseLimit)?.let { return it }
+        setState(state.copy(selectedIds = state.selectedIds + suggestion, lastTappedId = suggestion, lostIds = state.lostIds - lostSeat))
+        saved[KEY_LAST_TAPPED] = suggestion
+        return null
+    }
+
+    fun dismissLost() {
+        val state = _uiState.value
+        if (state.lostIds.isNotEmpty()) setState(state.copy(lostIds = emptyList()))
     }
 
     /**
-     * "Hold seats": requests the selected seats from the simulated server (partial holds, [HoldRules.request]).
-     * Refused when the selection exceeds what the account may still buy ([ownedTickets] count against the limit).
-     * Held and lost seats leave the selection; if nothing was held, the nearest free seats are selected instead.
+     * "Hold seats" (partial holds, [HoldRules.request]) for [snapshot], the seats selected when the button was tapped;
+     * a seat deselected meanwhile is not requested, one taken meanwhile is requested and lost. Refused when that is more
+     * than the account may still buy ([ownedTickets] count against the limit). Requested seats leave the selection and
+     * the notice now shows this hold's losses only. A partial result waits in [UiState.pendingHold] (held until
+     * [expiresAtMs]) for [continueHold] or [abandonHold].
      */
-    fun requestHold(ownedTickets: Int, hot: Boolean, random: Random): HoldRequest {
+    fun requestHold(snapshot: List<SeatId>, ownedTickets: Int, hot: Boolean, random: Random, expiresAtMs: Long): HoldRequest {
         val state = _uiState.value
+        val requested = snapshot.filter { it in state.selectedIds || it in state.lostIds }
         val allowed = HoldRules.seatsAllowed(state.purchaseLimit, ownedTickets)
-        if (state.selectedIds.isEmpty() || state.selectedIds.size > allowed) return HoldRequest.Refused(ownedTickets, allowed)
-        val requested = state.selectedSeats.map { it.id } // layout order
+        if (requested.isEmpty() || requested.size > allowed) return HoldRequest.Refused(ownedTickets, allowed)
         val result = HoldRules.request(requested, state.offers, hot, random)
-        val suggested = if (result.held.isEmpty()) result.lost.mapNotNull { it.suggestion }.take(allowed) else emptyList()
-        setState(state.copy(selectedIds = suggested.toSet(), lastTappedId = suggested.firstOrNull()))
-        return HoldRequest.Done(result, suggested)
+        val lost = result.lost.map { it.seatId }
+        val partial = result.held.isNotEmpty() && lost.isNotEmpty()
+        setState(
+            state.copy(
+                selectedIds = state.selectedIds - requested.toSet(),
+                lostIds = if (result.held.isEmpty()) lost else emptyList(),
+                pendingHold = if (partial) PendingHold(result.held, lost, requested.size, expiresAtMs) else null,
+            ),
+        )
+        return HoldRequest.Done(result, requested.size)
+    }
+
+    /** "Continue with N": the pending hold goes to checkout as it is. */
+    fun continueHold(): PendingHold? {
+        val state = _uiState.value
+        val pending = state.pendingHold ?: return null
+        setState(state.copy(pendingHold = null))
+        return pending
+    }
+
+    /**
+     * "Back to pick seats": the held seats are selected again (release them in the inventory first, so they are
+     * on sale) and the lost ones go to the notice with their suggestions.
+     */
+    fun abandonHold(): PendingHold? {
+        val state = _uiState.value
+        val pending = state.pendingHold ?: return null
+        setState(state.copy(selectedIds = state.selectedIds + pending.held, lostIds = pending.lost, pendingHold = null))
+        return pending
     }
 
     private fun setState(state: UiState) {
         saved[KEY_SELECTED] = ArrayList(state.selectedIds)
+        saved[KEY_LOST] = ArrayList(state.lostIds)
+        val pending = state.pendingHold
+        saved[KEY_PENDING_HELD] = pending?.let { ArrayList(it.held) }
+        saved[KEY_PENDING_LOST] = pending?.let { ArrayList(it.lost) }
+        saved[KEY_PENDING_REQUESTED] = pending?.requested
+        saved[KEY_PENDING_EXPIRES] = pending?.expiresAtMs
         _uiState.value = state
     }
 
@@ -136,8 +184,21 @@ class StadiumViewModel(
         return saved.get<ArrayList<SeatId>>(KEY_SELECTED).orEmpty().filter { it in known && baseOffers[it]?.status == SeatStatus.AVAILABLE }.toSet()
     }
 
+    private fun restorePendingHold(): PendingHold? {
+        val held = saved.get<ArrayList<SeatId>>(KEY_PENDING_HELD) ?: return null
+        val lost = saved.get<ArrayList<SeatId>>(KEY_PENDING_LOST) ?: return null
+        val requested = saved.get<Int>(KEY_PENDING_REQUESTED) ?: return null
+        val expires = saved.get<Long>(KEY_PENDING_EXPIRES) ?: return null
+        return PendingHold(held, lost, requested, expires)
+    }
+
     private companion object {
         const val KEY_SELECTED = "selected"
+        const val KEY_LOST = "lost"
+        const val KEY_PENDING_HELD = "pending_held"
+        const val KEY_PENDING_LOST = "pending_lost"
+        const val KEY_PENDING_REQUESTED = "pending_requested"
+        const val KEY_PENDING_EXPIRES = "pending_expires"
         const val KEY_HIDDEN_TYPES = "filter_hidden_types"
         const val KEY_PRICE_MIN = "filter_price_min"
         const val KEY_PRICE_MAX = "filter_price_max"
