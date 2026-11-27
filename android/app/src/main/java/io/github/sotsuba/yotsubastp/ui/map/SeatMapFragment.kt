@@ -2,6 +2,7 @@ package io.github.sotsuba.yotsubastp.ui.map
 
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -30,6 +31,7 @@ import com.google.android.material.slider.RangeSlider
 import io.github.sotsuba.yotsubastp.R
 import io.github.sotsuba.yotsubastp.booking.OtherBuyers
 import io.github.sotsuba.yotsubastp.booking.PendingHold
+import io.github.sotsuba.yotsubastp.booking.PriceBreakdown
 import io.github.sotsuba.yotsubastp.data.BookingRepository
 import io.github.sotsuba.yotsubastp.data.CatalogRepository
 import io.github.sotsuba.yotsubastp.data.EventData
@@ -46,12 +48,13 @@ import io.github.sotsuba.yotsubastp.selection.TapFeedback
 import io.github.sotsuba.yotsubastp.ui.Buzzer
 import io.github.sotsuba.yotsubastp.ui.HoldRequest
 import io.github.sotsuba.yotsubastp.ui.LegendBinder
-import io.github.sotsuba.yotsubastp.ui.SelectedSeatAdapter
 import io.github.sotsuba.yotsubastp.ui.StadiumViewModel
+import io.github.sotsuba.yotsubastp.ui.TicketCardAdapter
 import io.github.sotsuba.yotsubastp.ui.UiState
 import io.github.sotsuba.yotsubastp.ui.formatVnd
 import io.github.sotsuba.yotsubastp.ui.locale
 import io.github.sotsuba.yotsubastp.ui.navigation
+import java.text.NumberFormat
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -83,12 +86,13 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         val mapView = view.findViewById<StadiumMapView>(R.id.stadiumMap)
         val sheet = view.findViewById<View>(R.id.selectionSheet)
         val sheetBehavior = BottomSheetBehavior.from(sheet)
+        val totalBar = view.findViewById<View>(R.id.totalBar)
+        val sheetHeader = view.findViewById<View>(R.id.sheetHeader)
         val topOverlay = view.findViewById<View>(R.id.topOverlay)
         // Portrait: top bar + filter bar + legend overlay the top of the map. Landscape: they are a side panel next to it.
         val overlaysMap = resources.getBoolean(R.bool.controls_overlay_map)
         val filterBar: View? = view.findViewById(R.id.filterBar) // portrait only
         var statusBarTop = 0
-        val peekBase = sheetBehavior.peekHeight
         // No padding on the root: CoordinatorLayout would shift the sheet by it. Insets go to the overlay and the sheet.
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -97,10 +101,12 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
                 // filter bar background runs behind the status bar; the floating legend row keeps side insets
                 topOverlay.setPadding(bars.left, 0, bars.right, 0)
                 filterBar?.let { it.setPadding(it.paddingLeft, bars.top, it.paddingRight, it.paddingBottom) }
-                sheet.setPadding(bars.left, 0, bars.right, bars.bottom)
+                sheet.setPadding(bars.left, 0, bars.right, 0)
+                totalBar.setPadding(bars.left, 0, bars.right, bars.bottom)
             } else {
                 topOverlay.setPadding(bars.left, bars.top, 0, bars.bottom)
-                sheet.setPadding(0, 0, bars.right, bars.bottom)
+                sheet.setPadding(0, 0, bars.right, 0)
+                totalBar.setPadding(0, 0, bars.right, bars.bottom)
                 mapView.topInsetPx = bars.top.toFloat() // map starts right of the panel; only the status bar is inset
                 val margin = (CONTROLS_MARGIN_DP * resources.displayMetrics.density).toInt()
                 view.findViewById<View>(R.id.mapControls).updateLayoutParams<ViewGroup.MarginLayoutParams> {
@@ -110,16 +116,22 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
             }
             insets
         }
-        // Collapsed sheet = lost-seat notice (when shown) + summary row; the map fits above it.
+        // Collapsed sheet = handle + lost-seat notice (when shown), above the fixed total bar; the map fits above both.
+        // The sheet ends with a space as tall as the bar, so its last ticket can scroll above the bar.
         val lostNotice = view.findViewById<View>(R.id.lostNotice)
+        val totalBarSpace = view.findViewById<View>(R.id.totalBarSpace)
         fun updatePeek() {
-            val notice = if (lostNotice.isVisible) lostNotice.height + (lostNotice.layoutParams as ViewGroup.MarginLayoutParams).topMargin else 0
-            val peek = peekBase + notice
+            val bar = totalBar.height
+            if (bar == 0) return // not laid out yet
+            if (totalBarSpace.layoutParams.height != bar) totalBarSpace.updateLayoutParams { height = bar }
+            val peek = sheetHeader.top + bar
             if (sheetBehavior.peekHeight != peek) sheetBehavior.peekHeight = peek
             mapView.bottomInsetPx = peek.toFloat()
         }
         updatePeek()
-        lostNotice.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updatePeek() }
+        // The header moves when the notice shows or hides; the bar changes with the navigation-bar inset.
+        sheetHeader.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updatePeek() }
+        totalBar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updatePeek() }
         view.doOnAttach { it.requestApplyInsets() } // a view re-created on back from another screen needs insets again
 
         bindTopBar(view)
@@ -139,8 +151,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         view.findViewById<View>(R.id.zoomIn).setOnClickListener { mapView.zoomBy(ZOOM_STEP) }
         view.findViewById<View>(R.id.zoomOut).setOnClickListener { mapView.zoomBy(1f / ZOOM_STEP) }
         val formatVnd = { amount: Int -> formatVnd(amount) }
-        val summary = view.findViewById<TextView>(R.id.sheetSummary)
-        val sheetEmpty = view.findViewById<View>(R.id.sheetEmpty)
+        val renderTotals = bindTotals(view)
         val holdSeats = view.findViewById<Button>(R.id.holdSeats)
         var holding = false
         fun renderHoldButton(state: UiState) {
@@ -169,7 +180,6 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         val lostText = view.findViewById<TextView>(R.id.lostText)
         val lostPick = view.findViewById<Button>(R.id.lostPick)
         view.findViewById<View>(R.id.lostDismiss).setOnClickListener { viewModel.dismissLost() }
-        val selectionChip = view.findViewById<TextView>(R.id.selectionChip)
         val priceRow = view.findViewById<View>(R.id.priceRow)
         val priceLabel = view.findViewById<TextView>(R.id.priceLabel)
         val priceSlider = view.findViewById<RangeSlider>(R.id.priceSlider)
@@ -193,7 +203,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
             }
         }
         renderPrice(viewModel.uiState.value) // before the first draw: the slider must have a valid range
-        val adapter = SelectedSeatAdapter(
+        val adapter = TicketCardAdapter(
             onRemove = { viewModel.toggle(it) },
             onLocate = { id ->
                 // collapse first: the map's visible area ends at the collapsed sheet (bottomInsetPx)
@@ -231,13 +241,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
                     renderLostNotice(state, lostNotice, lostText, lostPick)
                     lostNotice.post { updatePeek() } // after layout: a GONE notice fires no layout change
                     renderPendingHold(state.pendingHold)
-                    val focused = state.focusedSeat
-                    selectionChip.isVisible = focused != null
-                    if (focused != null) selectionChip.text = getString(R.string.selection_chip, focused.section, focused.row, focused.number)
-                    summary.text = resources.getQuantityString(
-                        R.plurals.sheet_summary, state.selectedSeats.size, state.selectedSeats.size, formatVnd(state.totalVnd),
-                    )
-                    sheetEmpty.isVisible = state.selectedSeats.isEmpty()
+                    renderTotals(state)
                     adapter.submitList(state.selectedSeats)
                     emptyState.isVisible = state.matchCount == 0
                 }
@@ -245,6 +249,43 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         }
         bindLiveInventory(mapView)
         bindOwnedTickets()
+    }
+
+    /**
+     * Total bar and the expanded sheet's header and breakdown. The total includes the service fee (rate from the
+     * catalog, rounded like checkout), so the amount here is the amount paid.
+     */
+    private fun bindTotals(view: View): (UiState) -> Unit {
+        val caption = view.findViewById<TextView>(R.id.totalCaption)
+        val amount = view.findViewById<TextView>(R.id.totalAmount)
+        val badge = view.findViewById<TextView>(R.id.sheetCountBadge)
+        val empty = view.findViewById<View>(R.id.sheetEmpty)
+        val breakdown = view.findViewById<View>(R.id.sheetBreakdown)
+        val subtotalRow = view.findViewById<View>(R.id.subtotalRow)
+        val feeRow = view.findViewById<View>(R.id.feeRow)
+        val subtotalLabel = subtotalRow.findViewById<TextView>(R.id.rowLabel)
+        val subtotalValue = subtotalRow.findViewById<TextView>(R.id.rowValue)
+        val feeValue = feeRow.findViewById<TextView>(R.id.rowValue)
+        val feeRate = CatalogRepository.get(requireContext()).serviceFeeRate
+        feeRow.findViewById<TextView>(R.id.rowLabel).text =
+            getString(R.string.breakdown_fee, NumberFormat.getPercentInstance(locale()).format(feeRate.toDouble()))
+        return { state ->
+            val count = state.selectedSeats.size
+            val prices = PriceBreakdown.of(state.selectedSeats.map { it.priceVnd }, feeRate)
+            caption.text = when {
+                count > 0 -> getString(R.string.total_caption, count, state.seatsAllowed)
+                state.seatsAllowed == 0 -> getString(R.string.total_caption_none)
+                else -> resources.getQuantityString(R.plurals.total_caption_empty, state.seatsAllowed, state.seatsAllowed)
+            }
+            amount.text = if (count > 0) formatVnd(prices.totalVnd) else getString(R.string.total_amount_empty)
+            amount.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (count > 0) TOTAL_SP else TOTAL_EMPTY_SP)
+            badge.text = getString(R.string.sheet_count_badge, count, state.seatsAllowed)
+            empty.isVisible = count == 0
+            breakdown.isVisible = count > 0
+            subtotalLabel.text = resources.getQuantityString(R.plurals.breakdown_subtotal, count, count)
+            subtotalValue.text = formatVnd(prices.subtotalVnd)
+            feeValue.text = formatVnd(prices.feeVnd)
+        }
     }
 
     /** Tickets already bought for this event count against its limit, on the map too (selection and hold). */
@@ -435,6 +476,8 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         private const val ARG_EVENT_ID = "event_id"
         private const val KEY_LEGEND_EXPANDED = "legend_expanded"
         private const val SHEET_MAX_FRACTION = 0.6f
+        private const val TOTAL_SP = 22f
+        private const val TOTAL_EMPTY_SP = 18f
         private const val ZOOM_STEP = 1.5f
         private const val CONTROLS_MARGIN_DP = 8f
         private const val HOLD_LATENCY_MIN_MS = 450L // simulated server round trip (prototype)

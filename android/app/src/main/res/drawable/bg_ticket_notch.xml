@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notch at the ends of a ticket's tear line, in the sheet's colour (the ticket sits on the sheet). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/surface_sheet_solid" />
+</shape>

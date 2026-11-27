@@ -54,7 +54,7 @@ object VenueLayoutBuilder {
 
     private fun SectionTier.zoneId() = name.lowercase()
 
-    // Fallback names; the UI shows localized names by zone id (SelectedSeatAdapter).
+    // Fallback names; the UI shows localized names by zone id (TicketCardAdapter, PassFragment).
     private fun SectionTier.zoneName() = when (this) {
         SectionTier.FLOOR -> "Floor"
         SectionTier.LOWER -> "Lower"
