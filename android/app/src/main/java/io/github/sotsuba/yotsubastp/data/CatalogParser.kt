@@ -10,6 +10,7 @@ import io.github.sotsuba.yotsubastp.model.Listing
 import io.github.sotsuba.yotsubastp.model.Section
 import io.github.sotsuba.yotsubastp.model.SectionTier
 import io.github.sotsuba.yotsubastp.model.Stage
+import io.github.sotsuba.yotsubastp.model.StageKind
 import io.github.sotsuba.yotsubastp.model.TicketType
 import io.github.sotsuba.yotsubastp.model.Venue
 import io.github.sotsuba.yotsubastp.model.WorldPoint
@@ -56,7 +57,11 @@ object CatalogParser {
             stage = o.optJSONObject("stage")?.let {
                 val sx = it.getDouble("x").toFloat()
                 val sy = it.getDouble("y").toFloat()
-                Stage(WorldRect(sx, sy, sx + it.getDouble("w").toFloat(), sy + it.getDouble("h").toFloat()), it.getString("label"))
+                Stage(
+                    WorldRect(sx, sy, sx + it.getDouble("w").toFloat(), sy + it.getDouble("h").toFloat()),
+                    it.getString("label"),
+                    StageKind.valueOf(it.optString("kind", "stage").uppercase()),
+                )
             },
             bounds = WorldRect(x, y, x + bounds.getDouble(2).toFloat(), y + bounds.getDouble(3).toFloat()),
             sections = o.getJSONArray("sections").objects().map(::section),

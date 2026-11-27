@@ -56,7 +56,13 @@ object Tickets {
     /** Nearest gate by angle around the venue center (prototype gateFor). Null for a venue without gates. */
     fun gateFor(venue: Venue, section: Section): Gate? {
         val angle = sectionAngle(venue, section)
-        return venue.gates.minByOrNull { abs(it.angleDeg - angle) }
+        return venue.gates.minByOrNull { angleBetween(it.angleDeg, angle) }
+    }
+
+    /** Distance in degrees around the circle (0..180), so 315 and -45 are the same direction in a venue in the round. */
+    private fun angleBetween(a: Float, b: Float): Float {
+        val d = abs(a - b) % 360f
+        return if (d > 180f) 360f - d else d
     }
 
     /** Catalog angle convention: 0 = down from the center, + toward +x. Grid sections use their top-middle + 40 (prototype). */

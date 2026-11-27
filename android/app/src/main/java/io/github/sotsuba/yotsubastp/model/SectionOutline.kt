@@ -26,7 +26,10 @@ data class LayoutSection(
     val labelAt: WorldPoint,
 )
 
-data class Stage(val rect: WorldRect, val label: String)
+/** What sits in the middle of the venue: a performance stage, or a sports court (drawn with its markings). */
+enum class StageKind { STAGE, COURT }
+
+data class Stage(val rect: WorldRect, val label: String, val kind: StageKind = StageKind.STAGE)
 
 /** Entrance gate: [id] drawn at [center]. */
 data class LayoutGate(val id: String, val center: WorldPoint)

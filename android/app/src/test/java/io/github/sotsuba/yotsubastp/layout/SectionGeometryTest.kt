@@ -10,7 +10,7 @@ import org.junit.Test
 
 /** Expected values come from the prototype itself: its `V.seat/outline/labelPos` run in node over the same data.json. */
 class SectionGeometryTest {
-    private val venue = TestCatalog.catalog.venues.single()
+    private val venue = TestCatalog.catalog.venue("sky-arena")
     private fun section(id: String) = venue.sections.first { it.id == id }
     private val tol = 0.01f
 

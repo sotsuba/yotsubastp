@@ -12,17 +12,21 @@ import io.github.sotsuba.yotsubastp.model.SeatParts
 import io.github.sotsuba.yotsubastp.model.SeatShape
 import io.github.sotsuba.yotsubastp.model.SeatStatus
 import io.github.sotsuba.yotsubastp.model.StadiumLayout
+import io.github.sotsuba.yotsubastp.model.StageKind
 import io.github.sotsuba.yotsubastp.model.TicketType
 import io.github.sotsuba.yotsubastp.model.WorldRect
 import io.github.sotsuba.yotsubastp.ui.UiState
 import io.github.sotsuba.yotsubastp.viewport.Viewport
+import kotlin.math.asin
+import kotlin.math.sqrt
 
 /**
  * Draws only: paints, per-layout caches and the draw pass. Makes no decisions about selection or viewport.
  * [bindLayout] rebuilds caches (call when the layout changes); [bindState] rebuilds per-state paths (every render).
  * [draw] allocates nothing: paints are read once from resources, shapes are cached [Path]s / [RectF]s.
  *
- * Layout: section outlines (rounded rect or arc band) with labels, the stage and gates, then the seats.
+ * Layout: section outlines (rounded rect or arc band) with labels, the stage (or a court with its markings) and gates,
+ * then the seats.
  * "Bookable now?" is told by shape, fill and size, never by color alone (readable in grayscale / by color-blind users):
  * bookable = full-size filled circle (ticket-type color as a secondary cue); bookable but out of the filter = hollow
  * ring; selected = light fill + white outline (+ check when zoomed); booked = small dot; locked = hollow square
@@ -61,6 +65,8 @@ class MapRenderer(private val context: Context) {
         textSize = STAGE_TEXT_SIZE
         letterSpacing = STAGE_LETTER_SPACING
     }
+    private val courtPaint = fillPaint(R.color.map_court)
+    private val courtLinePaint = strokePaint(R.color.map_court_line)
     private val gateFillPaint = fillPaint(R.color.map_gate_fill)
     private val gateStrokePaint = strokePaint(R.color.map_gate_stroke)
     private val gateTextPaint = textPaint(R.color.map_gate_text, bold = true).apply { textSize = GATE_TEXT_SIZE }
@@ -116,6 +122,8 @@ class MapRenderer(private val context: Context) {
     private var stageRect: RectF? = null
     private var stageLabel = ""
     private var stageBaseline = 0f
+    private var court = false
+    private val courtLines = Path()
     private var gateRects: Array<RectF> = emptyArray()
     private var gateLabels: Array<String> = emptyArray()
     private var gateBaseline = 0f
@@ -231,7 +239,7 @@ class MapRenderer(private val context: Context) {
         val seatDp = seatWorldSize * vp.scale / density
         val labels = seatDp >= LABEL_MIN_SEAT_DP // level of detail
         drawSections(canvas, px)
-        drawStage(canvas)
+        drawStage(canvas, px)
         drawGates(canvas, px)
         val marks = seatDp >= MARK_MIN_SEAT_DP // level of detail: glyphs only when zoomed
         drawSeats(canvas, px, marks)
@@ -253,8 +261,14 @@ class MapRenderer(private val context: Context) {
         }
     }
 
-    private fun drawStage(canvas: Canvas) {
+    private fun drawStage(canvas: Canvas, px: Float) {
         val r = stageRect ?: return
+        if (court) {
+            canvas.drawRect(r, courtPaint)
+            courtLinePaint.strokeWidth = SECTION_STROKE_DP * px
+            canvas.drawPath(courtLines, courtLinePaint)
+            return
+        }
         canvas.drawRoundRect(r, STAGE_CORNER, STAGE_CORNER, stagePaint)
         canvas.drawText(stageLabel, r.centerX(), stageBaseline, stageTextPaint)
     }
@@ -382,11 +396,43 @@ class MapRenderer(private val context: Context) {
         stageRect = layout.stage?.rect?.toRectF()
         stageLabel = layout.stage?.label.orEmpty()
         stageBaseline = (stageRect?.centerY() ?: 0f) - (stageTextPaint.ascent() + stageTextPaint.descent()) / 2f
+        court = layout.stage?.kind == StageKind.COURT
+        courtLines.rewind()
+        stageRect?.takeIf { court }?.let(::buildCourtLines)
         gateRects = layout.gates.map {
             RectF(it.center.x - GATE_SIZE / 2, it.center.y - GATE_SIZE / 2, it.center.x + GATE_SIZE / 2, it.center.y + GATE_SIZE / 2)
         }.toTypedArray()
         gateLabels = layout.gates.map { it.id }.toTypedArray()
         gateBaseline = -(gateTextPaint.ascent() + gateTextPaint.descent()) / 2f
+    }
+
+    /** Basketball markings scaled from a 28 m × 15 m court: center line and circle, keys, three-point lines, rims. */
+    private fun buildCourtLines(r: RectF) {
+        val m = minOf(r.width() / COURT_LENGTH_M, r.height() / COURT_WIDTH_M) // world units per meter
+        val cx = r.centerX()
+        val cy = r.centerY()
+        courtLines.addRect(r, Path.Direction.CW)
+        courtLines.moveTo(cx, r.top)
+        courtLines.lineTo(cx, r.bottom)
+        courtLines.addCircle(cx, cy, CENTER_CIRCLE_M * m, Path.Direction.CW)
+        for (side in intArrayOf(1, -1)) { // 1 = left basket, -1 = right basket
+            val baseline = if (side == 1) r.left else r.right
+            val keyEnd = baseline + side * KEY_DEPTH_M * m
+            scratch.set(minOf(baseline, keyEnd), cy - KEY_HALF_WIDTH_M * m, maxOf(baseline, keyEnd), cy + KEY_HALF_WIDTH_M * m)
+            courtLines.addRect(scratch, Path.Direction.CW)
+            val rimX = baseline + side * RIM_FROM_BASELINE_M * m
+            courtLines.addCircle(rimX, cy, RIM_RADIUS_M * m, Path.Direction.CW)
+            val arc = THREE_POINT_M * m
+            val cornerY = THREE_POINT_CORNER_M * m
+            val sweep = Math.toDegrees(asin(THREE_POINT_CORNER_M / THREE_POINT_M).toDouble()).toFloat()
+            val cornerX = rimX + side * sqrt(arc * arc - cornerY * cornerY)
+            for (dy in floatArrayOf(-cornerY, cornerY)) { // straight corner lines from the baseline
+                courtLines.moveTo(baseline, cy + dy)
+                courtLines.lineTo(cornerX, cy + dy)
+            }
+            scratch.set(rimX - arc, cy - arc, rimX + arc, cy + arc)
+            if (side == 1) courtLines.addArc(scratch, -sweep, 2 * sweep) else courtLines.addArc(scratch, 180f - sweep, 2 * sweep)
+        }
     }
 
     private fun buildSeatLabels(layout: StadiumLayout) {
@@ -433,6 +479,15 @@ class MapRenderer(private val context: Context) {
         const val STAGE_TEXT_SIZE = 18f
         const val STAGE_LETTER_SPACING = 0.15f // em
         const val STAGE_CORNER = 10f
+        const val COURT_LENGTH_M = 28f // FIBA court, used only to scale the markings
+        const val COURT_WIDTH_M = 15f
+        const val CENTER_CIRCLE_M = 1.8f
+        const val KEY_DEPTH_M = 5.8f
+        const val KEY_HALF_WIDTH_M = 2.45f
+        const val RIM_FROM_BASELINE_M = 1.575f
+        const val RIM_RADIUS_M = 0.45f
+        const val THREE_POINT_M = 6.75f
+        const val THREE_POINT_CORNER_M = 6.6f // corner lines run this far from the court's long axis
         const val GATE_SIZE = 40f
         const val GATE_CORNER = 10f
         const val GATE_TEXT_SIZE = 22f

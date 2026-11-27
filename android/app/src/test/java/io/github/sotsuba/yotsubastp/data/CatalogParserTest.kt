@@ -13,7 +13,7 @@ class CatalogParserTest {
 
     @Test fun readsTopLevelCounts() {
         assertEquals(5, catalog.events.size)
-        assertEquals(1, catalog.venues.size)
+        assertEquals(2, catalog.venues.size)
         assertEquals(5, catalog.categories.size)
         assertEquals("VND", catalog.currency)
         assertEquals(5, catalog.holdMinutes)
@@ -21,7 +21,7 @@ class CatalogParserTest {
     }
 
     @Test fun venueHasGridAndArcSections() {
-        val venue = catalog.venues.single()
+        val venue = catalog.venue("sky-arena")
         assertEquals("sky-arena", venue.id)
         assertEquals(19, venue.sections.size)
         assertEquals(3, venue.sections.count { it is GridSection })
