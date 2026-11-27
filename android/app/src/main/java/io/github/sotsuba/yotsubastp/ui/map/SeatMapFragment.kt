@@ -1,8 +1,10 @@
 package io.github.sotsuba.yotsubastp.ui.map
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -23,15 +25,21 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.slider.RangeSlider
 import io.github.sotsuba.yotsubastp.R
+import io.github.sotsuba.yotsubastp.booking.HoldRules
+import io.github.sotsuba.yotsubastp.booking.OtherBuyers
+import io.github.sotsuba.yotsubastp.data.BookingRepository
 import io.github.sotsuba.yotsubastp.data.CatalogRepository
 import io.github.sotsuba.yotsubastp.data.EventData
 import io.github.sotsuba.yotsubastp.data.LastEventStore
+import io.github.sotsuba.yotsubastp.data.LiveInventory
 import io.github.sotsuba.yotsubastp.format.EventDateFormat
+import io.github.sotsuba.yotsubastp.model.SeatStatus
 import io.github.sotsuba.yotsubastp.nav.MapBack
 import io.github.sotsuba.yotsubastp.nav.NavRules
 import io.github.sotsuba.yotsubastp.nav.Route
 import io.github.sotsuba.yotsubastp.selection.PriceRange
 import io.github.sotsuba.yotsubastp.selection.Rejection
+import io.github.sotsuba.yotsubastp.ui.HoldRequest
 import io.github.sotsuba.yotsubastp.ui.LegendBinder
 import io.github.sotsuba.yotsubastp.ui.SelectedSeatAdapter
 import io.github.sotsuba.yotsubastp.ui.StadiumViewModel
@@ -39,7 +47,9 @@ import io.github.sotsuba.yotsubastp.ui.UiState
 import io.github.sotsuba.yotsubastp.ui.formatVnd
 import io.github.sotsuba.yotsubastp.ui.locale
 import io.github.sotsuba.yotsubastp.ui.navigation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 /** The hub: seat map of one event (argument), with filter, legend, map controls, selection sheet and the top bar. */
 class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
@@ -117,8 +127,23 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         val formatVnd = { amount: Int -> formatVnd(amount) }
         val summary = view.findViewById<TextView>(R.id.sheetSummary)
         val sheetEmpty = view.findViewById<View>(R.id.sheetEmpty)
-        val holdSeats = view.findViewById<View>(R.id.holdSeats)
-        holdSeats.setOnClickListener { toast(getString(R.string.hold_not_available)) }
+        val holdSeats = view.findViewById<Button>(R.id.holdSeats)
+        var holding = false
+        holdSeats.setOnClickListener {
+            if (holding) return@setOnClickListener
+            holding = true
+            holdSeats.isEnabled = false
+            holdSeats.setText(R.string.hold_holding)
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    requestHold(mapView)
+                } finally {
+                    holding = false
+                    holdSeats.setText(R.string.hold_seats)
+                    holdSeats.isEnabled = viewModel.uiState.value.selectedSeats.isNotEmpty()
+                }
+            }
+        }
         val selectionChip = view.findViewById<TextView>(R.id.selectionChip)
         val priceRow = view.findViewById<View>(R.id.priceRow)
         val priceLabel = view.findViewById<TextView>(R.id.priceLabel)
@@ -177,7 +202,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
                     clear.visibility = if (state.filter.isEmpty) View.INVISIBLE else View.VISIBLE // INVISIBLE keeps the bar height
                     legend.render(state.filter.hiddenTypes)
                     renderPrice(state)
-                    holdSeats.isEnabled = state.selectedSeats.isNotEmpty()
+                    holdSeats.isEnabled = state.selectedSeats.isNotEmpty() && !holding
                     val focused = state.focusedSeat
                     selectionChip.isVisible = focused != null
                     if (focused != null) selectionChip.text = getString(R.string.selection_chip, focused.section, focused.row, focused.number)
@@ -190,7 +215,83 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
                 }
             }
         }
+        bindLiveInventory(mapView)
     }
+
+    /**
+     * Seats change while the map is open: holds, purchases and, on hot events, other buyers (simulated, prototype
+     * `liveTick`). A selected seat another buyer takes leaves the selection; the nearest free seat is picked instead
+     * when the limit allows, the taken seat flashes and a message says what happened.
+     */
+    private fun bindLiveInventory(mapView: StadiumMapView) {
+        val event = CatalogRepository.get(requireContext()).event(eventId)
+        val base = viewModel.baseOffers
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                LiveInventory.offers(requireContext(), eventId, base).collect { offers ->
+                    viewModel.applyOffers(offers).firstOrNull()?.let { lost ->
+                        val pick = viewModel.selectNearest(lost)
+                        mapView.flash(lost)
+                        longToast(if (pick != null) getString(R.string.seat_taken_live_suggest, lost, pick) else getString(R.string.seat_taken_live, lost))
+                    }
+                }
+            }
+        }
+        if (!event.hot) return
+        val initiallyAvailable = base.values.count { it.status == SeatStatus.AVAILABLE }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    delay(OtherBuyers.TICK_MS)
+                    val available = viewModel.uiState.value.offers.filterValues { it.status == SeatStatus.AVAILABLE }.keys.toList()
+                    val taken = OtherBuyers.take(available, initiallyAvailable, Random.Default)
+                    if (taken.isEmpty()) continue
+                    mapView.flash(taken.last())
+                    LiveInventory.takenByOthers(eventId, taken)
+                }
+            }
+        }
+    }
+
+    /**
+     * "Hold seats" (prototype `hold`): refused at once when the account may not buy that many; otherwise a simulated
+     * server round trip, then held seats open checkout and lost ones are reported (with nearby seats picked instead
+     * when nothing could be held).
+     */
+    private suspend fun requestHold(mapView: StadiumMapView) {
+        val context = requireContext()
+        val catalog = CatalogRepository.get(context)
+        val event = catalog.event(eventId)
+        val owned = BookingRepository.bookings(context).filter { it.eventId == eventId }.sumOf { it.seatIds.size }
+        val state = viewModel.uiState.value
+        val allowed = HoldRules.seatsAllowed(state.purchaseLimit, owned)
+        if (state.selectedIds.size > allowed) return refuseHold(owned, allowed)
+        delay(Random.nextLong(HOLD_LATENCY_MIN_MS, HOLD_LATENCY_MAX_MS))
+        val request = viewModel.requestHold(owned, event.hot, Random.Default)
+        if (request is HoldRequest.Refused) return refuseHold(request.owned, request.allowed)
+        val (result, suggested) = request as HoldRequest.Done
+        val lost = result.lost.map { it.seatId }
+        if (lost.isNotEmpty()) LiveInventory.takenByOthers(eventId, lost)
+        if (result.held.isNotEmpty()) {
+            LiveInventory.hold(eventId, result.held)
+            if (lost.isNotEmpty()) longToast(getString(R.string.hold_partial, lost.joinToString(", ")))
+            val expiresAt = SystemClock.elapsedRealtime() + catalog.holdMinutes * 60_000L
+            navigation().navigate(Route.Checkout(eventId, result.held, expiresAt))
+            return
+        }
+        suggested.firstOrNull()?.let(mapView::flash)
+        longToast(
+            when {
+                lost.size > 1 -> resources.getQuantityString(R.plurals.hold_lost_many, lost.size, lost.size)
+                suggested.isNotEmpty() -> getString(R.string.hold_lost_one_suggest, lost.single(), suggested.single())
+                else -> getString(R.string.hold_lost_one, lost.single())
+            },
+        )
+    }
+
+    private fun refuseHold(owned: Int, allowed: Int) = longToast(
+        if (allowed == 0) getString(R.string.hold_limit_none) else resources.getQuantityString(R.plurals.hold_limit_left, owned, owned, allowed),
+    )
 
     private fun bindTopBar(view: View) {
         val event = CatalogRepository.get(requireContext()).event(eventId)
@@ -225,6 +326,9 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
 
     private fun toast(text: String) = Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show()
 
+    /** Hold and takeover messages are sentences that tell the user what to do next: give them time to read. */
+    private fun longToast(text: String) = Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show()
+
     override fun onDestroyView() {
         legendExpanded = legend?.expanded ?: legendExpanded
         legend = null
@@ -242,6 +346,8 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         private const val SHEET_MAX_FRACTION = 0.6f
         private const val ZOOM_STEP = 1.5f
         private const val CONTROLS_MARGIN_DP = 8f
+        private const val HOLD_LATENCY_MIN_MS = 450L // simulated server round trip (prototype)
+        private const val HOLD_LATENCY_MAX_MS = 1_300L
 
         fun newInstance(eventId: String) = SeatMapFragment().apply { arguments = Bundle().apply { putString(ARG_EVENT_ID, eventId) } }
     }

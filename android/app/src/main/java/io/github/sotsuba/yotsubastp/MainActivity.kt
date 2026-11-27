@@ -16,6 +16,7 @@ import io.github.sotsuba.yotsubastp.nav.Route
 import io.github.sotsuba.yotsubastp.ui.MapInfo
 import io.github.sotsuba.yotsubastp.ui.Navigation
 import io.github.sotsuba.yotsubastp.ui.RouteScreen
+import io.github.sotsuba.yotsubastp.ui.checkout.CheckoutFragment
 import io.github.sotsuba.yotsubastp.ui.detail.EventDetailFragment
 import io.github.sotsuba.yotsubastp.ui.events.EventsFragment
 import io.github.sotsuba.yotsubastp.ui.events.TicketsFragment
@@ -76,6 +77,7 @@ class MainActivity : AppCompatActivity(), Navigation {
         Route.Tickets -> TicketsFragment()
         is Route.EventDetail -> EventDetailFragment.newInstance(route.eventId)
         is Route.WaitingRoom -> WaitingRoomFragment.newInstance(route.eventId)
+        is Route.Checkout -> CheckoutFragment.newInstance(route)
         is Route.SeatMap -> error("The map is never pushed: NavRules.open resets to it")
     }
 

@@ -54,14 +54,14 @@ class NavRulesTest {
 
     @Test
     fun `routes survive encode and decode`() {
-        listOf(Route.SeatMap("ev-a"), Route.Events, Route.EventDetail("ev-b"), Route.Tickets, Route.WaitingRoom("ev-c")).forEach {
+        listOf(Route.SeatMap("ev-a"), Route.Events, Route.EventDetail("ev-b"), Route.Tickets, Route.WaitingRoom("ev-c"), Route.Checkout("ev-d", listOf("104-1-5", "FL-A-2-1"), 123_456L)).forEach {
             assertEquals(it, Route.decode(it.encode()))
         }
     }
 
     @Test
     fun `malformed routes decode to null`() {
-        listOf("", "map", "map:", "detail:", "events:x", "nope").forEach { assertNull(it, Route.decode(it)) }
+        listOf("", "map", "map:", "detail:", "events:x", "nope", "checkout:ev|a", "checkout:ev||1", "checkout:ev|a|soon").forEach { assertNull(it, Route.decode(it)) }
     }
 
     @Test

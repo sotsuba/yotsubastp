@@ -208,4 +208,60 @@ class StadiumViewModelTest {
         first.toggle(a)
         assertEquals(SeatParts.parse(a), vm(saved).uiState.value.focusedSeat)
     }
+
+    /** Random whose doubles are always [value]: 0.99 never loses a hold race, 0.0 always loses it. */
+    private fun fixed(value: Double) = object : kotlin.random.Random() {
+        override fun nextBits(bitCount: Int) = 0
+        override fun nextDouble() = value
+    }
+
+    private fun StadiumViewModel.freeSeats() = uiState.value.statuses.filterValues { it == SeatStatus.AVAILABLE }.keys.sorted()
+
+    @Test fun liveInventoryDropsSelectedSeatsThatAreNoLongerOnSale() {
+        val vm = vm()
+        val (a, b) = vm.freeSeats()
+        vm.toggle(a)
+        vm.toggle(b)
+        val offers = vm.uiState.value.offers.toMutableMap()
+        offers[a] = offers.getValue(a).copy(status = SeatStatus.LOCKED)
+        assertEquals(listOf(a), vm.applyOffers(offers))
+        assertEquals(setOf(b), vm.uiState.value.selectedIds)
+        assertEquals(SeatStatus.LOCKED, vm.uiState.value.statusOf(a))
+        assertEquals(emptyList<String>(), vm.applyOffers(offers)) // same offers: nothing changes
+    }
+
+    @Test fun selectNearestPicksAFreeSeatWithinTheLimit() {
+        val vm = vm()
+        val a = vm.freeSeats().first()
+        val pick = vm.selectNearest(a)
+        assertTrue(pick != null && pick != a && pick in vm.uiState.value.selectedIds)
+        assertEquals(SeatStatus.AVAILABLE, vm.uiState.value.statusOf(pick!!))
+    }
+
+    @Test fun holdIsRefusedBeyondWhatTheAccountMayStillBuy() {
+        val vm = vm() // featured event: limit 4
+        vm.freeSeats().take(4).forEach { vm.toggle(it) }
+        assertEquals(HoldRequest.Refused(owned = 1, allowed = 3), vm.requestHold(ownedTickets = 1, hot = false, random = fixed(0.99)))
+        assertEquals(4, vm.uiState.value.selectedIds.size) // nothing changed
+    }
+
+    @Test fun heldSeatsLeaveTheSelection() {
+        val vm = vm()
+        val seats = vm.freeSeats().take(2)
+        seats.forEach { vm.toggle(it) }
+        val done = vm.requestHold(ownedTickets = 0, hot = false, random = fixed(0.99)) as HoldRequest.Done
+        assertEquals(seats.toSet(), done.result.held.toSet())
+        assertTrue(vm.uiState.value.selectedIds.isEmpty())
+    }
+
+    @Test fun whenEverySeatIsLostTheNearestFreeSeatsAreSelectedInstead() {
+        val vm = vm()
+        val seats = vm.freeSeats().take(2)
+        seats.forEach { vm.toggle(it) }
+        val done = vm.requestHold(ownedTickets = 0, hot = true, random = fixed(0.0)) as HoldRequest.Done
+        assertTrue(done.result.held.isEmpty())
+        assertEquals(seats.toSet(), done.result.lost.map { it.seatId }.toSet())
+        assertEquals(done.suggested.toSet(), vm.uiState.value.selectedIds)
+        assertTrue(done.suggested.none { it in seats })
+    }
 }

@@ -164,6 +164,11 @@ class StadiumMapView @JvmOverloads constructor(
         startHighlight(id)
     }
 
+    /** Rings [id] briefly without moving the view (a seat another buyer just took). Unknown ids are ignored. */
+    fun flash(id: SeatId) {
+        if (id in seatBounds) startHighlight(id)
+    }
+
     private fun startHighlight(id: SeatId) {
         highlightAnimator?.cancel()
         renderer.setHighlight(id, 1f)

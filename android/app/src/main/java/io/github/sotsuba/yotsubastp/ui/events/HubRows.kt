@@ -7,6 +7,7 @@ import io.github.sotsuba.yotsubastp.booking.Tickets
 import io.github.sotsuba.yotsubastp.data.BookingRepository
 import io.github.sotsuba.yotsubastp.data.CatalogRepository
 import io.github.sotsuba.yotsubastp.data.EventData
+import io.github.sotsuba.yotsubastp.data.LiveInventory
 import io.github.sotsuba.yotsubastp.events.EventSummary
 import io.github.sotsuba.yotsubastp.format.CatalogDates
 import io.github.sotsuba.yotsubastp.model.Event
@@ -32,9 +33,10 @@ class HubData(val events: List<EventSummary>, val passes: List<HubRow.Pass>) {
             val today = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
             val events = catalog.events.map { event ->
                 val data = EventData.of(catalog, event.id)
+                val offers = LiveInventory.snapshot(context, event.id, data.offers) // seats taken or bought this session
                 EventSummary(
                     event = event,
-                    seatsLeft = data.offers.values.count { it.status == SeatStatus.AVAILABLE },
+                    seatsLeft = offers.values.count { it.status == SeatStatus.AVAILABLE },
                     totalSeats = data.layout.seats.size,
                     owned = bookings.any { it.eventId == event.id },
                 )

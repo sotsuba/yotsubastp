@@ -23,6 +23,7 @@ import io.github.sotsuba.yotsubastp.R
 import io.github.sotsuba.yotsubastp.data.BookingRepository
 import io.github.sotsuba.yotsubastp.data.CatalogRepository
 import io.github.sotsuba.yotsubastp.data.EventData
+import io.github.sotsuba.yotsubastp.data.LiveInventory
 import io.github.sotsuba.yotsubastp.events.DetailStatus
 import io.github.sotsuba.yotsubastp.events.EventDetailInfo
 import io.github.sotsuba.yotsubastp.format.CatalogDates
@@ -52,7 +53,8 @@ class EventDetailFragment : Fragment(R.layout.fragment_event_detail), RouteScree
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val catalog = CatalogRepository.get(requireContext())
         val data = EventData.of(catalog, eventId)
-        val info = EventDetailInfo.of(data.event, data.offers, BookingRepository.bookings(requireContext()))
+        val offers = LiveInventory.snapshot(requireContext(), eventId, data.offers) // seats taken or bought this session
+        val info = EventDetailInfo.of(data.event, offers, BookingRepository.bookings(requireContext()))
 
         bindPoster(view, data.event, catalog)
         bindStatus(view.findViewById(R.id.detailStatus), info.status)
