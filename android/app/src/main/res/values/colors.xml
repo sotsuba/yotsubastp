@@ -42,6 +42,8 @@
     <color name="map_section_stroke">#FF2C2D37</color>
     <color name="map_stage">#FF3A3B48</color>
     <color name="map_stage_text">#FFFFFFFF</color>
+    <color name="map_court">#FF33291F</color> <!-- muted wood: below the seat fills in lightness -->
+    <color name="map_court_line">#FF8C7460</color>
     <color name="map_gate_fill">#FF2A3699</color>
     <color name="map_gate_stroke">#FFBCC2FF</color>
     <color name="map_gate_text">#FFDFE0FF</color>

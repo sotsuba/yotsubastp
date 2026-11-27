@@ -35,7 +35,7 @@ class BookingTest {
 
     @Test
     fun `gate is the nearest by angle`() {
-        val venue = catalog.venues.single()
+        val venue = catalog.venue("sky-arena")
         val gates = venue.gates.sortedBy { it.angleDeg }
         venue.sections.forEach { section ->
             val angle = Tickets.sectionAngle(venue, section)
@@ -45,8 +45,17 @@ class BookingTest {
     }
 
     @Test
+    fun `gate wraps around the circle in a venue in the round`() {
+        val venue = catalog.venue("orbit-dome")
+        val gate = { id: String -> Tickets.gateFor(venue, venue.sections.first { it.id == id })!!.id }
+        assertEquals("B", gate("108")) // 315 deg is next to the gate at -45 deg
+        assertEquals("A", gate("CS-B")) // 200 deg is next to the gate at -135 deg
+        assertEquals("D", gate("CS-A")) // 160 deg
+    }
+
+    @Test
     fun `ticket seat splits the id and finds the gate`() {
-        val venue = catalog.venues.single()
+        val venue = catalog.venue("sky-arena")
         val section = venue.sections.first { it.tier == SectionTier.LOWER }
         val seat = Tickets.seatOf(venue, "${section.id}-2-3")!!
         assertEquals(section.id, seat.section)

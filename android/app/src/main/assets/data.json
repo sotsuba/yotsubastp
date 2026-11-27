@@ -382,6 +382,371 @@
      ]
     }
    ]
+  },
+  {
+   "id": "orbit-dome",
+   "name": "Orbit Dome",
+   "center": [
+    500,
+    400
+   ],
+   "seatR": 7,
+   "desc": "nhà thi đấu, sân ở giữa",
+   "gateR": 350,
+   "gates": [
+    {
+     "id": "A",
+     "angle": -135
+    },
+    {
+     "id": "B",
+     "angle": -45
+    },
+    {
+     "id": "C",
+     "angle": 45
+    },
+    {
+     "id": "D",
+     "angle": 135
+    }
+   ],
+   "stage": {
+    "x": 380,
+    "y": 340,
+    "w": 240,
+    "h": 120,
+    "label": "SÂN ĐẤU",
+    "kind": "court"
+   },
+   "bounds": [
+    110,
+    10,
+    780,
+    780
+   ],
+   "sections": [
+    {
+     "id": "CS-A",
+     "tier": "floor",
+     "label": "CS-A",
+     "kind": "arc",
+     "a0": 142.0,
+     "a1": 178.0,
+     "r0": 150,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      6
+     ]
+    },
+    {
+     "id": "CS-B",
+     "tier": "floor",
+     "label": "CS-B",
+     "kind": "arc",
+     "a0": 182.0,
+     "a1": 218.0,
+     "r0": 150,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      6
+     ]
+    },
+    {
+     "id": "CS-C",
+     "tier": "floor",
+     "label": "CS-C",
+     "kind": "arc",
+     "a0": -38.0,
+     "a1": -2.0,
+     "r0": 150,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      6
+     ]
+    },
+    {
+     "id": "CS-D",
+     "tier": "floor",
+     "label": "CS-D",
+     "kind": "arc",
+     "a0": 2.0,
+     "a1": 38.0,
+     "r0": 150,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      6
+     ]
+    },
+    {
+     "id": "101",
+     "tier": "lower",
+     "label": "101",
+     "kind": "arc",
+     "a0": -16.0,
+     "a1": 16.0,
+     "r0": 215,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      7
+     ]
+    },
+    {
+     "id": "102",
+     "tier": "lower",
+     "label": "102",
+     "kind": "arc",
+     "a0": 29.0,
+     "a1": 61.0,
+     "r0": 215,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      7
+     ]
+    },
+    {
+     "id": "103",
+     "tier": "lower",
+     "label": "103",
+     "kind": "arc",
+     "a0": 74.0,
+     "a1": 106.0,
+     "r0": 215,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      7
+     ]
+    },
+    {
+     "id": "104",
+     "tier": "lower",
+     "label": "104",
+     "kind": "arc",
+     "a0": 119.0,
+     "a1": 151.0,
+     "r0": 215,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      7
+     ]
+    },
+    {
+     "id": "105",
+     "tier": "lower",
+     "label": "105",
+     "kind": "arc",
+     "a0": 164.0,
+     "a1": 196.0,
+     "r0": 215,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      7
+     ]
+    },
+    {
+     "id": "106",
+     "tier": "lower",
+     "label": "106",
+     "kind": "arc",
+     "a0": 209.0,
+     "a1": 241.0,
+     "r0": 215,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      7
+     ]
+    },
+    {
+     "id": "107",
+     "tier": "lower",
+     "label": "107",
+     "kind": "arc",
+     "a0": 254.0,
+     "a1": 286.0,
+     "r0": 215,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      7
+     ]
+    },
+    {
+     "id": "108",
+     "tier": "lower",
+     "label": "108",
+     "kind": "arc",
+     "a0": 299.0,
+     "a1": 331.0,
+     "r0": 215,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      7
+     ]
+    },
+    {
+     "id": "201",
+     "tier": "upper",
+     "label": "201",
+     "kind": "arc",
+     "a0": 10.5,
+     "a1": 34.5,
+     "r0": 270,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      6
+     ]
+    },
+    {
+     "id": "202",
+     "tier": "upper",
+     "label": "202",
+     "kind": "arc",
+     "a0": 55.5,
+     "a1": 79.5,
+     "r0": 270,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      6
+     ]
+    },
+    {
+     "id": "203",
+     "tier": "upper",
+     "label": "203",
+     "kind": "arc",
+     "a0": 100.5,
+     "a1": 124.5,
+     "r0": 270,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      6
+     ]
+    },
+    {
+     "id": "204",
+     "tier": "upper",
+     "label": "204",
+     "kind": "arc",
+     "a0": 145.5,
+     "a1": 169.5,
+     "r0": 270,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      6
+     ]
+    },
+    {
+     "id": "205",
+     "tier": "upper",
+     "label": "205",
+     "kind": "arc",
+     "a0": 190.5,
+     "a1": 214.5,
+     "r0": 270,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      6
+     ]
+    },
+    {
+     "id": "206",
+     "tier": "upper",
+     "label": "206",
+     "kind": "arc",
+     "a0": 235.5,
+     "a1": 259.5,
+     "r0": 270,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      6
+     ]
+    },
+    {
+     "id": "207",
+     "tier": "upper",
+     "label": "207",
+     "kind": "arc",
+     "a0": 280.5,
+     "a1": 304.5,
+     "r0": 270,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      6
+     ]
+    },
+    {
+     "id": "208",
+     "tier": "upper",
+     "label": "208",
+     "kind": "arc",
+     "a0": 325.5,
+     "a1": 349.5,
+     "r0": 270,
+     "rows": 2,
+     "rowGap": 20,
+     "seatGap": 18,
+     "rowSeats": [
+      6,
+      6
+     ]
+    }
+   ]
   }
  ],
  "events": [
@@ -1884,7 +2249,7 @@
    "category": "sports",
    "date": "2027-02-06",
    "time": "19:00",
-   "venue": "Sky Arena",
+   "venue": "Orbit Dome",
    "city": "TP.HCM",
    "colors": [
     "#E65100",
@@ -1893,269 +2258,269 @@
    "listings": [
     {
      "id": "ev-hoops-L01",
-     "section": "206",
-     "row": 2,
-     "start": 3,
+     "section": "CS-A",
+     "row": 1,
+     "start": 1,
      "count": 3,
-     "price": 390000,
+     "price": 2420000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L02",
-     "section": "102",
-     "row": 2,
+     "section": "CS-B",
+     "row": 1,
      "start": 1,
      "count": 4,
-     "price": 810000,
+     "price": 2250000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L03",
-     "section": "FL-B",
+     "section": "CS-B",
      "row": 2,
      "start": 1,
-     "count": 4,
-     "price": 2500000,
+     "count": 3,
+     "price": 2190000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L04",
-     "section": "208",
-     "row": 2,
-     "start": 2,
-     "count": 2,
-     "price": 390000,
+     "section": "CS-C",
+     "row": 1,
+     "start": 1,
+     "count": 3,
+     "price": 2210000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L05",
-     "section": "208",
+     "section": "CS-C",
      "row": 1,
-     "start": 2,
-     "count": 4,
-     "price": 380000,
+     "start": 4,
+     "count": 3,
+     "price": 1540000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L06",
-     "section": "107",
-     "row": 3,
+     "section": "CS-C",
+     "row": 2,
      "start": 1,
-     "count": 2,
-     "price": 850000,
-     "type": "accessible"
+     "count": 4,
+     "price": 2220000,
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L07",
-     "section": "FL-A",
-     "row": 1,
-     "start": 1,
+     "section": "CS-C",
+     "row": 2,
+     "start": 5,
      "count": 2,
-     "price": 1510000,
+     "price": 1460000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L08",
-     "section": "201",
+     "section": "CS-D",
      "row": 1,
      "start": 1,
-     "count": 5,
-     "price": 390000,
+     "count": 2,
+     "price": 1910000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L09",
-     "section": "206",
-     "row": 1,
-     "start": 4,
+     "section": "101",
+     "row": 2,
+     "start": 1,
      "count": 2,
-     "price": 380000,
+     "price": 1050000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L10",
-     "section": "202",
-     "row": 1,
+     "section": "101",
+     "row": 2,
      "start": 3,
      "count": 2,
-     "price": 400000,
+     "price": 900000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L11",
-     "section": "205",
+     "section": "102",
      "row": 2,
-     "start": 2,
-     "count": 2,
-     "price": 380000,
+     "start": 3,
+     "count": 4,
+     "price": 1520000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L12",
-     "section": "209",
+     "section": "103",
      "row": 1,
      "start": 1,
-     "count": 3,
-     "price": 370000,
+     "count": 2,
+     "price": 1090000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L13",
-     "section": "105",
+     "section": "104",
      "row": 1,
-     "start": 3,
+     "start": 1,
      "count": 2,
      "price": 870000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L14",
-     "section": "FL-A",
-     "row": 2,
+     "section": "104",
+     "row": 1,
      "start": 3,
-     "count": 2,
-     "price": 1450000,
+     "count": 4,
+     "price": 1360000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L15",
-     "section": "207",
+     "section": "104",
      "row": 2,
      "start": 1,
-     "count": 5,
-     "price": 350000,
+     "count": 3,
+     "price": 850000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L16",
-     "section": "102",
+     "section": "105",
      "row": 1,
      "start": 1,
-     "count": 5,
-     "price": 910000,
+     "count": 3,
+     "price": 1320000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L17",
-     "section": "102",
-     "row": 3,
-     "start": 1,
+     "section": "105",
+     "row": 1,
+     "start": 4,
      "count": 2,
-     "price": 1590000,
+     "price": 1570000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L18",
-     "section": "103",
-     "row": 1,
+     "section": "105",
+     "row": 2,
      "start": 1,
-     "count": 4,
-     "price": 810000,
+     "count": 3,
+     "price": 860000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L19",
-     "section": "107",
-     "row": 2,
-     "start": 2,
+     "section": "106",
+     "row": 1,
+     "start": 5,
      "count": 2,
-     "price": 830000,
-     "type": "standard"
+     "price": 890000,
+     "type": "accessible"
     },
     {
      "id": "ev-hoops-L20",
-     "section": "204",
+     "section": "106",
      "row": 2,
      "start": 1,
-     "count": 5,
-     "price": 360000,
+     "count": 3,
+     "price": 1000000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L21",
-     "section": "104",
-     "row": 3,
-     "start": 2,
-     "count": 2,
-     "price": 870000,
-     "type": "accessible"
+     "section": "107",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 1570000,
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L22",
-     "section": "106",
-     "row": 3,
-     "start": 3,
-     "count": 2,
-     "price": 810000,
-     "type": "accessible"
+     "section": "108",
+     "row": 1,
+     "start": 1,
+     "count": 4,
+     "price": 1480000,
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L23",
-     "section": "FL-C",
-     "row": 2,
+     "section": "201",
+     "row": 1,
      "start": 1,
-     "count": 6,
-     "price": 1440000,
+     "count": 2,
+     "price": 390000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L24",
-     "section": "204",
-     "row": 1,
-     "start": 3,
-     "count": 3,
+     "section": "201",
+     "row": 2,
+     "start": 1,
+     "count": 4,
      "price": 380000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L25",
-     "section": "106",
-     "row": 1,
-     "start": 2,
-     "count": 4,
-     "price": 850000,
+     "section": "202",
+     "row": 2,
+     "start": 1,
+     "count": 2,
+     "price": 360000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L26",
-     "section": "105",
+     "section": "203",
      "row": 2,
-     "start": 3,
+     "start": 1,
      "count": 3,
-     "price": 820000,
+     "price": 390000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L27",
      "section": "204",
      "row": 1,
-     "start": 1,
-     "count": 2,
-     "price": 360000,
+     "start": 3,
+     "count": 4,
+     "price": 350000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L28",
-     "section": "202",
+     "section": "204",
      "row": 2,
      "start": 1,
-     "count": 3,
-     "price": 380000,
+     "count": 4,
+     "price": 360000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L29",
-     "section": "103",
-     "row": 3,
+     "section": "205",
+     "row": 1,
      "start": 1,
      "count": 4,
-     "price": 840000,
+     "price": 370000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L30",
      "section": "205",
-     "row": 1,
+     "row": 2,
      "start": 1,
      "count": 4,
      "price": 370000,
@@ -2163,79 +2528,70 @@
     },
     {
      "id": "ev-hoops-L31",
+     "section": "206",
+     "row": 1,
+     "start": 1,
+     "count": 3,
+     "price": 390000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L32",
+     "section": "206",
+     "row": 1,
+     "start": 4,
+     "count": 2,
+     "price": 390000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L33",
+     "section": "206",
+     "row": 2,
+     "start": 1,
+     "count": 4,
+     "price": 370000,
+     "type": "standard"
+    },
+    {
+     "id": "ev-hoops-L34",
      "section": "207",
      "row": 1,
-     "start": 3,
+     "start": 5,
      "count": 2,
      "price": 380000,
      "type": "standard"
     },
     {
-     "id": "ev-hoops-L32",
-     "section": "FL-C",
-     "row": 3,
-     "start": 2,
-     "count": 3,
-     "price": 1430000,
-     "type": "standard"
-    },
-    {
-     "id": "ev-hoops-L33",
-     "section": "FL-B",
-     "row": 3,
-     "start": 1,
-     "count": 6,
-     "price": 1510000,
-     "type": "standard"
-    },
-    {
-     "id": "ev-hoops-L34",
-     "section": "201",
+     "id": "ev-hoops-L35",
+     "section": "207",
      "row": 2,
      "start": 1,
-     "count": 5,
-     "price": 390000,
-     "type": "standard"
-    },
-    {
-     "id": "ev-hoops-L35",
-     "section": "104",
-     "row": 1,
-     "start": 3,
      "count": 2,
-     "price": 850000,
+     "price": 370000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L36",
-     "section": "101",
+     "section": "207",
      "row": 2,
-     "start": 1,
-     "count": 3,
-     "price": 1540000,
+     "start": 3,
+     "count": 2,
+     "price": 360000,
      "type": "standard"
     },
     {
      "id": "ev-hoops-L37",
-     "section": "107",
+     "section": "208",
      "row": 1,
-     "start": 3,
+     "start": 1,
      "count": 3,
-     "price": 1510000,
-     "type": "standard"
-    },
-    {
-     "id": "ev-hoops-L38",
-     "section": "FL-C",
-     "row": 1,
-     "start": 3,
-     "count": 2,
-     "price": 1460000,
+     "price": 390000,
      "type": "standard"
     }
    ],
    "description": "Trận đấu vòng bảng với màn biểu diễn giữa hiệp và mini game cho khán giả. Hai đội là đội giả lập dùng cho bản prototype.",
-   "venueId": "sky-arena",
+   "venueId": "orbit-dome",
    "sellMode": "listing",
    "purchaseLimit": 4,
    "priceFrom": 350000

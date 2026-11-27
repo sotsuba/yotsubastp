@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VenueLayoutBuilderTest {
-    private val venue = TestCatalog.catalog.venues.single()
+    private val venue = TestCatalog.catalog.venue("sky-arena")
     private val layout = VenueLayoutBuilder.build(venue)
 
     @Test fun seatCountMatchesTheVenueAndStaysWithinTheExamRange() {
