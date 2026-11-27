@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Events header mascot (M2.24): waves once when shown, then idles. Started and stopped by MascotMotion. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/yotsu_wave">
+    <target android:name="wave_arm" android:animation="@animator/yotsu_wave" />
+    <target android:name="breathe" android:animation="@animator/yotsu_breathe" />
+    <target android:name="eyes" android:animation="@animator/yotsu_blink" />
+    <target android:name="sprout" android:animation="@animator/yotsu_sway" />
+</animated-vector>

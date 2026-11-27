@@ -13,8 +13,11 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
+import android.os.SystemClock
 import android.util.Rational
 import android.view.View
+import android.view.animation.BounceInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.app.PictureInPictureModeChangedInfo
@@ -47,6 +50,7 @@ import io.github.sotsuba.yotsubastp.queue.QueuePhase
 import io.github.sotsuba.yotsubastp.queue.QueueTicket
 import io.github.sotsuba.yotsubastp.queue.WaitingRoom
 import io.github.sotsuba.yotsubastp.ui.Buzzer
+import io.github.sotsuba.yotsubastp.ui.MascotMotion
 import io.github.sotsuba.yotsubastp.ui.RouteScreen
 import io.github.sotsuba.yotsubastp.ui.events.EventArtDrawable
 import io.github.sotsuba.yotsubastp.ui.locale
@@ -114,6 +118,11 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
         view.findViewById<TextView>(R.id.queuePipEvent).text = event.title
         bindInsets(view)
 
+        val mascot = view.findViewById<ImageView>(R.id.queueMascot)
+        MascotMotion.attach(mascot)
+        var lastPlace: Int? = null // null after (re)creation: no hop for a place the user did not see change
+        var lastHopMs = 0L
+
         val alerts = Alerts(PrefsAlertMarks(requireContext()))
         val buzzer = Buzzer(requireContext())
         viewLifecycleOwner.lifecycleScope.launch {
@@ -121,6 +130,21 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
                 while (true) {
                     val phase = WaitingRoom.phaseAt(ticket, System.currentTimeMillis())
                     render(view, ticket, phase, event.purchaseLimit)
+                    // Yotsu hops when the place goes down; at most every HOP_MIN_INTERVAL_MS (a big line moves several
+                    // places a second), but always at the turn (place 0).
+                    val place = when (phase) {
+                        is QueuePhase.InLine -> phase.position
+                        QueuePhase.Admitted -> 0
+                        else -> null
+                    }
+                    val now = SystemClock.uptimeMillis()
+                    val previous = lastPlace
+                    if (place != null && previous != null && place < previous && (place == 0 || now - lastHopMs >= HOP_MIN_INTERVAL_MS)) {
+                        hop(mascot)
+                        lastHopMs = now
+                    }
+                    if (place == 0 && previous != 0) MascotMotion.show(mascot, R.drawable.yotsu_wave_animated) // your turn
+                    lastPlace = place
                     // One buzz per place in line (a new draw is a new place), never again after rotating or returning.
                     if (alerts.shouldFire(AlertKind.TURN, "${ticket.eventId}@${ticket.joinedAtMs}", phase == QueuePhase.Admitted)) {
                         buzzer.buzz(Buzzer.TURN)
@@ -334,6 +358,15 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
         }
     }
 
+    /** A short jump and a small bounce on landing; a view animation, so it follows the system animation scale. */
+    private fun hop(mascot: View) {
+        val up = -HOP_HEIGHT_DP * resources.displayMetrics.density
+        mascot.animate().cancel()
+        mascot.animate().translationY(up).setDuration(HOP_UP_MS).setInterpolator(DecelerateInterpolator())
+            .withEndAction { mascot.animate().translationY(0f).setDuration(HOP_DOWN_MS).setInterpolator(BounceInterpolator()).start() }
+            .start()
+    }
+
     /** Only touch text that changed: the title is a live region, and a tick every 250 ms must not re-announce it. */
     private fun TextView.setIfChanged(value: String) {
         if (text.toString() != value) text = value
@@ -384,6 +417,10 @@ class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScree
         private const val PIP_HEIGHT = 9
         private const val ARG_EVENT_ID = "event_id"
         private const val TICK_MS = 250L
+        private const val HOP_MIN_INTERVAL_MS = 4_000L
+        private const val HOP_HEIGHT_DP = 14f
+        private const val HOP_UP_MS = 160L
+        private const val HOP_DOWN_MS = 380L
         private const val OPEN_MAP_DELAY_MS = 2_000L
         private const val RING_MAX = 1000 // the ring's android:max
         private val TURN_MINUTES = (WaitingRoom.TURN_MS / 60_000).toInt()

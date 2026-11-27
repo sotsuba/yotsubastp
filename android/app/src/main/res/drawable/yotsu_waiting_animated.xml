@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Waiting room mascot (M2.24): idles and glances at the ring; the hop on a new place is a view animation in
+     WaitingRoomFragment. Started and stopped by MascotMotion. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/yotsu_waiting">
+    <target android:name="breathe" android:animation="@animator/yotsu_breathe" />
+    <target android:name="eyes" android:animation="@animator/yotsu_blink" />
+    <target android:name="look" android:animation="@animator/yotsu_look" />
+    <target android:name="sprout" android:animation="@animator/yotsu_sway_slow" />
+</animated-vector>

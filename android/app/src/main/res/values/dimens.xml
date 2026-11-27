@@ -11,4 +11,8 @@
     <dimen name="queue_ring_size">220dp</dimen>
     <dimen name="queue_big_size">44sp</dimen>
     <dimen name="queue_done_size">64dp</dimen>
+    <!-- Mascot sitting at the ring's lower right edge (M2.24): size and how far it sticks out of the ring. -->
+    <dimen name="queue_mascot_width">88dp</dimen>
+    <dimen name="queue_mascot_height">101dp</dimen>
+    <dimen name="queue_mascot_out">24dp</dimen>
 </resources>

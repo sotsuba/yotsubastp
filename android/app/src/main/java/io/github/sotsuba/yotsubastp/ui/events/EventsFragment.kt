@@ -3,6 +3,7 @@ package io.github.sotsuba.yotsubastp.ui.events
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
+import android.widget.ImageView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnAttach
@@ -27,6 +28,7 @@ import io.github.sotsuba.yotsubastp.model.Event
 import io.github.sotsuba.yotsubastp.nav.NavRules
 import io.github.sotsuba.yotsubastp.nav.Pick
 import io.github.sotsuba.yotsubastp.nav.Route
+import io.github.sotsuba.yotsubastp.ui.MascotMotion
 import io.github.sotsuba.yotsubastp.ui.RouteScreen
 import io.github.sotsuba.yotsubastp.ui.formatVnd
 import io.github.sotsuba.yotsubastp.ui.locale
@@ -51,6 +53,7 @@ class EventsFragment : Fragment(R.layout.fragment_events), RouteScreen {
         }
         view.doOnAttach { it.requestApplyInsets() }
         view.findViewById<View>(R.id.eventsBack).setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
+        view.findViewById<ImageView>(R.id.eventsMascot)?.let(MascotMotion::attach) // portrait only
 
         val search = view.findViewById<EditText>(R.id.eventSearch)
         val clear = view.findViewById<View>(R.id.eventSearchClear)

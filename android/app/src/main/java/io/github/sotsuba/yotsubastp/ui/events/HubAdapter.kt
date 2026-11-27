@@ -17,6 +17,7 @@ import io.github.sotsuba.yotsubastp.format.CatalogDates
 import io.github.sotsuba.yotsubastp.format.EventDateFormat
 import io.github.sotsuba.yotsubastp.model.Event
 import io.github.sotsuba.yotsubastp.model.SectionTier
+import io.github.sotsuba.yotsubastp.ui.MascotMotion
 import java.util.Locale
 
 /** Event cards, mini passes, section headers and empty states. Clicks go out; the adapter decides nothing. */
@@ -44,7 +45,9 @@ class HubAdapter(
             TYPE_CARD -> R.layout.item_event_card
             else -> R.layout.item_hub_empty
         }
-        return object : RecyclerView.ViewHolder(LayoutInflater.from(parent.context).inflate(layout, parent, false)) {}
+        val view = LayoutInflater.from(parent.context).inflate(layout, parent, false)
+        if (viewType == TYPE_EMPTY) MascotMotion.attach(view.findViewById(R.id.emptyMascot))
+        return object : RecyclerView.ViewHolder(view) {}
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
