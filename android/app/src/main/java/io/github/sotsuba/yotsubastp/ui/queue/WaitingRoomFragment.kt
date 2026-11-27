@@ -51,7 +51,6 @@ import io.github.sotsuba.yotsubastp.queue.QueueTicket
 import io.github.sotsuba.yotsubastp.queue.WaitingRoom
 import io.github.sotsuba.yotsubastp.ui.Buzzer
 import io.github.sotsuba.yotsubastp.ui.MascotMotion
-import io.github.sotsuba.yotsubastp.ui.RouteScreen
 import io.github.sotsuba.yotsubastp.ui.events.EventArtDrawable
 import io.github.sotsuba.yotsubastp.ui.locale
 import io.github.sotsuba.yotsubastp.ui.navigation
@@ -73,10 +72,8 @@ import kotlinx.coroutines.launch
  * [WaitingRoom.phaseAt] of the stored ticket and the clock, so rotation, leaving and coming back, or a process restart
  * resume the same place. No ViewModel: there is no screen state besides the ticket. Entering the map ends the visit.
  */
-class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room), RouteScreen {
+class WaitingRoomFragment : Fragment(R.layout.fragment_waiting_room) {
     private val eventId: String by lazy { requireNotNull(requireArguments().getString(ARG_EVENT_ID)) }
-
-    override val route: Route get() = Route.WaitingRoom(eventId)
 
     private var haloPulse: ValueAnimator? = null
     private var pipListener: Consumer<PictureInPictureModeChangedInfo>? = null

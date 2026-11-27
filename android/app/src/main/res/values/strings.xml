@@ -13,15 +13,11 @@
     <string name="legend_group_status">Not bookable</string>
     <string name="legend_hint">Tap a ticket type to hide or show it</string>
     <string name="legend_type_standard">Standard</string>
-    <string name="legend_type_resale">Resale · face value</string>
-    <string name="legend_type_vip">VIP</string>
     <string name="legend_type_accessible">Accessible</string>
     <string name="legend_selected">Selected</string>
     <string name="legend_booked">Booked</string>
     <string name="legend_locked">Locked</string>
     <string name="legend_type_standard_desc">Standard seats: filled blue circle. Tap to hide or show</string>
-    <string name="legend_type_resale_desc">Resale seats at face value: filled pink circle, dashed white ring when zoomed in. Tap to hide or show</string>
-    <string name="legend_type_vip_desc">VIP seats: filled amber circle, star when zoomed in. Tap to hide or show</string>
     <string name="legend_type_accessible_desc">Accessible seats: filled light-blue circle, person when zoomed in. Tap to hide or show</string>
     <string name="legend_selected_desc">Selected seats: light circle with a white outline and a check mark</string>
     <string name="legend_booked_desc">Booked seats: small gray dot. Not bookable</string>
@@ -51,8 +47,6 @@
     <string name="ticket_row">Row</string>
     <string name="ticket_seat">Seat</string>
     <string name="ticket_type_standard">Standard</string>
-    <string name="ticket_type_resale">Resale</string>
-    <string name="ticket_type_vip">VIP</string>
     <string name="ticket_type_accessible">Accessible</string>
     <string name="ticket_desc">%1$s, %2$s, %3$s, %4$s</string>
     <string name="total_caption">Seats %1$d/%2$d · fees included</string>
@@ -112,13 +106,6 @@
     <string name="pass_desc">Ticket for %1$s, %2$s. Gate %3$s, section %4$s, row %5$d, seat %6$d</string>
     <string name="tickets_empty_title">No tickets yet</string>
     <string name="tickets_empty_body">Tickets you buy appear here with a QR code.</string>
-    <string name="switch_event_title">Switch event?</string>
-    <plurals name="switch_event_body">
-        <item quantity="one">Your %1$d selected seat for %2$s will be cleared.</item>
-        <item quantity="other">Your %1$d selected seats for %2$s will be cleared.</item>
-    </plurals>
-    <string name="switch_event_ok">Switch</string>
-    <string name="cancel">Cancel</string>
     <string name="waiting_room_title">Virtual waiting room</string>
     <string name="detail_doors_open">Doors open %1$s</string>
     <plurals name="detail_sections">
@@ -145,8 +132,8 @@
     <string name="detail_rule_limit_body">Accounts are verified by phone number. Tickets you already bought count toward the limit.</string>
     <string name="detail_rule_draw_title">A draw, not a race</string>
     <string name="detail_rule_draw_body">High-demand sales open through a waiting room. Everyone who joins before sale opens gets a random place in line; joining early gives no advantage.</string>
-    <string name="detail_rule_resale_title">Resale at face value only</string>
-    <string name="detail_rule_resale_body">Tickets can be resold only through the official channel, for no more than their face value.</string>
+    <string name="detail_rule_own_title">Your tickets, your responsibility</string>
+    <string name="detail_rule_own_body">No refunds and no resale. Check the event, date and seats before you pay.</string>
     <string name="detail_map_title">Seat map</string>
     <string name="detail_map_body">Zoom, filter by price and pick seats</string>
     <string name="detail_demo_note">Simulated data for this demo. Payment in a later step is a sandbox: no real tickets are sold.</string>
@@ -235,7 +222,7 @@
     <string name="checkout_method_card">Bank card · sandbox test card</string>
     <string name="checkout_method_wallet">E-wallet · sandbox</string>
     <string name="checkout_method_qr">QR bank transfer · sandbox</string>
-    <string name="checkout_agree">I agree: tickets can only be resold through the official channel at face value</string>
+    <string name="checkout_agree">I agree: tickets are not refundable and I am responsible for the tickets I buy</string>
     <string name="checkout_error_agree">Please agree to the terms</string>
     <plurals name="checkout_bottom_count">
         <item quantity="one">%1$d ticket · fee included</item>
@@ -286,11 +273,9 @@
     <string name="pass_step_seat">Section %1$s · row %2$d · seat %3$d</string>
     <string name="pass_fact_doors">Doors open</string>
     <string name="pass_fact_start">Starts</string>
-    <string name="pass_fine">Screenshots do not work: the QR code changes every 30 seconds. Resale only through the official channel, at face value at most.</string>
+    <string name="pass_fine">Screenshots do not work: the QR code changes every 30 seconds.</string>
     <string name="pass_action_calendar">Add to calendar</string>
     <string name="pass_action_route">Route</string>
-    <string name="pass_action_resale">Resell</string>
-    <string name="pass_resale_message">Resale goes through the official channel, at face value at most (simulated).</string>
     <string name="pass_calendar_none">No app can open calendar events</string>
     <string name="pass_calendar_share">Share calendar event</string>
     <string name="pass_calendar_desc">%1$s · Order %2$s</string>

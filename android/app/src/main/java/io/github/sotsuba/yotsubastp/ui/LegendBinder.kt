@@ -22,14 +22,10 @@ class LegendBinder(
     private val items: View = root.findViewById(R.id.legendItems)
     private val typeViews: Map<TicketType, TextView> = mapOf(
         TicketType.STANDARD to root.findViewById(R.id.legendStandard),
-        TicketType.RESALE to root.findViewById(R.id.legendResale),
-        TicketType.VIP to root.findViewById(R.id.legendVip),
         TicketType.ACCESSIBLE to root.findViewById(R.id.legendAccessible),
     )
     private val typeDescriptions = mapOf(
         TicketType.STANDARD to R.string.legend_type_standard_desc,
-        TicketType.RESALE to R.string.legend_type_resale_desc,
-        TicketType.VIP to R.string.legend_type_vip_desc,
         TicketType.ACCESSIBLE to R.string.legend_type_accessible_desc,
     )
 

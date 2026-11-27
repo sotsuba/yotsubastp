@@ -13,15 +13,15 @@ class FilterStateTest {
     @Test fun emptyFilterMatchesEverySeat() {
         val f = FilterState()
         assertTrue(f.isEmpty)
-        assertTrue(f.matches(offer(TicketType.VIP, 1_000_000)))
+        assertTrue(f.matches(offer(TicketType.ACCESSIBLE, 1_000_000)))
         assertTrue(f.matches(offer(null, 0, SeatStatus.BOOKED)))
         assertTrue(f.matches(offer(null, 0, SeatStatus.LOCKED)))
     }
 
     @Test fun hiddenTypeDimsOnlySeatsOfThatType() {
-        val f = FilterState(hiddenTypes = setOf(TicketType.VIP))
+        val f = FilterState(hiddenTypes = setOf(TicketType.ACCESSIBLE))
         assertFalse(f.isEmpty)
-        assertFalse(f.matches(offer(TicketType.VIP, 1_000_000)))
+        assertFalse(f.matches(offer(TicketType.ACCESSIBLE, 1_000_000)))
         assertTrue(f.matches(offer(TicketType.STANDARD, 300_000)))
         assertTrue(f.matches(offer(null, 0, SeatStatus.BOOKED))) // booked seats have no type: never hidden by it
     }
@@ -32,17 +32,17 @@ class FilterStateTest {
         assertTrue(f.matches(offer(TicketType.STANDARD, 300_000)))
         assertTrue(f.matches(offer(TicketType.STANDARD, 500_000)))
         assertFalse(f.matches(offer(TicketType.STANDARD, 299_999)))
-        assertFalse(f.matches(offer(TicketType.VIP, 1_000_000)))
+        assertFalse(f.matches(offer(TicketType.ACCESSIBLE, 1_000_000)))
         assertTrue(f.matches(offer(null, 0, SeatStatus.LOCKED)))
     }
 
     @Test fun typeAndPriceMustBothMatchAndSeatsNotOnSaleAlwaysMatch() {
         val f = FilterState(
-            hiddenTypes = setOf(TicketType.RESALE),
+            hiddenTypes = setOf(TicketType.ACCESSIBLE),
             priceRange = PriceRange(0, 400_000),
         )
         assertTrue(f.matches(offer(TicketType.STANDARD, 300_000)))
-        assertFalse(f.matches(offer(TicketType.RESALE, 300_000)))
+        assertFalse(f.matches(offer(TicketType.ACCESSIBLE, 300_000)))
         assertFalse(f.matches(offer(TicketType.STANDARD, 450_000)))
         assertTrue(f.matches(offer(null, 0, SeatStatus.LOCKED)))
         assertTrue(f.matches(offer(null, 0, SeatStatus.BOOKED)))

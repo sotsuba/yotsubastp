@@ -9,7 +9,7 @@ enum class PayMethod { CARD, WALLET, QR }
 enum class FormError { NOT_AGREED }
 
 /**
- * Checkout form: payment method (sandbox) and consent to the resale rule. No holder name and no email (T2.18.8):
+ * Checkout form: payment method (sandbox) and consent to the ticket rule (no refunds, the buyer is responsible). No holder name and no email (T2.18.8):
  * tickets are not named and they live in My tickets, nothing is sent.
  */
 data class CheckoutForm(

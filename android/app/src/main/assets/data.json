@@ -406,7 +406,7 @@
      "start": 1,
      "count": 3,
      "price": 3180000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L02",
@@ -433,7 +433,7 @@
      "start": 2,
      "count": 2,
      "price": 3240000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L05",
@@ -442,7 +442,7 @@
      "start": 2,
      "count": 4,
      "price": 790000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L06",
@@ -451,7 +451,7 @@
      "start": 4,
      "count": 2,
      "price": 790000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L07",
@@ -460,7 +460,7 @@
      "start": 1,
      "count": 5,
      "price": 850000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L08",
@@ -469,7 +469,7 @@
      "start": 1,
      "count": 2,
      "price": 1870000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L09",
@@ -487,7 +487,7 @@
      "start": 2,
      "count": 2,
      "price": 780000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L11",
@@ -496,7 +496,7 @@
      "start": 2,
      "count": 2,
      "price": 1910000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L12",
@@ -505,7 +505,7 @@
      "start": 1,
      "count": 2,
      "price": 870000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L13",
@@ -532,7 +532,7 @@
      "start": 1,
      "count": 4,
      "price": 3590000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L16",
@@ -550,7 +550,7 @@
      "start": 3,
      "count": 4,
      "price": 3050000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L18",
@@ -595,7 +595,7 @@
      "start": 2,
      "count": 3,
      "price": 820000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L23",
@@ -631,7 +631,7 @@
      "start": 1,
      "count": 5,
      "price": 890000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L27",
@@ -640,7 +640,7 @@
      "start": 1,
      "count": 3,
      "price": 3310000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L28",
@@ -658,7 +658,7 @@
      "start": 1,
      "count": 4,
      "price": 1920000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-song-am-L30",
@@ -667,7 +667,7 @@
      "start": 1,
      "count": 5,
      "price": 1820000,
-     "type": "resale"
+     "type": "standard"
     }
    ],
    "hot": true,
@@ -699,7 +699,7 @@
      "start": 2,
      "count": 3,
      "price": 2490000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L02",
@@ -726,7 +726,7 @@
      "start": 2,
      "count": 4,
      "price": 1060000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L05",
@@ -735,7 +735,7 @@
      "start": 1,
      "count": 5,
      "price": 4850000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L06",
@@ -753,7 +753,7 @@
      "start": 1,
      "count": 5,
      "price": 1130000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L08",
@@ -762,7 +762,7 @@
      "start": 2,
      "count": 4,
      "price": 1190000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L09",
@@ -780,7 +780,7 @@
      "start": 1,
      "count": 4,
      "price": 2280000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L11",
@@ -789,7 +789,7 @@
      "start": 3,
      "count": 2,
      "price": 4060000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L12",
@@ -807,7 +807,7 @@
      "start": 1,
      "count": 5,
      "price": 2610000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L14",
@@ -825,7 +825,7 @@
      "start": 3,
      "count": 2,
      "price": 4550000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L16",
@@ -834,7 +834,7 @@
      "start": 1,
      "count": 3,
      "price": 4590000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L17",
@@ -843,7 +843,7 @@
      "start": 2,
      "count": 3,
      "price": 7820000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L18",
@@ -852,7 +852,7 @@
      "start": 1,
      "count": 4,
      "price": 1060000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L19",
@@ -870,7 +870,7 @@
      "start": 3,
      "count": 2,
      "price": 1160000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L21",
@@ -879,7 +879,7 @@
      "start": 5,
      "count": 2,
      "price": 7780000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L22",
@@ -906,7 +906,7 @@
      "start": 2,
      "count": 2,
      "price": 2410000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L25",
@@ -933,7 +933,7 @@
      "start": 1,
      "count": 4,
      "price": 2540000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L28",
@@ -942,7 +942,7 @@
      "start": 4,
      "count": 2,
      "price": 1190000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L29",
@@ -951,7 +951,7 @@
      "start": 3,
      "count": 3,
      "price": 1170000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L30",
@@ -960,7 +960,7 @@
      "start": 1,
      "count": 5,
      "price": 2290000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L31",
@@ -969,7 +969,7 @@
      "start": 1,
      "count": 4,
      "price": 4410000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L32",
@@ -987,7 +987,7 @@
      "start": 1,
      "count": 3,
      "price": 1230000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-neon-L34",
@@ -996,7 +996,7 @@
      "start": 2,
      "count": 4,
      "price": 2730000,
-     "type": "resale"
+     "type": "standard"
     }
    ],
    "hot": true,
@@ -1046,7 +1046,7 @@
      "start": 2,
      "count": 4,
      "price": 570000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L04",
@@ -1073,7 +1073,7 @@
      "start": 1,
      "count": 6,
      "price": 4380000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L07",
@@ -1082,7 +1082,7 @@
      "start": 2,
      "count": 3,
      "price": 2320000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L08",
@@ -1091,7 +1091,7 @@
      "start": 1,
      "count": 5,
      "price": 580000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L09",
@@ -1127,7 +1127,7 @@
      "start": 1,
      "count": 4,
      "price": 1330000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L13",
@@ -1136,7 +1136,7 @@
      "start": 2,
      "count": 3,
      "price": 560000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L14",
@@ -1163,7 +1163,7 @@
      "start": 2,
      "count": 2,
      "price": 1350000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L17",
@@ -1181,7 +1181,7 @@
      "start": 4,
      "count": 2,
      "price": 2460000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L19",
@@ -1199,7 +1199,7 @@
      "start": 2,
      "count": 3,
      "price": 570000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L21",
@@ -1235,7 +1235,7 @@
      "start": 4,
      "count": 2,
      "price": 2360000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L25",
@@ -1262,7 +1262,7 @@
      "start": 1,
      "count": 2,
      "price": 1360000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L28",
@@ -1271,7 +1271,7 @@
      "start": 1,
      "count": 2,
      "price": 1310000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L29",
@@ -1298,7 +1298,7 @@
      "start": 2,
      "count": 3,
      "price": 1240000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L32",
@@ -1307,7 +1307,7 @@
      "start": 1,
      "count": 4,
      "price": 2550000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L33",
@@ -1325,7 +1325,7 @@
      "start": 2,
      "count": 4,
      "price": 4430000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L35",
@@ -1334,7 +1334,7 @@
      "start": 2,
      "count": 4,
      "price": 1350000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L36",
@@ -1343,7 +1343,7 @@
      "start": 4,
      "count": 2,
      "price": 2350000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L37",
@@ -1352,7 +1352,7 @@
      "start": 1,
      "count": 4,
      "price": 1290000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L38",
@@ -1361,7 +1361,7 @@
      "start": 1,
      "count": 2,
      "price": 2160000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L39",
@@ -1379,7 +1379,7 @@
      "start": 1,
      "count": 5,
      "price": 600000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L41",
@@ -1442,7 +1442,7 @@
      "start": 2,
      "count": 4,
      "price": 4210000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L48",
@@ -1451,7 +1451,7 @@
      "start": 2,
      "count": 4,
      "price": 2570000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-winter-L49",
@@ -1535,7 +1535,7 @@
      "start": 1,
      "count": 5,
      "price": 1030000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L04",
@@ -1571,7 +1571,7 @@
      "start": 1,
      "count": 5,
      "price": 440000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L08",
@@ -1580,7 +1580,7 @@
      "start": 2,
      "count": 2,
      "price": 480000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L09",
@@ -1589,7 +1589,7 @@
      "start": 2,
      "count": 3,
      "price": 990000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L10",
@@ -1607,7 +1607,7 @@
      "start": 1,
      "count": 3,
      "price": 430000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L12",
@@ -1616,7 +1616,7 @@
      "start": 2,
      "count": 2,
      "price": 3150000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L13",
@@ -1634,7 +1634,7 @@
      "start": 1,
      "count": 3,
      "price": 1980000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L15",
@@ -1643,7 +1643,7 @@
      "start": 2,
      "count": 4,
      "price": 1020000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L16",
@@ -1652,7 +1652,7 @@
      "start": 1,
      "count": 5,
      "price": 470000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L17",
@@ -1670,7 +1670,7 @@
      "start": 1,
      "count": 4,
      "price": 450000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L19",
@@ -1679,7 +1679,7 @@
      "start": 2,
      "count": 4,
      "price": 500000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L20",
@@ -1688,7 +1688,7 @@
      "start": 1,
      "count": 5,
      "price": 500000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L21",
@@ -1706,7 +1706,7 @@
      "start": 3,
      "count": 2,
      "price": 470000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L23",
@@ -1742,7 +1742,7 @@
      "start": 1,
      "count": 2,
      "price": 1970000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L27",
@@ -1751,7 +1751,7 @@
      "start": 2,
      "count": 5,
      "price": 1720000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L28",
@@ -1760,7 +1760,7 @@
      "start": 1,
      "count": 2,
      "price": 1850000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L29",
@@ -1769,7 +1769,7 @@
      "start": 1,
      "count": 2,
      "price": 1030000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L30",
@@ -1805,7 +1805,7 @@
      "start": 1,
      "count": 3,
      "price": 980000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L34",
@@ -1814,7 +1814,7 @@
      "start": 3,
      "count": 2,
      "price": 1660000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L35",
@@ -1832,7 +1832,7 @@
      "start": 1,
      "count": 5,
      "price": 1100000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L37",
@@ -1841,7 +1841,7 @@
      "start": 2,
      "count": 4,
      "price": 3030000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-esports-L38",
@@ -1868,7 +1868,7 @@
      "start": 1,
      "count": 5,
      "price": 460000,
-     "type": "resale"
+     "type": "standard"
     }
    ],
    "description": "Trận chung kết giữa hai đội mạnh nhất mùa giải, kèm khu trải nghiệm thiết bị và giao lưu tuyển thủ sau trận.",
@@ -1898,7 +1898,7 @@
      "start": 3,
      "count": 3,
      "price": 390000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L02",
@@ -1916,7 +1916,7 @@
      "start": 1,
      "count": 4,
      "price": 2500000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L04",
@@ -1934,7 +1934,7 @@
      "start": 2,
      "count": 4,
      "price": 380000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L06",
@@ -1961,7 +1961,7 @@
      "start": 1,
      "count": 5,
      "price": 390000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L09",
@@ -1979,7 +1979,7 @@
      "start": 3,
      "count": 2,
      "price": 400000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L11",
@@ -1997,7 +1997,7 @@
      "start": 1,
      "count": 3,
      "price": 370000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L13",
@@ -2024,7 +2024,7 @@
      "start": 1,
      "count": 5,
      "price": 350000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L16",
@@ -2042,7 +2042,7 @@
      "start": 1,
      "count": 2,
      "price": 1590000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L18",
@@ -2051,7 +2051,7 @@
      "start": 1,
      "count": 4,
      "price": 810000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L19",
@@ -2060,7 +2060,7 @@
      "start": 2,
      "count": 2,
      "price": 830000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L20",
@@ -2069,7 +2069,7 @@
      "start": 1,
      "count": 5,
      "price": 360000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L21",
@@ -2096,7 +2096,7 @@
      "start": 1,
      "count": 6,
      "price": 1440000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L24",
@@ -2114,7 +2114,7 @@
      "start": 2,
      "count": 4,
      "price": 850000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L26",
@@ -2141,7 +2141,7 @@
      "start": 1,
      "count": 3,
      "price": 380000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L29",
@@ -2159,7 +2159,7 @@
      "start": 1,
      "count": 4,
      "price": 370000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L31",
@@ -2177,7 +2177,7 @@
      "start": 2,
      "count": 3,
      "price": 1430000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L33",
@@ -2204,7 +2204,7 @@
      "start": 3,
      "count": 2,
      "price": 850000,
-     "type": "resale"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L36",
@@ -2213,7 +2213,7 @@
      "start": 1,
      "count": 3,
      "price": 1540000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L37",
@@ -2222,7 +2222,7 @@
      "start": 3,
      "count": 3,
      "price": 1510000,
-     "type": "vip"
+     "type": "standard"
     },
     {
      "id": "ev-hoops-L38",
@@ -2231,7 +2231,7 @@
      "start": 3,
      "count": 2,
      "price": 1460000,
-     "type": "resale"
+     "type": "standard"
     }
    ],
    "description": "Trận đấu vòng bảng với màn biểu diễn giữa hiệp và mini game cho khán giả. Hai đội là đội giả lập dùng cho bản prototype.",

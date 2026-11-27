@@ -11,15 +11,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.MaterialToolbar
 import io.github.sotsuba.yotsubastp.R
 import io.github.sotsuba.yotsubastp.nav.Route
-import io.github.sotsuba.yotsubastp.ui.RouteScreen
 import io.github.sotsuba.yotsubastp.ui.formatVnd
 import io.github.sotsuba.yotsubastp.ui.locale
 import io.github.sotsuba.yotsubastp.ui.navigation
 
 /** My tickets: every booking as a mini pass (soonest first), or an empty state. The full pass + QR comes in M2.19. */
-class TicketsFragment : Fragment(R.layout.fragment_tickets), RouteScreen {
-    override val route: Route = Route.Tickets
-
+class TicketsFragment : Fragment(R.layout.fragment_tickets) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val list = view.findViewById<RecyclerView>(R.id.ticketList)
         ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->

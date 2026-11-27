@@ -13,15 +13,11 @@
     <string name="legend_group_status">Không đặt được</string>
     <string name="legend_hint">Chạm loại vé để ẩn/hiện</string>
     <string name="legend_type_standard">Vé thường</string>
-    <string name="legend_type_resale">Nhượng lại · giá gốc</string>
-    <string name="legend_type_vip">Gói VIP</string>
     <string name="legend_type_accessible">Chỗ cho người khuyết tật</string>
     <string name="legend_selected">Đang chọn</string>
     <string name="legend_booked">Đã đặt</string>
     <string name="legend_locked">Đang giữ</string>
     <string name="legend_type_standard_desc">Vé thường: hình tròn xanh dương tô đặc. Chạm để ẩn hoặc hiện</string>
-    <string name="legend_type_resale_desc">Vé nhượng lại giá gốc: hình tròn hồng tô đặc, viền trắng nét đứt khi phóng to. Chạm để ẩn hoặc hiện</string>
-    <string name="legend_type_vip_desc">Gói VIP: hình tròn vàng tô đặc, ngôi sao khi phóng to. Chạm để ẩn hoặc hiện</string>
     <string name="legend_type_accessible_desc">Chỗ cho người khuyết tật: hình tròn xanh nhạt tô đặc, hình người khi phóng to. Chạm để ẩn hoặc hiện</string>
     <string name="legend_selected_desc">Ghế đang chọn: hình tròn sáng, viền trắng, có dấu tích</string>
     <string name="legend_booked_desc">Ghế đã đặt: chấm xám nhỏ. Không đặt được</string>
@@ -50,8 +46,6 @@
     <string name="ticket_row">Hàng</string>
     <string name="ticket_seat">Ghế</string>
     <string name="ticket_type_standard">Vé thường</string>
-    <string name="ticket_type_resale">Nhượng lại</string>
-    <string name="ticket_type_vip">VIP</string>
     <string name="ticket_type_accessible">Chỗ khuyết tật</string>
     <string name="ticket_desc">%1$s, %2$s, %3$s, %4$s</string>
     <string name="total_caption">%1$d/%2$d ghế · đã gồm phí</string>
@@ -106,12 +100,6 @@
     <string name="pass_desc">Vé %1$s, %2$s. Cổng %3$s, khu %4$s, hàng %5$d, ghế %6$d</string>
     <string name="tickets_empty_title">Chưa có vé nào</string>
     <string name="tickets_empty_body">Vé bạn mua sẽ hiện ở đây kèm mã QR.</string>
-    <string name="switch_event_title">Đổi sự kiện?</string>
-    <plurals name="switch_event_body">
-        <item quantity="other">%1$d ghế đang chọn cho %2$s sẽ bị bỏ chọn.</item>
-    </plurals>
-    <string name="switch_event_ok">Đổi</string>
-    <string name="cancel">Huỷ</string>
     <string name="waiting_room_title">Phòng chờ ảo</string>
     <string name="detail_doors_open">Mở cửa %1$s</string>
     <plurals name="detail_sections">
@@ -134,8 +122,8 @@
     <string name="detail_rule_limit_body">Tài khoản đã xác minh số điện thoại. Vé bạn đã mua được tính vào giới hạn.</string>
     <string name="detail_rule_draw_title">Bốc thăm, không phải ai nhanh tay</string>
     <string name="detail_rule_draw_body">Sự kiện đông người mua mở bán qua phòng chờ ảo. Ai vào phòng chờ trước giờ mở bán đều được xếp thứ tự ngẫu nhiên lúc mở bán. Vào sớm không được ưu tiên.</string>
-    <string name="detail_rule_resale_title">Nhượng lại đúng giá gốc</string>
-    <string name="detail_rule_resale_body">Chỉ nhượng lại qua kênh chính thức, giá tối đa bằng giá gốc.</string>
+    <string name="detail_rule_own_title">Vé của bạn, bạn chịu trách nhiệm</string>
+    <string name="detail_rule_own_body">Không hoàn tiền, không bán lại. Kiểm tra sự kiện, ngày và ghế trước khi thanh toán.</string>
     <string name="detail_map_title">Sơ đồ chỗ ngồi</string>
     <string name="detail_map_body">Phóng to, lọc theo giá và chọn ghế</string>
     <string name="detail_demo_note">Dữ liệu mô phỏng cho bản demo. Thanh toán ở bước sau là sandbox, không bán vé thật.</string>
@@ -215,7 +203,7 @@
     <string name="checkout_method_card">Thẻ ngân hàng · thẻ thử nghiệm sandbox</string>
     <string name="checkout_method_wallet">Ví điện tử · sandbox</string>
     <string name="checkout_method_qr">Chuyển khoản QR · sandbox</string>
-    <string name="checkout_agree">Tôi đồng ý: vé chỉ được nhượng lại qua kênh chính thức với giá gốc</string>
+    <string name="checkout_agree">Tôi đồng ý: vé không hoàn tiền và tôi tự chịu trách nhiệm với vé đã mua</string>
     <string name="checkout_error_agree">Vui lòng đồng ý điều khoản</string>
     <plurals name="checkout_bottom_count">
         <item quantity="other">%1$d vé · đã gồm phí</item>
@@ -260,11 +248,9 @@
     <string name="pass_step_seat">Khu %1$s · hàng %2$d · ghế %3$d</string>
     <string name="pass_fact_doors">Mở cửa</string>
     <string name="pass_fact_start">Bắt đầu</string>
-    <string name="pass_fine">Ảnh chụp màn hình không dùng được vì mã QR đổi mỗi 30 giây. Chỉ nhượng lại qua kênh chính thức, tối đa bằng giá gốc.</string>
+    <string name="pass_fine">Ảnh chụp màn hình không dùng được: mã QR đổi mỗi 30 giây.</string>
     <string name="pass_action_calendar">Thêm lịch</string>
     <string name="pass_action_route">Đường đi</string>
-    <string name="pass_action_resale">Nhượng lại</string>
-    <string name="pass_resale_message">Nhượng lại qua kênh chính thức, giá tối đa bằng giá gốc (mô phỏng).</string>
     <string name="pass_calendar_none">Không có ứng dụng nào mở được sự kiện lịch</string>
     <string name="pass_calendar_share">Chia sẻ sự kiện lịch</string>
     <string name="pass_calendar_desc">%1$s · Mã đơn %2$s</string>

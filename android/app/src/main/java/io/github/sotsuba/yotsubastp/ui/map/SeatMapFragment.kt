@@ -37,7 +37,6 @@ import io.github.sotsuba.yotsubastp.booking.PriceBreakdown
 import io.github.sotsuba.yotsubastp.data.BookingRepository
 import io.github.sotsuba.yotsubastp.data.CatalogRepository
 import io.github.sotsuba.yotsubastp.data.EventData
-import io.github.sotsuba.yotsubastp.data.LastEventStore
 import io.github.sotsuba.yotsubastp.data.LiveInventory
 import io.github.sotsuba.yotsubastp.format.EventDateFormat
 import io.github.sotsuba.yotsubastp.model.SeatStatus
@@ -60,7 +59,7 @@ import kotlin.random.Random
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** The hub: seat map of one event (argument), with filter, legend, map controls, selection sheet and the top bar. */
+/** Seat map of one event (argument), with filter, legend, map controls, selection sheet and the top bar. */
 class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
     val eventId: String by lazy { requireNotNull(requireArguments().getString(ARG_EVENT_ID)) }
 
@@ -69,8 +68,6 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
             initializer { StadiumViewModel(createSavedStateHandle(), EventData.of(CatalogRepository.get(requireContext()), eventId)) }
         }
     }
-    /** Seats selected for this event (the Events screen asks before a switch drops them). */
-    val selectedCount: Int get() = viewModel.uiState.value.selectedIds.size
 
     private var legend: LegendBinder? = null
     private var partialDialog: AlertDialog? = null
@@ -81,7 +78,6 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         legendExpanded = savedInstanceState?.takeIf { it.containsKey(KEY_LEGEND_EXPANDED) }?.getBoolean(KEY_LEGEND_EXPANDED)
-        LastEventStore(requireContext()).eventId = eventId
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -427,7 +423,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         view.findViewById<View>(R.id.myTickets).setOnClickListener { navigation().navigate(Route.Tickets) }
     }
 
-    /** Back collapses an expanded sheet first (NavRules.backOnMap); otherwise the callback is off and back leaves the app. */
+    /** Back collapses an expanded sheet first (NavRules.backOnMap); otherwise the callback is off and back returns to Events. */
     private fun bindBack(sheetBehavior: BottomSheetBehavior<View>) {
         val callback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {

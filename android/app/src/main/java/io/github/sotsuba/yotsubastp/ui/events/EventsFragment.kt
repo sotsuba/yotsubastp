@@ -21,24 +21,19 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.sotsuba.yotsubastp.R
 import io.github.sotsuba.yotsubastp.data.CatalogRepository
 import io.github.sotsuba.yotsubastp.model.Event
 import io.github.sotsuba.yotsubastp.nav.NavRules
-import io.github.sotsuba.yotsubastp.nav.Pick
 import io.github.sotsuba.yotsubastp.nav.Route
 import io.github.sotsuba.yotsubastp.ui.MascotMotion
-import io.github.sotsuba.yotsubastp.ui.RouteScreen
 import io.github.sotsuba.yotsubastp.ui.formatVnd
 import io.github.sotsuba.yotsubastp.ui.locale
 import io.github.sotsuba.yotsubastp.ui.navigation
 import kotlinx.coroutines.launch
 
-/** Event picker (prototype home), opened from the map's top bar: search, categories, upcoming pass, event cards. */
-class EventsFragment : Fragment(R.layout.fragment_events), RouteScreen {
-    override val route: Route = Route.Events
-
+/** Start screen and root (prototype home): search, categories, upcoming pass, event cards; picking one opens its map. */
+class EventsFragment : Fragment(R.layout.fragment_events) {
     private val viewModel: EventsViewModel by viewModels {
         viewModelFactory { initializer { EventsViewModel(createSavedStateHandle(), HubData.load(requireContext())) } }
     }
@@ -52,7 +47,7 @@ class EventsFragment : Fragment(R.layout.fragment_events), RouteScreen {
             insets
         }
         view.doOnAttach { it.requestApplyInsets() }
-        view.findViewById<View>(R.id.eventsBack).setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
+        view.findViewById<View>(R.id.eventsTickets).setOnClickListener { navigation().navigate(Route.Tickets) }
         view.findViewById<ImageView>(R.id.eventsMascot)?.let(MascotMotion::attach) // portrait only
 
         val search = view.findViewById<EditText>(R.id.eventSearch)
@@ -95,23 +90,8 @@ class EventsFragment : Fragment(R.layout.fragment_events), RouteScreen {
         }
     }
 
-    /** NavRules.pick: same event → its map; another event with seats selected → confirm; hot → waiting room. */
-    private fun pick(event: Event) {
-        val map = navigation().currentMap()
-        when (val pick = NavRules.pick(event.id, event.hot, map?.eventId, map?.selectedCount ?: 0)) {
-            is Pick.Go -> navigation().navigate(pick.route)
-            is Pick.Confirm -> {
-                val count = map?.selectedCount ?: 0
-                val current = map?.eventId?.let { CatalogRepository.get(requireContext()).event(it).title }.orEmpty()
-                MaterialAlertDialogBuilder(requireContext())
-                    .setTitle(R.string.switch_event_title)
-                    .setMessage(resources.getQuantityString(R.plurals.switch_event_body, count, count, current))
-                    .setNegativeButton(R.string.cancel, null)
-                    .setPositiveButton(R.string.switch_event_ok) { _, _ -> navigation().navigate(pick.route) }
-                    .show()
-            }
-        }
-    }
+    /** NavRules.pick: hot → waiting room, otherwise the event's map. */
+    private fun pick(event: Event) = navigation().navigate(NavRules.pick(event.id, event.hot))
 
     private companion object {
         const val LIST_BOTTOM_PX = 24

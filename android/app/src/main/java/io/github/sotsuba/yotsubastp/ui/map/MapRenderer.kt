@@ -2,7 +2,6 @@ package io.github.sotsuba.yotsubastp.ui.map
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -17,9 +16,6 @@ import io.github.sotsuba.yotsubastp.model.TicketType
 import io.github.sotsuba.yotsubastp.model.WorldRect
 import io.github.sotsuba.yotsubastp.ui.UiState
 import io.github.sotsuba.yotsubastp.viewport.Viewport
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * Draws only: paints, per-layout caches and the draw pass. Makes no decisions about selection or viewport.
@@ -30,7 +26,7 @@ import kotlin.math.sin
  * "Bookable now?" is told by shape, fill and size, never by color alone (readable in grayscale / by color-blind users):
  * bookable = full-size filled circle (ticket-type color as a secondary cue); bookable but out of the filter = hollow
  * ring; selected = light fill + white outline (+ check when zoomed); booked = small dot; locked = hollow square
- * (+ lock when zoomed). Type glyphs (VIP star, accessible person, resale dashed ring) appear only when zoomed.
+ * (+ lock when zoomed). The accessible glyph (person) appears only when zoomed.
  */
 class MapRenderer(private val context: Context) {
     private val density = context.resources.displayMetrics.density
@@ -74,8 +70,6 @@ class MapRenderer(private val context: Context) {
         fillPaint(
             when (it) {
                 TicketType.STANDARD -> R.color.map_seat_standard
-                TicketType.RESALE -> R.color.map_seat_resale
-                TicketType.VIP -> R.color.map_seat_vip
                 TicketType.ACCESSIBLE -> R.color.map_seat_accessible
             },
         )
@@ -86,7 +80,6 @@ class MapRenderer(private val context: Context) {
     private val bookedPaint = fillPaint(R.color.map_seat_booked)
     private val selectedOutlinePaint = strokePaint(R.color.map_seat_selected_outline)
     private val lockedOutlinePaint = strokePaint(R.color.map_seat_locked)
-    private val resaleRingPaint = strokePaint(R.color.map_seat_resale_ring).apply { strokeCap = Paint.Cap.BUTT }
     private val checkPaint = strokePaint(R.color.map_seat_selected_mark)
     private val lockShacklePaint = strokePaint(R.color.map_seat_locked)
     private val lockBodyPaint = fillPaint(R.color.map_seat_locked)
@@ -104,7 +97,7 @@ class MapRenderer(private val context: Context) {
         val check = Path()
         val lockShackle = Path()
         val lockBody = Path()
-        val glyphs = Path() // VIP star + accessible person, filled
+        val glyphs = Path() // accessible person, filled
         var size = 0f // mark box edge in world units; stroke width derives from it
 
         fun rewind() {
@@ -150,7 +143,6 @@ class MapRenderer(private val context: Context) {
     private val lockedSquares = Path()
     private val bookedDots = Path()
     private val hollowRings: Array<Path> = Array(TicketType.entries.size) { Path() }
-    private val resaleRings = Path()
     private val centeredMarks = Marks()
     private val compactMarks = Marks()
     private val scratch = RectF() // path building only
@@ -168,8 +160,6 @@ class MapRenderer(private val context: Context) {
         seatCorner = seatWorldSize * CORNER
         centeredMarks.size = seatWorldSize * MARK_SIZE
         compactMarks.size = seatWorldSize * COMPACT_MARK_SIZE
-        // Dash lengths in world units: the pattern scales with the seat, so it reads the same at every zoom.
-        resaleRingPaint.pathEffect = DashPathEffect(floatArrayOf(seatWorldSize * RING_DASH, seatWorldSize * RING_GAP), 0f)
         buildSections(layout)
         buildStageAndGates(layout)
     }
@@ -180,7 +170,6 @@ class MapRenderer(private val context: Context) {
         lockedSquares.rewind()
         bookedDots.rewind()
         for (p in hollowRings) p.rewind()
-        resaleRings.rewind()
         centeredMarks.rewind()
         compactMarks.rewind()
         for (i in seats.indices) {
@@ -201,7 +190,6 @@ class MapRenderer(private val context: Context) {
             val mark = when {
                 kind == KIND_SELECTED || kind == KIND_LOCKED -> kind
                 kind != KIND_AVAILABLE -> MARK_NONE
-                type == TicketType.VIP -> MARK_STAR
                 type == TicketType.ACCESSIBLE -> MARK_PERSON
                 else -> MARK_NONE
             }
@@ -217,7 +205,7 @@ class MapRenderer(private val context: Context) {
                     lockedSquares.addRect(cx - half, cy - half, cx + half, cy + half, Path.Direction.CW)
                 }
                 KIND_OUT_OF_FILTER -> addShape(hollowRings[seatType[i]], i, seatWorldSize * HOLLOW_INSET)
-                KIND_AVAILABLE -> if (type == TicketType.RESALE) addShape(resaleRings, i, r.width() * RING_INSET)
+                KIND_AVAILABLE -> Unit
             }
             if (mark != MARK_NONE) {
                 addMarks(centeredMarks, mark, cx, cy)
@@ -302,10 +290,6 @@ class MapRenderer(private val context: Context) {
         }
         lockedOutlinePaint.strokeWidth = stroke
         canvas.drawPath(lockedSquares, lockedOutlinePaint)
-        if (marks) {
-            resaleRingPaint.strokeWidth = RING_DP * px
-            canvas.drawPath(resaleRings, resaleRingPaint)
-        }
         selectedOutlinePaint.strokeWidth = minOf(seatWorldSize * SELECTED_STROKE, OUTLINE_DP * px)
         canvas.drawPath(selectedOutlines, selectedOutlinePaint)
     }
@@ -379,18 +363,6 @@ class MapRenderer(private val context: Context) {
                 m.lockShackle.lineTo(cx + half, cy)
                 m.lockBody.addRect(cx - 0.3f * s, cy - 0.02f * s, cx + 0.3f * s, cy + 0.34f * s, Path.Direction.CW)
             }
-            MARK_STAR -> {
-                val outer = 0.62f * s
-                val inner = 0.26f * s
-                for (k in 0 until 10) {
-                    val a = (-90.0 + k * 36.0) * PI / 180.0
-                    val radius = if (k % 2 == 0) outer else inner
-                    val x = cx + (radius * cos(a)).toFloat()
-                    val y = cy + 0.04f * s + (radius * sin(a)).toFloat()
-                    if (k == 0) m.glyphs.moveTo(x, y) else m.glyphs.lineTo(x, y)
-                }
-                m.glyphs.close()
-            }
             MARK_PERSON -> {
                 m.glyphs.addCircle(cx, cy - 0.3f * s, 0.15f * s, Path.Direction.CW)
                 m.glyphs.addRoundRect(cx - 0.26f * s, cy - 0.1f * s, cx + 0.26f * s, cy + 0.42f * s, 0.1f * s, 0.1f * s, Path.Direction.CW)
@@ -441,7 +413,6 @@ class MapRenderer(private val context: Context) {
         const val KIND_LOCKED = 3
         const val KIND_OUT_OF_FILTER = 6 // bookable, misses the filter: hollow ring
         const val MARK_NONE = 0
-        const val MARK_STAR = 4
         const val MARK_PERSON = 5
 
         const val CORNER = 0.2f // × seat edge, rectangular seats only
@@ -457,9 +428,6 @@ class MapRenderer(private val context: Context) {
         const val HOLLOW_STROKE = 0.14f // ring / square stroke × seat edge, at most HOLLOW_MAX_DP
         const val HOLLOW_INSET = 0.07f // ring sits half its max relative stroke inside the seat edge
         const val SELECTED_STROKE = 0.2f // × seat edge, at most OUTLINE_DP
-        const val RING_DASH = 0.2f // × seat edge, resale ring
-        const val RING_GAP = 0.12f // × seat edge
-        const val RING_INSET = 0.12f // resale ring sits this far inside the seat edge (× seat edge)
 
         const val SECTION_LABEL_SIZE = 15f // world units, like the prototype's .sec-t
         const val STAGE_TEXT_SIZE = 18f
@@ -471,7 +439,6 @@ class MapRenderer(private val context: Context) {
 
         const val SECTION_STROKE_DP = 1f
         const val OUTLINE_DP = 2f
-        const val RING_DP = 1.2f
         const val HOLLOW_MAX_DP = 2f
         const val HIGHLIGHT_STROKE_DP = 3f
         const val HIGHLIGHT_RADIUS = 1.1f // × seat width

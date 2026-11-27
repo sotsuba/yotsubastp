@@ -1,8 +1,9 @@
 package io.github.sotsuba.yotsubastp.nav
 
 /**
- * Screens of the app. The seat map is the hub: it is the root of the back stack and every other screen is opened
- * from it and pops back to it. Pure Kotlin; [encode]/[decode] carry a route in a fragment's arguments.
+ * Screens of the app. Events is the start screen and the root of the back stack (never on it); every other screen,
+ * the seat map included, is pushed on top. Pure Kotlin; [encode]/[decode] carry a route in a fragment's arguments and
+ * name its back stack entry.
  */
 sealed interface Route {
     data class SeatMap(val eventId: String) : Route
@@ -68,55 +69,40 @@ sealed interface NavOp {
     /** Open [route] on top of the current screen; back returns to it. */
     data class Push(val route: Route) : NavOp
 
-    /** Drop every screen above the map and show [map] (switching event). */
-    data class ResetTo(val map: Route.SeatMap) : NavOp
+    /** Pop back to [route], which is already on the back stack (e.g. detail → the map it was opened from). */
+    data class PopTo(val route: Route) : NavOp
 
-    /** Drop every screen above the map, show [map], then open [top] over it (after a purchase: tickets, back → map). */
-    data class ResetAndPush(val map: Route.SeatMap, val top: Route) : NavOp
+    /** Drop every screen above Events. */
+    data object ToRoot : NavOp
+
+    /** Drop every screen above Events, then open [top] over it (waiting room → map; purchase → pass). */
+    data class ResetAndPush(val top: Route) : NavOp
 
     /** Nothing to do (e.g. the screen is already on top: a double tap must not stack it twice). */
     data object None : NavOp
 }
 
-/** Result of picking an event on the Events screen. */
-sealed interface Pick {
-    /** Go to [route] now. */
-    data class Go(val route: Route) : Pick
-
-    /** Seats are selected for another event: ask first; on OK go to [route] (the old map and its selection are dropped). */
-    data class Confirm(val route: Route) : Pick
-}
-
 /** What system back does on the seat map. */
-enum class MapBack { COLLAPSE_SHEET, EXIT }
+enum class MapBack { COLLAPSE_SHEET, BACK_TO_EVENTS }
 
 object NavRules {
-    /** Cold start: the map of the last chosen event, or the featured event the first time (or if it no longer exists). */
-    fun start(remembered: String?, eventIds: Collection<String>, featuredId: String): Route.SeatMap =
-        Route.SeatMap(remembered?.takeIf { it in eventIds } ?: featuredId)
-
-    /** Opening [target] while [current] is on top. A map route always resets the stack: the map is never stacked. */
-    fun open(current: Route?, target: Route): NavOp = when {
-        target is Route.SeatMap -> NavOp.ResetTo(target)
-        target == current -> NavOp.None
+    /**
+     * Opening [target] over [stack] (the routes above Events, top last). Events pops to the root; a map already on the
+     * stack is popped back to; any other map replaces the stack, so there is never more than one map.
+     */
+    fun open(stack: List<Route>, target: Route): NavOp = when {
+        target == Route.Events -> NavOp.ToRoot
+        target == stack.lastOrNull() -> NavOp.None
+        target is Route.SeatMap -> if (target in stack) NavOp.PopTo(target) else NavOp.ResetAndPush(target)
         else -> NavOp.Push(target)
     }
 
-    /** After a purchase the stack is cleared to the map of the event bought for, and the new pass opens over it. */
-    fun afterPurchase(eventId: String, bookingId: String): NavOp =
-        NavOp.ResetAndPush(Route.SeatMap(eventId), Route.Pass(bookingId, purchased = true))
+    /** After a purchase the stack is cleared to Events and the new pass opens over it. */
+    fun afterPurchase(bookingId: String): NavOp = NavOp.ResetAndPush(Route.Pass(bookingId, purchased = true))
 
-    /**
-     * Picking event [eventId] on the Events screen while the map shows [mapEventId] with [selectedCount] seats selected.
-     * The same event returns to its map as it was. Another event: hot events go through the waiting room first;
-     * a non-empty selection (it belongs to the old event) is only dropped after the user confirms.
-     */
-    fun pick(eventId: String, hot: Boolean, mapEventId: String?, selectedCount: Int): Pick {
-        if (eventId == mapEventId) return Pick.Go(Route.SeatMap(eventId))
-        val route = if (hot) Route.WaitingRoom(eventId) else Route.SeatMap(eventId)
-        return if (selectedCount > 0) Pick.Confirm(route) else Pick.Go(route)
-    }
+    /** Picking an event on the Events screen: hot events go through the waiting room first, others open their map. */
+    fun pick(eventId: String, hot: Boolean): Route = if (hot) Route.WaitingRoom(eventId) else Route.SeatMap(eventId)
 
-    /** Back on the map collapses an expanded sheet first, then leaves the app. */
-    fun backOnMap(sheetExpanded: Boolean): MapBack = if (sheetExpanded) MapBack.COLLAPSE_SHEET else MapBack.EXIT
+    /** Back on the map collapses an expanded sheet first, then returns to Events. */
+    fun backOnMap(sheetExpanded: Boolean): MapBack = if (sheetExpanded) MapBack.COLLAPSE_SHEET else MapBack.BACK_TO_EVENTS
 }
