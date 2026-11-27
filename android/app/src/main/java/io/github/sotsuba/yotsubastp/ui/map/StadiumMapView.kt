@@ -1,11 +1,13 @@
 package io.github.sotsuba.yotsubastp.ui.map
 
-import android.content.Context
 import android.animation.ValueAnimator
+import android.content.Context
 import android.graphics.Canvas
+import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
 import android.util.AttributeSet
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.os.BundleCompat
@@ -16,6 +18,7 @@ import io.github.sotsuba.yotsubastp.model.LayoutSection
 import io.github.sotsuba.yotsubastp.model.SeatId
 import io.github.sotsuba.yotsubastp.model.WorldPoint
 import io.github.sotsuba.yotsubastp.model.WorldRect
+import io.github.sotsuba.yotsubastp.selection.TapFeedback
 import io.github.sotsuba.yotsubastp.ui.UiState
 import io.github.sotsuba.yotsubastp.viewport.ScreenPoint
 import io.github.sotsuba.yotsubastp.viewport.ScreenRect
@@ -162,6 +165,20 @@ class StadiumMapView @JvmOverloads constructor(
         val target = vp.centerOn(center, visible, scale).clamp(width.toFloat(), height.toFloat(), bounds, topInsetPx, bottomInsetPx)
         gestures.animateTo(target)
         startHighlight(id)
+    }
+
+    /**
+     * Haptic feedback for a seat tap (T2.23.6), called from tap handling, never from drawing. Android 11+ has distinct
+     * confirm/reject effects; older versions get a light tap vs a stronger long-press buzz. Follows the system
+     * touch-feedback setting (no flag overrides it); needs no permission.
+     */
+    fun feel(feedback: TapFeedback) {
+        val effect = when (feedback) {
+            TapFeedback.CONFIRM -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.KEYBOARD_TAP
+            TapFeedback.REJECT -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
+            TapFeedback.NONE -> return
+        }
+        performHapticFeedback(effect)
     }
 
     /** Rings [id] briefly without moving the view (a seat another buyer just took). Unknown ids are ignored. */
