@@ -6,25 +6,17 @@ import kotlin.math.roundToInt
 
 enum class PayMethod { CARD, WALLET, QR }
 
-enum class FormError { NAME_MISSING, EMAIL_INVALID, NOT_AGREED }
+enum class FormError { NOT_AGREED }
 
-/** Checkout form (prototype): name as on the ID card, email for the tickets, payment method (sandbox), consent. */
+/**
+ * Checkout form: payment method (sandbox) and consent to the resale rule. No holder name and no email (T2.18.8):
+ * tickets are not named and they live in My tickets, nothing is sent.
+ */
 data class CheckoutForm(
-    val name: String = "",
-    val email: String = "",
     val method: PayMethod = PayMethod.CARD,
     val agreed: Boolean = false,
 ) {
-    fun errors(): Set<FormError> = buildSet {
-        if (name.isBlank()) add(FormError.NAME_MISSING)
-        if (!EMAIL.matches(email.trim())) add(FormError.EMAIL_INVALID)
-        if (!agreed) add(FormError.NOT_AGREED)
-    }
-
-    private companion object {
-        /** Same check as the prototype: something@something.something, no spaces. */
-        val EMAIL = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
-    }
+    fun errors(): Set<FormError> = if (agreed) emptySet() else setOf(FormError.NOT_AGREED)
 }
 
 /** Ticket prices + service fee (rate of the subtotal, rounded to the nearest 1,000 VND like the prototype) = total. */

@@ -161,8 +161,8 @@ class EventDetailFragment : Fragment(R.layout.fragment_event_detail), RouteScree
 
     private fun bindRules(view: View, purchaseLimit: Int) {
         bindRule(
-            view.findViewById(R.id.ruleNamed), R.drawable.ic_person,
-            resources.getQuantityString(R.plurals.detail_rule_named_title, purchaseLimit, purchaseLimit), R.string.detail_rule_named_body,
+            view.findViewById(R.id.ruleLimit), R.drawable.ic_person,
+            resources.getQuantityString(R.plurals.detail_rule_limit_title, purchaseLimit, purchaseLimit), R.string.detail_rule_limit_body,
         )
         bindRule(view.findViewById(R.id.ruleDraw), R.drawable.ic_shuffle, getString(R.string.detail_rule_draw_title), R.string.detail_rule_draw_body)
         bindRule(view.findViewById(R.id.ruleResale), R.drawable.ic_swap, getString(R.string.detail_rule_resale_title), R.string.detail_rule_resale_body)

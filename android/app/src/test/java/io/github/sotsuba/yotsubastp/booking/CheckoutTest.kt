@@ -7,27 +7,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CheckoutTest {
-    private val ok = CheckoutForm(name = "Nguyễn Văn A", email = "a@example.com", agreed = true)
-
     @Test
-    fun `a complete form has no errors`() {
-        assertEquals(emptySet<FormError>(), ok.errors())
-        assertEquals(emptySet<FormError>(), ok.copy(email = "  a@example.com ").errors())
-    }
-
-    @Test
-    fun `each missing field is reported`() {
-        assertEquals(setOf(FormError.NAME_MISSING, FormError.EMAIL_INVALID, FormError.NOT_AGREED), CheckoutForm().errors())
-        assertEquals(setOf(FormError.NAME_MISSING), ok.copy(name = "   ").errors())
-        assertEquals(setOf(FormError.NOT_AGREED), ok.copy(agreed = false).errors())
-    }
-
-    @Test
-    fun `email needs one at sign, a dot in the domain and no spaces`() {
-        listOf("a", "a@b", "a@b.", "@b.c", "a b@c.d", "a@b c.d", "a@@b.c").forEach {
-            assertEquals(it, setOf(FormError.EMAIL_INVALID), ok.copy(email = it).errors())
-        }
-        listOf("a@b.c", "first.last@mail.example.vn").forEach { assertTrue(it, ok.copy(email = it).errors().isEmpty()) }
+    fun `consent is all the form needs, whatever the payment method`() {
+        assertEquals(setOf(FormError.NOT_AGREED), CheckoutForm().errors())
+        PayMethod.entries.forEach { assertTrue(CheckoutForm(method = it, agreed = true).errors().isEmpty()) }
     }
 
     @Test
@@ -67,7 +50,7 @@ class CheckoutTest {
 
     @Test
     fun `a booking id is stored only once`() {
-        val booking = Booking("B1", "ev", "A", listOf("104-1-1"))
+        val booking = Booking("B1", "ev", listOf("104-1-1"))
         val once = Bookings.withBooking(emptyList(), booking)
         assertEquals(once, Bookings.withBooking(once, booking))
         assertEquals(2, Bookings.withBooking(once, booking.copy(id = "B2")).size)

@@ -28,8 +28,6 @@ class CheckoutViewModelTest {
     }
 
     private fun CheckoutViewModel.fillIn() {
-        setName("  Nguyễn Văn A ")
-        setEmail("a@example.com")
         setMethod(PayMethod.WALLET)
         setAgreed(true)
     }
@@ -84,15 +82,14 @@ class CheckoutViewModelTest {
     }
 
     @Test
-    fun `pay with an empty form shows every error and books nothing`() {
+    fun `pay without consent shows the error and books nothing`() {
         val holds = FakeHolds()
         val vm = CheckoutViewModel(SavedStateHandle(), hold, holds, nowMs = 0)
         assertEquals(PayStart.INVALID, vm.pay(0) { error("no id for an invalid form") })
-        assertEquals(setOf(FormError.NAME_MISSING, FormError.EMAIL_INVALID, FormError.NOT_AGREED), vm.ui.value.shownErrors)
+        assertEquals(setOf(FormError.NOT_AGREED), vm.ui.value.shownErrors)
         assertFalse(vm.ui.value.paying)
-        vm.setName("A")
         vm.setAgreed(true)
-        assertEquals(setOf(FormError.EMAIL_INVALID), vm.ui.value.shownErrors) // fixing a field clears its error
+        assertTrue(vm.ui.value.shownErrors.isEmpty()) // ticking the box clears its error
         assertEquals(listOf("hold"), holds.log)
     }
 
@@ -106,7 +103,7 @@ class CheckoutViewModelTest {
         assertEquals(PayStart.ALREADY, vm.pay(1_100) { "B${++ids}" })
         assertTrue(vm.ui.value.paying)
         val booking = vm.completePayment()
-        assertEquals(Booking("B1", "ev", "Nguyễn Văn A", hold.seatIds), booking)
+        assertEquals(Booking("B1", "ev", hold.seatIds), booking)
         assertNull(vm.completePayment())
         assertEquals(PayStart.ALREADY, vm.pay(1_200) { "B${++ids}" })
         assertEquals(1, ids)

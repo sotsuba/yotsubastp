@@ -83,7 +83,7 @@
             android:text="@string/detail_rules_title" />
 
         <include
-            android:id="@+id/ruleNamed"
+            android:id="@+id/ruleLimit"
             layout="@layout/item_detail_rule" />
 
         <include

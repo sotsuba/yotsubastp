@@ -61,8 +61,6 @@ class CheckoutViewModel(
     private val _ui = MutableStateFlow(
         CheckoutUi(
             CheckoutForm(
-                name = saved[KEY_NAME] ?: "",
-                email = saved[KEY_EMAIL] ?: "",
                 method = saved.get<String>(KEY_METHOD)?.let { m -> PayMethod.entries.firstOrNull { it.name == m } } ?: PayMethod.CARD,
                 agreed = saved[KEY_AGREED] ?: false,
             ),
@@ -82,10 +80,6 @@ class CheckoutViewModel(
 
     /** True when a Pay tap was accepted but the payment has not answered yet (also after rotation or process death). */
     val paymentPending: Boolean get() = session.paymentPending
-
-    fun setName(value: String) = updateForm(FormError.NAME_MISSING) { it.copy(name = value) }
-
-    fun setEmail(value: String) = updateForm(FormError.EMAIL_INVALID) { it.copy(email = value) }
 
     fun setMethod(value: PayMethod) = updateForm(null) { it.copy(method = value) }
 
@@ -118,7 +112,7 @@ class CheckoutViewModel(
             return null
         }
         heldHere = true
-        val booking = Booking(requireNotNull(session.bookingId), hold.eventId, _ui.value.form.name.trim(), hold.seatIds)
+        val booking = Booking(requireNotNull(session.bookingId), hold.eventId, hold.seatIds)
         holds.buy(booking)
         session = session.completed()
         saved[KEY_PAID] = true
@@ -151,8 +145,6 @@ class CheckoutViewModel(
         val ui = _ui.value
         val form = change(ui.form)
         if (form == ui.form) return
-        saved[KEY_NAME] = form.name
-        saved[KEY_EMAIL] = form.email
         saved[KEY_METHOD] = form.method.name
         saved[KEY_AGREED] = form.agreed
         setUi(ui.copy(form = form, shownErrors = if (clears == null) ui.shownErrors else ui.shownErrors - clears))
@@ -169,8 +161,6 @@ class CheckoutViewModel(
         const val KEY_BOOKING_ID = "booking_id"
         const val KEY_PAID = "paid"
         const val KEY_RELEASED = "released"
-        const val KEY_NAME = "form_name"
-        const val KEY_EMAIL = "form_email"
         const val KEY_METHOD = "form_method"
         const val KEY_AGREED = "form_agreed"
         const val KEY_ERRORS = "form_errors"

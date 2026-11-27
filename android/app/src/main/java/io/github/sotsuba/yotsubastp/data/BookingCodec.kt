@@ -5,7 +5,10 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
-/** Bookings as JSON for local storage (org.json, ADR 024). A malformed entry is skipped, never a crash. */
+/**
+ * Bookings as JSON for local storage (org.json, ADR 024). A malformed entry is skipped, never a crash; a
+ * `holderName` written by builds before T2.18.8 is ignored.
+ */
 object BookingCodec {
     fun encode(bookings: List<Booking>): String = JSONArray().apply {
         bookings.forEach { b ->
@@ -13,7 +16,6 @@ object BookingCodec {
                 JSONObject()
                     .put(ID, b.id)
                     .put(EVENT, b.eventId)
-                    .put(HOLDER, b.holderName)
                     .put(SEATS, JSONArray(b.seatIds)),
             )
         }
@@ -32,12 +34,11 @@ object BookingCodec {
             val seatIds = (0 until seats.length()).mapNotNull { seats.optString(it).takeIf(String::isNotEmpty) }
             val id = o.optString(ID)
             val event = o.optString(EVENT)
-            if (id.isEmpty() || event.isEmpty() || seatIds.isEmpty()) null else Booking(id, event, o.optString(HOLDER), seatIds)
+            if (id.isEmpty() || event.isEmpty() || seatIds.isEmpty()) null else Booking(id, event, seatIds)
         }
     }
 
     private const val ID = "id"
     private const val EVENT = "eventId"
-    private const val HOLDER = "holderName"
     private const val SEATS = "seatIds"
 }

@@ -16,15 +16,14 @@ import io.github.sotsuba.yotsubastp.model.Venue
 import kotlin.math.abs
 import kotlin.math.atan2
 
-/** A purchase: one or more seats of one event, in the holder's name. Stored bookings arrive with checkout (M2.18). */
-data class Booking(val id: String, val eventId: String, val holderName: String, val seatIds: List<SeatId>)
+/** A purchase: one or more seats of one event. Tickets carry no holder name (T2.18.8). */
+data class Booking(val id: String, val eventId: String, val seatIds: List<SeatId>)
 
 /** Where a ticket's seat is and which gate to use. */
 data class TicketSeat(val section: String, val row: Int, val number: Int, val tier: SectionTier, val gateId: String)
 
 object DemoBooking {
     const val ID = "BDEMO1"
-    const val HOLDER = "Nguyễn Văn A"
 
     /**
      * The prototype's sample ticket (seedBooking), so "My tickets" is not empty before checkout exists: one seat at the
@@ -43,7 +42,7 @@ object DemoBooking {
         val seat = candidates
             .map { (row, section, n) -> VenueLayoutBuilder.seatId(section, row, n) }
             .firstOrNull { offers[it]?.status == SeatStatus.BOOKED } ?: return null
-        return Booking(ID, event.id, HOLDER, listOf(seat))
+        return Booking(ID, event.id, listOf(seat))
     }
 }
 
