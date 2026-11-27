@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portrait price filter sheet (T2.22.8): the same label + slider as the landscape panel. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="24dp">
+
+    <include
+        layout="@layout/view_price_filter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+</FrameLayout>

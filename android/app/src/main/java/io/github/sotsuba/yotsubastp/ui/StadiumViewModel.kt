@@ -165,6 +165,9 @@ class StadiumViewModel(
         updateFilter { it.copy(priceRange = range.takeUnless { r -> r.covers(bounds) }) }
     }
 
+    /** Price chip ×: drops the price criterion only; the legend's hidden types stay. */
+    fun clearPriceRange() = updateFilter { it.copy(priceRange = null) }
+
     fun clearFilter() = updateFilter { FilterState() }
 
     private fun updateFilter(change: (FilterState) -> FilterState) {
