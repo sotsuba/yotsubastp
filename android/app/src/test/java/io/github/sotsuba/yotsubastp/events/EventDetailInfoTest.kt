@@ -15,7 +15,7 @@ class EventDetailInfoTest {
     private val plain = catalog.event("ev-esports")
     private val offers = mapOf(
         "A-1-1" to SeatOffer(SeatStatus.AVAILABLE, TicketType.STANDARD, 500_000),
-        "A-1-2" to SeatOffer(SeatStatus.AVAILABLE, TicketType.VIP, 1_200_000),
+        "A-1-2" to SeatOffer(SeatStatus.AVAILABLE, TicketType.ACCESSIBLE, 1_200_000),
         "A-1-3" to SeatOffer(SeatStatus.BOOKED),
         "A-1-4" to SeatOffer(SeatStatus.LOCKED),
     )

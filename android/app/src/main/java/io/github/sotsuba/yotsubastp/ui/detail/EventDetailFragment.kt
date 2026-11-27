@@ -32,7 +32,6 @@ import io.github.sotsuba.yotsubastp.model.Catalog
 import io.github.sotsuba.yotsubastp.model.Event
 import io.github.sotsuba.yotsubastp.model.StadiumLayout
 import io.github.sotsuba.yotsubastp.nav.Route
-import io.github.sotsuba.yotsubastp.ui.RouteScreen
 import io.github.sotsuba.yotsubastp.ui.events.CategoryNames
 import io.github.sotsuba.yotsubastp.ui.events.EventArtDrawable
 import io.github.sotsuba.yotsubastp.ui.formatVnd
@@ -45,10 +44,8 @@ import io.github.sotsuba.yotsubastp.ui.navigation
  * "Back to seat map". Everything is read once from the catalog and the bookings: nothing here changes while the screen
  * is open, so there is no ViewModel (like My tickets); the scroll position survives rotation through the view state.
  */
-class EventDetailFragment : Fragment(R.layout.fragment_event_detail), RouteScreen {
+class EventDetailFragment : Fragment(R.layout.fragment_event_detail) {
     private val eventId: String by lazy { requireNotNull(requireArguments().getString(ARG_EVENT_ID)) }
-
-    override val route: Route get() = Route.EventDetail(eventId)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val catalog = CatalogRepository.get(requireContext())
@@ -165,7 +162,7 @@ class EventDetailFragment : Fragment(R.layout.fragment_event_detail), RouteScree
             resources.getQuantityString(R.plurals.detail_rule_limit_title, purchaseLimit, purchaseLimit), R.string.detail_rule_limit_body,
         )
         bindRule(view.findViewById(R.id.ruleDraw), R.drawable.ic_shuffle, getString(R.string.detail_rule_draw_title), R.string.detail_rule_draw_body)
-        bindRule(view.findViewById(R.id.ruleResale), R.drawable.ic_swap, getString(R.string.detail_rule_resale_title), R.string.detail_rule_resale_body)
+        bindRule(view.findViewById(R.id.ruleOwn), R.drawable.ic_tickets, getString(R.string.detail_rule_own_title), R.string.detail_rule_own_body)
     }
 
     private fun bindRule(rule: View, icon: Int, title: String, body: Int) {

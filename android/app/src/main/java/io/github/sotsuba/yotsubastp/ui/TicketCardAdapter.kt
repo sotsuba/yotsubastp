@@ -85,8 +85,6 @@ class TicketCardAdapter(
         val ZONE_NAMES = mapOf("floor" to R.string.zone_floor, "lower" to R.string.zone_lower, "upper" to R.string.zone_upper)
         val LOOKS = mapOf(
             TicketType.STANDARD to Look(R.string.ticket_type_standard, R.color.map_seat_standard, R.drawable.ic_type_standard),
-            TicketType.RESALE to Look(R.string.ticket_type_resale, R.color.map_seat_resale, R.drawable.ic_type_resale),
-            TicketType.VIP to Look(R.string.ticket_type_vip, R.color.map_seat_vip, R.drawable.ic_type_vip),
             TicketType.ACCESSIBLE to Look(R.string.ticket_type_accessible, R.color.map_seat_accessible, R.drawable.ic_type_accessible),
         )
     }

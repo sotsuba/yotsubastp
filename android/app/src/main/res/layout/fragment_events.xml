@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Events (prototype home): greeting + back, search, category chips; list of upcoming passes and event cards. -->
+<!-- Events (prototype home): greeting + My tickets, search, category chips; list of upcoming passes and event cards. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -23,20 +23,12 @@
         android:paddingHorizontal="4dp"
         android:paddingTop="8dp">
 
-        <ImageButton
-            android:id="@+id/eventsBack"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/back"
-            android:src="@drawable/ic_arrow_back" />
-
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:paddingHorizontal="8dp">
+            android:paddingHorizontal="12dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -52,6 +44,14 @@
                 android:textColor="@color/md_on_surface"
                 android:textSize="24sp" />
         </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/eventsTickets"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/my_tickets"
+            android:src="@drawable/ic_tickets" />
 
     </LinearLayout>
 

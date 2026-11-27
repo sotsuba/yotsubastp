@@ -47,7 +47,7 @@ class InventoryBuilderTest {
 
     @Test fun featuredEventHasEveryTicketTypeAvailable() {
         val types = TestCatalog.featured().offers.values.mapNotNull { it.type }.toSet()
-        assertTrue(types.containsAll(listOf(TicketType.STANDARD, TicketType.VIP)))
+        assertTrue(types.containsAll(listOf(TicketType.STANDARD, TicketType.ACCESSIBLE)))
         assertNotNull(TestCatalog.featured().offers["101-1-1"])
         assertNull(TestCatalog.featured().offers["999-1-1"])
     }

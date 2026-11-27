@@ -48,9 +48,6 @@
     <!-- Ticket types: secondary cue only (state is told by shape, M2.22). Lightened so all bookable fills have about the
          same lightness (~145-180 in grayscale) and stand out from the section fill and the booked dot. -->
     <color name="map_seat_standard">#FF6E8BFF</color>
-    <color name="map_seat_resale">#FFF06292</color>
-    <color name="map_seat_resale_ring">#FFFFFFFF</color>
-    <color name="map_seat_vip">#FFF9A825</color>
     <color name="map_seat_accessible">#FF4FC3F7</color>
     <color name="map_seat_glyph">#FF121319</color>
     <color name="map_seat_selected">#FFBCC2FF</color>

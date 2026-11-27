@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Events, landscape: greeting and search share one row so the list keeps most of the height. Same ids as portrait.
-     Events (prototype home): greeting + back, search, category chips; list of upcoming passes and event cards. -->
+     Events (prototype home): greeting + My tickets, search, category chips; list of upcoming passes and event cards. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -15,19 +15,11 @@
         android:paddingHorizontal="4dp"
         android:paddingTop="4dp">
 
-        <ImageButton
-            android:id="@+id/eventsBack"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/back"
-            android:src="@drawable/ic_arrow_back" />
-
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="8dp">
+            android:paddingHorizontal="12dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -47,7 +39,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_marginStart="8dp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="4dp"
             android:layout_weight="1"
             android:background="@drawable/bg_search"
             android:paddingStart="16dp"
@@ -91,6 +83,14 @@
                 android:textColorHint="@color/md_on_surface_variant"
                 android:textSize="16sp" />
         </RelativeLayout>
+
+        <ImageButton
+            android:id="@+id/eventsTickets"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/my_tickets"
+            android:src="@drawable/ic_tickets" />
     </LinearLayout>
 
     <HorizontalScrollView

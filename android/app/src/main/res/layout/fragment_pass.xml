@@ -120,10 +120,6 @@
                 <include
                     android:id="@+id/actionRoute"
                     layout="@layout/item_pass_action" />
-
-                <include
-                    android:id="@+id/actionResale"
-                    layout="@layout/item_pass_action" />
             </LinearLayout>
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>

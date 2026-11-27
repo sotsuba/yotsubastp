@@ -54,10 +54,10 @@ class StadiumViewModelTest {
         val seat = vm.available().first().also { vm.toggle(it) }
         val bounds = vm.uiState.value.priceBounds!!
         vm.setPriceRange(bounds.minVnd, bounds.minVnd)
-        vm.toggleType(TicketType.VIP)
+        vm.toggleType(TicketType.ACCESSIBLE)
         vm.clearPriceRange()
         assertNull(vm.uiState.value.filter.priceRange)
-        assertEquals(setOf(TicketType.VIP), vm.uiState.value.filter.hiddenTypes)
+        assertEquals(setOf(TicketType.ACCESSIBLE), vm.uiState.value.filter.hiddenTypes)
         assertEquals(setOf(seat), vm.uiState.value.selectedIds)
     }
 
@@ -115,7 +115,7 @@ class StadiumViewModelTest {
         val vm = vm()
         val avail = vm.uiState.value.statuses.filterValues { it == SeatStatus.AVAILABLE }.keys.toList()
         val (a, b) = avail
-        vm.toggle(a); vm.toggleType(TicketType.VIP)
+        vm.toggle(a); vm.toggleType(TicketType.ACCESSIBLE)
         vm.toggle(b); vm.toggleType(TicketType.STANDARD); vm.toggle(a); vm.clearFilter(); vm.toggle(a); vm.toggle(a)
         val ids = vm.uiState.value.selectedSeats.map { it.id }
         assertEquals(ids.toSet().size, ids.size)
@@ -171,15 +171,15 @@ class StadiumViewModelTest {
     @Test fun hiddenTypeDimsThatTypeOnlyAndKeepsSelection() {
         val vm = vm()
         val offers = vm.uiState.value.offers
-        val vip = offers.entries.first { it.value.type == TicketType.VIP }.key
+        val vip = offers.entries.first { it.value.type == TicketType.ACCESSIBLE }.key
         vm.toggle(vip)
         val total = offers.values.count { it.status == SeatStatus.AVAILABLE }
-        val vipCount = offers.values.count { it.type == TicketType.VIP && it.status == SeatStatus.AVAILABLE }
-        vm.toggleType(TicketType.VIP)
-        assertEquals(setOf(TicketType.VIP), vm.uiState.value.filter.hiddenTypes)
+        val vipCount = offers.values.count { it.type == TicketType.ACCESSIBLE && it.status == SeatStatus.AVAILABLE }
+        vm.toggleType(TicketType.ACCESSIBLE)
+        assertEquals(setOf(TicketType.ACCESSIBLE), vm.uiState.value.filter.hiddenTypes)
         assertEquals(total - vipCount, vm.uiState.value.matchCount)
         assertEquals(setOf(vip), vm.uiState.value.selectedIds)
-        vm.toggleType(TicketType.VIP)
+        vm.toggleType(TicketType.ACCESSIBLE)
         assertEquals(total, vm.uiState.value.matchCount)
         vm.toggleType(TicketType.STANDARD)
         vm.clearFilter()
@@ -206,7 +206,7 @@ class StadiumViewModelTest {
         val first = vm(saved)
         val bounds = first.uiState.value.priceBounds!!
         first.setPriceRange(bounds.minVnd, bounds.minVnd + PriceRange.STEP_VND)
-        first.toggleType(TicketType.RESALE)
+        first.toggleType(TicketType.ACCESSIBLE)
         val restored = vm(saved)
         assertEquals(first.uiState.value.filter, restored.uiState.value.filter)
         restored.clearFilter()

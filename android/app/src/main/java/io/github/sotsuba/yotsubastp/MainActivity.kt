@@ -8,14 +8,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
-import io.github.sotsuba.yotsubastp.data.CatalogRepository
-import io.github.sotsuba.yotsubastp.data.LastEventStore
 import io.github.sotsuba.yotsubastp.nav.NavOp
 import io.github.sotsuba.yotsubastp.nav.NavRules
 import io.github.sotsuba.yotsubastp.nav.Route
-import io.github.sotsuba.yotsubastp.ui.MapInfo
 import io.github.sotsuba.yotsubastp.ui.Navigation
-import io.github.sotsuba.yotsubastp.ui.RouteScreen
 import io.github.sotsuba.yotsubastp.ui.checkout.CheckoutFragment
 import io.github.sotsuba.yotsubastp.ui.detail.EventDetailFragment
 import io.github.sotsuba.yotsubastp.ui.events.EventsFragment
@@ -25,8 +21,9 @@ import io.github.sotsuba.yotsubastp.ui.map.SeatMapFragment
 import io.github.sotsuba.yotsubastp.ui.queue.WaitingRoomFragment
 
 /**
- * Single activity. The seat map is the root fragment (never on the back stack); other screens are pushed on top with
- * the FragmentManager back stack, so system and predictive back pop them. Decisions come from [NavRules].
+ * Single activity. Events is the root fragment (never on the back stack); other screens, the seat map included, are
+ * pushed on top with the FragmentManager back stack, so system and predictive back pop them. Decisions come from
+ * [NavRules].
  */
 class MainActivity : AppCompatActivity(), Navigation {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,32 +35,31 @@ class MainActivity : AppCompatActivity(), Navigation {
         )
         setContentView(R.layout.activity_main)
         if (savedInstanceState == null) {
-            val catalog = CatalogRepository.get(this)
-            val start = NavRules.start(LastEventStore(this).eventId, catalog.events.map { it.id }, catalog.featuredEventId)
             supportFragmentManager.commit {
                 setReorderingAllowed(true)
-                replace(R.id.navHost, SeatMapFragment.newInstance(start.eventId), TAG_MAP)
+                replace(R.id.navHost, EventsFragment())
             }
         }
     }
 
     override fun navigate(route: Route) {
-        val fm = supportFragmentManager
-        if (fm.isStateSaved) return // a click racing onSaveInstanceState: drop it rather than lose the transaction
-        apply(NavRules.open(currentRoute(), route))
+        if (supportFragmentManager.isStateSaved) return // a click racing onSaveInstanceState: drop it rather than lose the transaction
+        apply(NavRules.open(stack(), route))
     }
 
-    override fun showPurchase(eventId: String, bookingId: String) {
+    override fun showPurchase(bookingId: String) {
         if (supportFragmentManager.isStateSaved) return
-        apply(NavRules.afterPurchase(eventId, bookingId))
+        apply(NavRules.afterPurchase(bookingId))
     }
 
     private fun apply(op: NavOp) {
+        val fm = supportFragmentManager
         when (op) {
             is NavOp.Push -> push(op.route)
-            is NavOp.ResetTo -> resetTo(op.map)
+            is NavOp.PopTo -> fm.popBackStack(op.route.encode(), 0)
+            NavOp.ToRoot -> fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
             is NavOp.ResetAndPush -> {
-                resetTo(op.map) // pops and commits run in order, so the pushed screen lands on top of the map
+                fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE) // pops and commits run in order
                 push(op.top)
             }
             NavOp.None -> Unit
@@ -76,38 +72,18 @@ class MainActivity : AppCompatActivity(), Navigation {
         addToBackStack(route.encode())
     }
 
-    private fun resetTo(mapRoute: Route.SeatMap) {
-        val fm = supportFragmentManager
-        fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-        val map = fm.findFragmentByTag(TAG_MAP) as? SeatMapFragment
-        if (map?.eventId != mapRoute.eventId) {
-            fm.commit {
-                setReorderingAllowed(true)
-                replace(R.id.navHost, SeatMapFragment.newInstance(mapRoute.eventId), TAG_MAP)
-            }
-        }
+    /** Routes above Events, bottom first (each back stack entry is named by its route). */
+    private fun stack(): List<Route> = supportFragmentManager.let { fm ->
+        (0 until fm.backStackEntryCount).mapNotNull { fm.getBackStackEntryAt(it).name?.let(Route::decode) }
     }
 
-    override fun currentMap(): MapInfo? =
-        (supportFragmentManager.findFragmentByTag(TAG_MAP) as? SeatMapFragment)?.let { MapInfo(it.eventId, it.selectedCount) }
-
     private fun screenFor(route: Route): Fragment = when (route) {
-        Route.Events -> EventsFragment()
+        is Route.SeatMap -> SeatMapFragment.newInstance(route.eventId)
         Route.Tickets -> TicketsFragment()
         is Route.Pass -> PassFragment.newInstance(route)
         is Route.EventDetail -> EventDetailFragment.newInstance(route.eventId)
         is Route.WaitingRoom -> WaitingRoomFragment.newInstance(route.eventId)
         is Route.Checkout -> CheckoutFragment.newInstance(route)
-        is Route.SeatMap -> error("The map is never pushed: NavRules.open resets to it")
-    }
-
-    private fun currentRoute(): Route? = when (val top: Fragment? = supportFragmentManager.findFragmentById(R.id.navHost)) {
-        is SeatMapFragment -> Route.SeatMap(top.eventId)
-        is RouteScreen -> top.route
-        else -> null
-    }
-
-    private companion object {
-        const val TAG_MAP = "map"
+        Route.Events -> error("Events is the root and never pushed: NavRules.open pops to it")
     }
 }

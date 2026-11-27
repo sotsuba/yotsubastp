@@ -91,7 +91,7 @@
             layout="@layout/item_detail_rule" />
 
         <include
-            android:id="@+id/ruleResale"
+            android:id="@+id/ruleOwn"
             layout="@layout/item_detail_rule" />
     </LinearLayout>
 

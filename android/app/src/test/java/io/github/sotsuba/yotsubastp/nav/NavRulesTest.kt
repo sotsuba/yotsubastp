@@ -5,51 +5,51 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class NavRulesTest {
-    private val ids = listOf("ev-a", "ev-b", "ev-featured")
-
     @Test
-    fun `cold start opens the featured event the first time`() {
-        assertEquals(Route.SeatMap("ev-featured"), NavRules.start(null, ids, "ev-featured"))
-    }
-
-    @Test
-    fun `cold start opens the remembered event`() {
-        assertEquals(Route.SeatMap("ev-b"), NavRules.start("ev-b", ids, "ev-featured"))
-    }
-
-    @Test
-    fun `a remembered event that no longer exists falls back to the featured event`() {
-        assertEquals(Route.SeatMap("ev-featured"), NavRules.start("ev-gone", ids, "ev-featured"))
-    }
-
-    @Test
-    fun `events, detail and tickets are pushed on top of the map`() {
-        val map = Route.SeatMap("ev-a")
-        assertEquals(NavOp.Push(Route.Events), NavRules.open(map, Route.Events))
-        assertEquals(NavOp.Push(Route.EventDetail("ev-a")), NavRules.open(map, Route.EventDetail("ev-a")))
-        assertEquals(NavOp.Push(Route.Tickets), NavRules.open(map, Route.Tickets))
+    fun `screens are pushed on top of Events`() {
+        assertEquals(NavOp.Push(Route.Tickets), NavRules.open(emptyList(), Route.Tickets))
+        assertEquals(NavOp.Push(Route.EventDetail("ev-a")), NavRules.open(listOf(Route.SeatMap("ev-a")), Route.EventDetail("ev-a")))
+        assertEquals(NavOp.Push(Route.Tickets), NavRules.open(listOf(Route.SeatMap("ev-a")), Route.Tickets))
     }
 
     @Test
     fun `opening the screen already on top does nothing`() {
-        assertEquals(NavOp.None, NavRules.open(Route.Events, Route.Events))
+        assertEquals(NavOp.None, NavRules.open(listOf(Route.Tickets), Route.Tickets))
+        assertEquals(NavOp.None, NavRules.open(listOf(Route.SeatMap("ev-a")), Route.SeatMap("ev-a")))
     }
 
     @Test
-    fun `opening a map always resets the stack to it`() {
-        assertEquals(NavOp.ResetTo(Route.SeatMap("ev-b")), NavRules.open(Route.Events, Route.SeatMap("ev-b")))
-        assertEquals(NavOp.ResetTo(Route.SeatMap("ev-a")), NavRules.open(Route.SeatMap("ev-a"), Route.SeatMap("ev-a")))
+    fun `opening Events pops to the root`() {
+        assertEquals(NavOp.ToRoot, NavRules.open(listOf(Route.SeatMap("ev-a"), Route.Tickets), Route.Events))
+        assertEquals(NavOp.ToRoot, NavRules.open(emptyList(), Route.Events))
     }
 
     @Test
-    fun `after a purchase the stack is cleared to the map and the new pass opens over it`() {
-        assertEquals(NavOp.ResetAndPush(Route.SeatMap("ev-a"), Route.Pass("B1", purchased = true)), NavRules.afterPurchase("ev-a", "B1"))
+    fun `a map from Events is opened over it`() {
+        assertEquals(NavOp.ResetAndPush(Route.SeatMap("ev-a")), NavRules.open(emptyList(), Route.SeatMap("ev-a")))
     }
 
     @Test
-    fun `back on the map collapses the sheet first, then exits`() {
+    fun `a map already on the stack is popped back to, keeping its selection`() {
+        val stack = listOf(Route.SeatMap("ev-a"), Route.EventDetail("ev-a"))
+        assertEquals(NavOp.PopTo(Route.SeatMap("ev-a")), NavRules.open(stack, Route.SeatMap("ev-a")))
+    }
+
+    @Test
+    fun `another map replaces the stack, so there is only ever one map`() {
+        val stack = listOf(Route.SeatMap("ev-a"), Route.Tickets)
+        assertEquals(NavOp.ResetAndPush(Route.SeatMap("ev-b")), NavRules.open(stack, Route.SeatMap("ev-b")))
+    }
+
+    @Test
+    fun `after a purchase the stack is cleared to Events and the new pass opens over it`() {
+        assertEquals(NavOp.ResetAndPush(Route.Pass("B1", purchased = true)), NavRules.afterPurchase("B1"))
+    }
+
+    @Test
+    fun `back on the map collapses the sheet first, then returns to Events`() {
         assertEquals(MapBack.COLLAPSE_SHEET, NavRules.backOnMap(sheetExpanded = true))
-        assertEquals(MapBack.EXIT, NavRules.backOnMap(sheetExpanded = false))
+        assertEquals(MapBack.BACK_TO_EVENTS, NavRules.backOnMap(sheetExpanded = false))
     }
 
     @Test
@@ -70,30 +70,14 @@ class NavRulesTest {
     }
 
     @Test
-    fun `picking the event already on the map returns to it, even with seats selected`() {
-        assertEquals(Pick.Go(Route.SeatMap("ev-a")), NavRules.pick("ev-a", hot = false, mapEventId = "ev-a", selectedCount = 2))
-        assertEquals(Pick.Go(Route.SeatMap("ev-a")), NavRules.pick("ev-a", hot = true, mapEventId = "ev-a", selectedCount = 1))
+    fun `picking an event opens its map, hot events go through the waiting room`() {
+        assertEquals(Route.SeatMap("ev-a"), NavRules.pick("ev-a", hot = false))
+        assertEquals(Route.WaitingRoom("ev-hot"), NavRules.pick("ev-hot", hot = true))
     }
 
     @Test
-    fun `switching event without a selection goes straight there`() {
-        assertEquals(Pick.Go(Route.SeatMap("ev-b")), NavRules.pick("ev-b", hot = false, mapEventId = "ev-a", selectedCount = 0))
-    }
-
-    @Test
-    fun `switching event with seats selected asks first`() {
-        assertEquals(Pick.Confirm(Route.SeatMap("ev-b")), NavRules.pick("ev-b", hot = false, mapEventId = "ev-a", selectedCount = 2))
-    }
-
-    @Test
-    fun `hot events go through the waiting room, after the confirmation when needed`() {
-        assertEquals(Pick.Go(Route.WaitingRoom("ev-hot")), NavRules.pick("ev-hot", hot = true, mapEventId = "ev-a", selectedCount = 0))
-        assertEquals(Pick.Confirm(Route.WaitingRoom("ev-hot")), NavRules.pick("ev-hot", hot = true, mapEventId = "ev-a", selectedCount = 3))
-    }
-
-    @Test
-    fun `the waiting room is pushed and leaving it opens the map fresh`() {
-        assertEquals(NavOp.Push(Route.WaitingRoom("ev-hot")), NavRules.open(Route.Events, Route.WaitingRoom("ev-hot")))
-        assertEquals(NavOp.ResetTo(Route.SeatMap("ev-hot")), NavRules.open(Route.WaitingRoom("ev-hot"), Route.SeatMap("ev-hot")))
+    fun `the waiting room is pushed and leaving it opens the map in its place`() {
+        assertEquals(NavOp.Push(Route.WaitingRoom("ev-hot")), NavRules.open(emptyList(), Route.WaitingRoom("ev-hot")))
+        assertEquals(NavOp.ResetAndPush(Route.SeatMap("ev-hot")), NavRules.open(listOf(Route.WaitingRoom("ev-hot")), Route.SeatMap("ev-hot")))
     }
 }

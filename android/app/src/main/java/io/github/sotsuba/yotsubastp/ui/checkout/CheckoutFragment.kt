@@ -45,7 +45,6 @@ import io.github.sotsuba.yotsubastp.data.PrefsAlertMarks
 import io.github.sotsuba.yotsubastp.format.EventDateFormat
 import io.github.sotsuba.yotsubastp.nav.Route
 import io.github.sotsuba.yotsubastp.ui.Buzzer
-import io.github.sotsuba.yotsubastp.ui.RouteScreen
 import io.github.sotsuba.yotsubastp.ui.formatVnd
 import io.github.sotsuba.yotsubastp.ui.locale
 import io.github.sotsuba.yotsubastp.ui.navigation
@@ -60,8 +59,8 @@ import kotlinx.coroutines.launch
  * is idempotent (one booking per checkout however often it is tapped); after it the stack is cleared to the map and the
  * tickets open over it.
  */
-class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
-    override val route: Route.Checkout by lazy {
+class CheckoutFragment : Fragment(R.layout.fragment_checkout) {
+    private val route: Route.Checkout by lazy {
         requireNotNull(Route.decode(requireArguments().getString(ARG_ROUTE).orEmpty()) as? Route.Checkout)
     }
 
@@ -139,7 +138,7 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
                     }
                 }
                 // Paid already (navigation was dropped) or a payment still running (rotation, process death): finish it.
-                if (viewModel.session.paid) return@repeatOnLifecycle navigation().showPurchase(route.eventId, requireNotNull(viewModel.session.bookingId))
+                if (viewModel.session.paid) return@repeatOnLifecycle navigation().showPurchase(requireNotNull(viewModel.session.bookingId))
                 if (viewModel.paymentPending) launch { finishPayment() }
                 while (true) {
                     val now = SystemClock.elapsedRealtime()
@@ -198,7 +197,7 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout), RouteScreen {
         delay(PAY_LATENCY_MS)
         val booking = viewModel.completePayment()
         if (booking != null) {
-            navigation().showPurchase(route.eventId, booking.id)
+            navigation().showPurchase(booking.id)
         } else if (viewModel.session.released) {
             showExpired() // seats lost while the payment was pending (process death past the hold time)
         }

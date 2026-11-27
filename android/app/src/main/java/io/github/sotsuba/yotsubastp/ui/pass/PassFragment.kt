@@ -47,7 +47,6 @@ import io.github.sotsuba.yotsubastp.model.Event
 import io.github.sotsuba.yotsubastp.model.SectionTier
 import io.github.sotsuba.yotsubastp.model.TicketType
 import io.github.sotsuba.yotsubastp.nav.Route
-import io.github.sotsuba.yotsubastp.ui.RouteScreen
 import io.github.sotsuba.yotsubastp.ui.events.EventArtDrawable
 import io.github.sotsuba.yotsubastp.ui.formatVnd
 import io.github.sotsuba.yotsubastp.ui.locale
@@ -62,11 +61,11 @@ import kotlin.math.min
 /**
  * The passes of one booking (prototype "tickets"): one page per seat (dots when several), each with a live QR code
  * that changes every 30 seconds, a tap-to-enlarge view at full brightness, and a back face with the route to the seat.
- * Actions: add to calendar, route (turn the card), resale (simulated). Nothing here changes data, so no ViewModel;
+ * Actions: add to calendar, route (turn the card). Nothing here changes data, so no ViewModel;
  * page, turned cards and the enlarged code are kept in the saved state.
  */
-class PassFragment : Fragment(R.layout.fragment_pass), RouteScreen {
-    override val route: Route.Pass by lazy {
+class PassFragment : Fragment(R.layout.fragment_pass) {
+    private val route: Route.Pass by lazy {
         requireNotNull(Route.decode(requireArguments().getString(ARG_ROUTE).orEmpty()) as? Route.Pass)
     }
 
@@ -253,9 +252,6 @@ class PassFragment : Fragment(R.layout.fragment_pass), RouteScreen {
         action(R.id.actionRoute, R.drawable.ic_info, R.string.pass_action_route) {
             (pager.findViewHolderForAdapterPosition(page) as? PassAdapter.Holder)?.let(adapter::flip)
         }
-        action(R.id.actionResale, R.drawable.ic_swap, R.string.pass_action_resale) {
-            Toast.makeText(requireContext(), R.string.pass_resale_message, Toast.LENGTH_LONG).show()
-        }
     }
 
     /**
@@ -387,8 +383,6 @@ class PassFragment : Fragment(R.layout.fragment_pass), RouteScreen {
 
     private fun typeLabel(type: TicketType?): String = getString(
         when (type) {
-            TicketType.VIP -> R.string.legend_type_vip
-            TicketType.RESALE -> R.string.legend_type_resale
             TicketType.ACCESSIBLE -> R.string.legend_type_accessible
             TicketType.STANDARD, null -> R.string.legend_type_standard
         },

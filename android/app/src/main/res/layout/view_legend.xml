@@ -43,18 +43,6 @@
             app:drawableStartCompat="@drawable/ic_type_standard" />
 
         <TextView
-            android:id="@+id/legendResale"
-            style="@style/LegendItem"
-            android:text="@string/legend_type_resale"
-            app:drawableStartCompat="@drawable/ic_type_resale" />
-
-        <TextView
-            android:id="@+id/legendVip"
-            style="@style/LegendItem"
-            android:text="@string/legend_type_vip"
-            app:drawableStartCompat="@drawable/ic_type_vip" />
-
-        <TextView
             android:id="@+id/legendAccessible"
             style="@style/LegendItem"
             android:text="@string/legend_type_accessible"

@@ -1,7 +1,7 @@
 package io.github.sotsuba.yotsubastp.model
 
 /** Ticket type of a listing, as in the catalog (the prototype colors seats by it). */
-enum class TicketType { STANDARD, RESALE, VIP, ACCESSIBLE }
+enum class TicketType { STANDARD, ACCESSIBLE }
 
 enum class SectionTier { FLOOR, LOWER, UPPER }
 

@@ -44,7 +44,7 @@ class CatalogParserTest {
         val first = winter.listings.first()
         assertTrue(first.id.startsWith("ev-winter-L"))
         assertTrue(first.count in 2..8 && first.row >= 1 && first.priceVnd > 0)
-        assertTrue(winter.listings.any { it.type == TicketType.VIP })
+        assertTrue(winter.listings.any { it.type == TicketType.ACCESSIBLE })
     }
 
     @Test fun purchaseLimitIsPerEventAndHotEventsAreOne() {
