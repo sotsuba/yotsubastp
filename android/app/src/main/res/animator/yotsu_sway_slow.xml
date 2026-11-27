@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Waiting pose: a calmer sway of the sprout than yotsu_sway, so the waiting room feels quiet. -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="2250" android:interpolator="@android:interpolator/accelerate_decelerate"
+    android:propertyName="rotation" android:repeatCount="infinite" android:repeatMode="reverse"
+    android:valueFrom="6" android:valueTo="14" android:valueType="floatType" />

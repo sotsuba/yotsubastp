@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yotsu, the clover mascot (M2.24), pose "curious". Generated from the approved draft
+     (assets/brand/mascot/yotsu-b-v2.html); group names are animation targets in yotsu_curious_animated.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="138dp"
+    android:viewportWidth="200"
+    android:viewportHeight="230">
+<group android:translateX="100" android:translateY="130">
+<path android:pathData="M-42,70 a42,6 0 1,0 84,0 a42,6 0 1,0 -84,0Z" android:fillColor="#000000" android:fillAlpha="0.07"/>
+<group android:name="tilt" android:pivotY="68">
+<group android:name="breathe" android:pivotY="68">
+<path android:pathData="M-27,52.5 a10.5,10.5 0 0,1 21,0 v5 a10.5,10.5 0 0,1 -21,0Z" android:fillColor="#8F95F0"/>
+<path android:pathData="M6,52.5 a10.5,10.5 0 0,1 21,0 v5 a10.5,10.5 0 0,1 -21,0Z" android:fillColor="#8F95F0"/>
+<group android:translateX="-60" android:translateY="14" android:rotation="28">
+<path android:pathData="M-11,0 a11,17 0 1,0 22,0 a11,17 0 1,0 -22,0Z" android:fillColor="#8F95F0"/>
+</group>
+<group android:translateX="60" android:translateY="14" android:rotation="-28">
+<path android:pathData="M-11,0 a11,17 0 1,0 22,0 a11,17 0 1,0 -22,0Z" android:fillColor="#8F95F0"/>
+</group>
+<group android:name="sprout" android:translateY="-52" android:rotation="10">
+<path android:pathData="M0,4 C-2,-10 4,-22 2,-30" android:strokeColor="#6FBF92" android:strokeWidth="5.5" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<group android:translateX="2" android:translateY="-42">
+<group android:rotation="45" android:scaleX="0.32" android:scaleY="0.32">
+<path android:pathData="M0,4 C-34,-6 -46,-46 -22,-60 C-9,-67 0,-58 0,-50 C0,-58 9,-67 22,-60 C46,-46 34,-6 0,4Z">
+<aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="-65" android:endX="0" android:endY="4" android:startColor="#FF8FD3AA" android:endColor="#FF5FAF83"/></aapt:attr>
+</path>
+</group>
+<group android:rotation="135" android:scaleX="0.32" android:scaleY="0.32">
+<path android:pathData="M0,4 C-34,-6 -46,-46 -22,-60 C-9,-67 0,-58 0,-50 C0,-58 9,-67 22,-60 C46,-46 34,-6 0,4Z">
+<aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="-65" android:endX="0" android:endY="4" android:startColor="#FF8FD3AA" android:endColor="#FF5FAF83"/></aapt:attr>
+</path>
+</group>
+<group android:rotation="225" android:scaleX="0.32" android:scaleY="0.32">
+<path android:pathData="M0,4 C-34,-6 -46,-46 -22,-60 C-9,-67 0,-58 0,-50 C0,-58 9,-67 22,-60 C46,-46 34,-6 0,4Z">
+<aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="-65" android:endX="0" android:endY="4" android:startColor="#FF8FD3AA" android:endColor="#FF5FAF83"/></aapt:attr>
+</path>
+</group>
+<group android:rotation="315" android:scaleX="0.32" android:scaleY="0.32">
+<path android:pathData="M0,4 C-34,-6 -46,-46 -22,-60 C-9,-67 0,-58 0,-50 C0,-58 9,-67 22,-60 C46,-46 34,-6 0,4Z">
+<aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="-65" android:endX="0" android:endY="4" android:startColor="#FF8FD3AA" android:endColor="#FF5FAF83"/></aapt:attr>
+</path>
+</group>
+<group android:rotation="45">
+<path android:pathData="M0,0 L0,-13" android:strokeColor="#8C4E9A70" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</group>
+<group android:rotation="135">
+<path android:pathData="M0,0 L0,-13" android:strokeColor="#8C4E9A70" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</group>
+<group android:rotation="225">
+<path android:pathData="M0,0 L0,-13" android:strokeColor="#8C4E9A70" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</group>
+<group android:rotation="315">
+<path android:pathData="M0,0 L0,-13" android:strokeColor="#8C4E9A70" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</group>
+<path android:pathData="M-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0Z" android:fillColor="#FFB0C8"/>
+</group>
+</group>
+<path android:pathData="M-62,0 a62,58 0 1,0 124,0 a62,58 0 1,0 -124,0Z">
+<aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="-58" android:endX="0" android:endY="58" android:startColor="#FFC6CBFF" android:endColor="#FFA3A9F5"/></aapt:attr>
+</path>
+<group android:translateX="-30" android:translateY="-34" android:rotation="-30">
+<path android:pathData="M-14,0 a14,8 0 1,0 28,0 a14,8 0 1,0 -28,0Z" android:fillColor="#FFFFFF" android:fillAlpha="0.45"/>
+</group>
+<group android:translateY="6">
+<path android:pathData="M-40,0 a40,31 0 1,0 80,0 a40,31 0 1,0 -80,0Z" android:fillColor="#FFF4E2"/>
+<path android:pathData="M-33.5,11 a7.5,5 0 1,0 15.0,0 a7.5,5 0 1,0 -15.0,0Z" android:fillColor="#FFB0C8"/>
+<path android:pathData="M18.5,11 a7.5,5 0 1,0 15.0,0 a7.5,5 0 1,0 -15.0,0Z" android:fillColor="#FFB0C8"/>
+<group android:name="eyes" android:pivotY="-1">
+<path android:pathData="M-20.8,-1 a4.8,6.8 0 1,0 9.6,0 a4.8,6.8 0 1,0 -9.6,0Z" android:fillColor="#3A3B7A"/>
+<path android:pathData="M11.2,-1 a4.8,6.8 0 1,0 9.6,0 a4.8,6.8 0 1,0 -9.6,0Z" android:fillColor="#3A3B7A"/>
+<path android:pathData="M-16.3,-3.5 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0Z" android:fillColor="#FFFFFF"/>
+<path android:pathData="M15.7,-3.5 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0Z" android:fillColor="#FFFFFF"/>
+</group>
+<path android:pathData="M-4,12 a4,5 0 1,0 8,0 a4,5 0 1,0 -8,0Z" android:fillColor="#E86A86"/>
+</group>
+</group>
+</group>
+<group android:name="question" >
+<path android:pathData="M60,-73 C60,-81 65,-85 71,-85 C77,-85 81,-81 81,-76 C81,-70 77,-68 73,-65 C71,-63 71,-61 71,-58" android:strokeColor="#8F95F0" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M66.8,-48 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0Z" android:fillColor="#8F95F0"/>
+</group>
+</group>
+</vector>

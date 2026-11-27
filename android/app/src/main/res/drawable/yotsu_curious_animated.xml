@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Empty-state mascot with idle motion (M2.24). Started and stopped by MascotMotion. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/yotsu_curious">
+    <target android:name="breathe" android:animation="@animator/yotsu_breathe" />
+    <target android:name="eyes" android:animation="@animator/yotsu_blink" />
+    <target android:name="sprout" android:animation="@animator/yotsu_sway" />
+    <target android:name="tilt" android:animation="@animator/yotsu_tilt" />
+    <target android:name="question" android:animation="@animator/yotsu_bob" />
+</animated-vector>

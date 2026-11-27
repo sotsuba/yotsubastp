@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Waiting pose: now and then the eyes glance up-left, towards the progress ring. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <objectAnimator android:duration="7000" android:repeatCount="infinite">
+        <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+            <keyframe android:fraction="0" android:value="0" />
+            <keyframe android:fraction="0.35" android:value="0" />
+            <keyframe android:fraction="0.42" android:value="-4" />
+            <keyframe android:fraction="0.7" android:value="-4" />
+            <keyframe android:fraction="0.77" android:value="0" />
+            <keyframe android:fraction="1" android:value="0" />
+        </propertyValuesHolder>
+    </objectAnimator>
+    <objectAnimator android:duration="7000" android:repeatCount="infinite">
+        <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+            <keyframe android:fraction="0" android:value="0" />
+            <keyframe android:fraction="0.35" android:value="0" />
+            <keyframe android:fraction="0.42" android:value="-3" />
+            <keyframe android:fraction="0.7" android:value="-3" />
+            <keyframe android:fraction="0.77" android:value="0" />
+            <keyframe android:fraction="1" android:value="0" />
+        </propertyValuesHolder>
+    </objectAnimator>
+</set>

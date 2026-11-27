@@ -2,8 +2,10 @@
 <!-- Events (prototype home): greeting + back, search, category chips; list of upcoming passes and event cards. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipChildren="false"
     android:orientation="vertical">
 
     <LinearLayout
@@ -43,13 +45,20 @@
                 android:textColor="@color/md_on_surface"
                 android:textSize="24sp" />
         </LinearLayout>
+
     </LinearLayout>
 
-    <LinearLayout
+    <!-- Search bar with Yotsu sitting on its top edge (M2.24). -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_marginHorizontal="16dp"
         android:layout_marginTop="12dp"
+        android:clipChildren="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:background="@drawable/bg_search"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -89,6 +98,20 @@
             android:visibility="invisible"
             app:tint="@color/md_on_surface_variant" />
     </LinearLayout>
+
+        <!-- Decorative; waves once when the screen opens. Not clickable, so touches reach the bar. Its feet (86% of the
+             drawable's height) rest 4 dp into the bar. Portrait only: landscape has no room above the bar. -->
+        <ImageView
+            android:id="@+id/eventsMascot"
+            android:layout_width="64dp"
+            android:layout_height="74dp"
+            android:layout_gravity="top|end"
+            android:layout_marginEnd="20dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/yotsu_wave_animated"
+            android:translationY="-60dp"
+            tools:ignore="InconsistentLayout" />
+    </FrameLayout>
 
     <HorizontalScrollView
         android:layout_width="match_parent"
