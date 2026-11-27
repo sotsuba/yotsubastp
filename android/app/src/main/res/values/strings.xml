@@ -56,7 +56,6 @@
     <string name="my_tickets">My tickets</string>
     <string name="events_title">Events</string>
     <string name="back">Back</string>
-    <string name="coming_soon">This screen is coming in a later step of the demo.</string>
     <string name="events_greeting">Hello 👋</string>
     <string name="events_search_hint">Search events, artists…</string>
     <string name="events_search_clear">Clear search</string>
@@ -101,7 +100,7 @@
     </plurals>
     <string name="switch_event_ok">Switch</string>
     <string name="cancel">Cancel</string>
-    <string name="waiting_room_title">Waiting room</string>
+    <string name="waiting_room_title">Virtual waiting room</string>
     <string name="skip_waiting_room">Skip waiting room (demo)</string>
     <string name="detail_doors_open">Doors open %1$s</string>
     <plurals name="detail_sections">
@@ -142,4 +141,48 @@
     <string name="detail_status_sold_out">Sold out: no seats are on sale</string>
     <string name="detail_from">From</string>
     <string name="detail_back_to_map">Back to seat map</string>
+    <string name="queue_event_meta">%1$s · %2$s</string>
+    <string name="queue_before_title">Sale has not opened yet</string>
+    <string name="queue_before_text">You joined the waiting room at %1$s. When sale opens, everyone in the waiting room is put in a random order.</string>
+    <string name="queue_before_small">Sale opens in</string>
+    <string name="queue_at">at %1$s</string>
+    <plurals name="queue_stat_waiting">
+        <item quantity="one">%1$s person waiting</item>
+        <item quantity="other">%1$s people waiting</item>
+    </plurals>
+    <string name="queue_stat_draw_at_open">Draw at sale open</string>
+    <string name="queue_check_title">Checking your device</string>
+    <string name="queue_check_text">Automatic check, no puzzles. Keep this screen open.</string>
+    <string name="queue_check_small">Checking</string>
+    <string name="queue_line_title">You are in line</string>
+    <plurals name="queue_line_text">
+        <item quantity="one">%1$s person ahead of you. Keep this screen open; you go in when it is your turn.</item>
+        <item quantity="other">%1$s people ahead of you. Keep this screen open; you go in when it is your turn.</item>
+    </plurals>
+    <string name="queue_line_small">Your place</string>
+    <string name="queue_line_sub">of %1$s</string>
+    <string name="queue_stat_eta">~%1$d min</string>
+    <string name="queue_stat_drawn_at">Drawn at %1$s</string>
+    <string name="queue_admitted_title">It is your turn!</string>
+    <plurals name="queue_admitted_text">
+        <item quantity="one">You have %2$d minutes to pick %1$d seat.</item>
+        <item quantity="other">You have %2$d minutes to pick up to %1$d seats.</item>
+    </plurals>
+    <string name="queue_admitted_small">Your turn</string>
+    <string name="queue_stat_turn">Pick seats within %1$s</string>
+    <plurals name="queue_stat_limit">
+        <item quantity="one">%1$d ticket per account</item>
+        <item quantity="other">%1$d tickets per account</item>
+    </plurals>
+    <string name="queue_go">Pick seats</string>
+    <string name="queue_rule_draw_body">Everyone who joins the waiting room before sale opens gets a random place when sale opens. Joining early gives no advantage.</string>
+    <string name="queue_rule_tabs_title">More tabs are not faster</string>
+    <string name="queue_rule_tabs_body">Each account keeps one place. A second tab or device shares that place.</string>
+    <string name="queue_rule_time_title">Clear time limits</string>
+    <plurals name="queue_rule_time_body">
+        <item quantity="one">Your turn: %2$d minutes to pick seats. Seats are held %1$d minute, no extension.</item>
+        <item quantity="other">Your turn: %2$d minutes to pick seats. Seats are held %1$d minutes, no extension.</item>
+    </plurals>
+    <string name="queue_rule_reload_title">Reloading keeps your place</string>
+    <string name="queue_rule_reload_body">Your place belongs to your account, not to the screen.</string>
 </resources>

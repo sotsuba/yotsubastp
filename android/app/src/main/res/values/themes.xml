@@ -123,6 +123,22 @@
         <item name="android:textSize">12sp</item>
     </style>
 
+    <!-- Waiting room stat pill (prototype .q-stats span). -->
+    <style name="QueueStat">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_queue_stat</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:textColor">@color/md_on_surface_variant</item>
+        <item name="android:textSize">12sp</item>
+        <item name="drawableTint">@color/md_on_surface_variant</item>
+    </style>
+
     <style name="LegendGroup">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>

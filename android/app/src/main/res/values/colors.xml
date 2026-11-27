@@ -77,4 +77,6 @@
     <color name="venue_thumb_background">#FF1E1F27</color>
     <color name="venue_thumb_section">#FF3A3B46</color>
     <color name="venue_thumb_stage">#FF8E8D99</color>
+    <!-- Waiting room: admitted (prototype .q-done green). -->
+    <color name="queue_admitted">#FF7CE495</color>
 </resources>

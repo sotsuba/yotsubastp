@@ -7,4 +7,8 @@
     <dimen name="detail_hero_text_top">88dp</dimen>
     <dimen name="detail_day_size">56sp</dimen>
     <dimen name="detail_title_size">28sp</dimen>
+    <!-- Waiting room ring (prototype .q-ring / .q-num; smaller in landscape). -->
+    <dimen name="queue_ring_size">220dp</dimen>
+    <dimen name="queue_big_size">44sp</dimen>
+    <dimen name="queue_done_size">64dp</dimen>
 </resources>
