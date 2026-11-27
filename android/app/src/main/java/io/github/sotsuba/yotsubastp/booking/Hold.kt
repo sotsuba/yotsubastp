@@ -10,6 +10,16 @@ import kotlin.random.Random
 /** Seats the (simulated) server holds for this account until [expiresAtMs] (elapsed-realtime clock), no extension. */
 data class Hold(val eventId: String, val seatIds: List<SeatId>, val expiresAtMs: Long) {
     fun secondsLeft(nowMs: Long): Int = ((expiresAtMs - nowMs + 999) / 1000).toInt().coerceAtLeast(0)
+
+    /** In the last minute but not over yet: the moment to warn (T2.23.5); also when the screen first opens in it. */
+    fun inLastMinute(nowMs: Long): Boolean = secondsLeft(nowMs) in 1..LAST_MINUTE_SECONDS
+
+    /** Identifies this hold for once-only alerts; the same after rotation or a re-hold after process death. */
+    val alertId: String get() = "$eventId@$expiresAtMs"
+
+    companion object {
+        const val LAST_MINUTE_SECONDS = 60
+    }
 }
 
 /** A seat that lost the race, with the nearest free seat to try instead (null when the section has none left). */

@@ -61,5 +61,11 @@ class Buzzer(context: Context) {
 
         /** "It's your turn" (user: it decides whether they can buy, so hard to miss): 3 long pulses, ~2.3 s. */
         val TURN = longArrayOf(0, 500, 150, 500, 150, 1000)
+
+        /** The hold has 1 minute left: two long pulses, unlike the turn's three. */
+        val LAST_MINUTE = longArrayOf(0, 700, 250, 700)
+
+        /** A seat you held or selected was taken: two short hard pulses, felt with the message. */
+        val SEAT_TAKEN = longArrayOf(0, 350, 150, 350)
     }
 }

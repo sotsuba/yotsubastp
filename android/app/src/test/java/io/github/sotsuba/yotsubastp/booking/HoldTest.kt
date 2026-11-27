@@ -4,6 +4,7 @@ import io.github.sotsuba.yotsubastp.model.SeatOffer
 import io.github.sotsuba.yotsubastp.model.SeatStatus
 import io.github.sotsuba.yotsubastp.model.TicketType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -108,5 +109,15 @@ class HoldTest {
         assertEquals(900_000, result.getValue("104-2-1").priceVnd)
         assertEquals(SeatStatus.AVAILABLE, result.getValue("104-1-3").status)
         assertSame(offers, InventoryChanges().applyTo(offers))
+    }
+
+    @Test
+    fun `the last minute starts at 60 seconds left and ends when the hold runs out`() {
+        val hold = Hold("ev", listOf("104-1-1"), expiresAtMs = 300_000)
+        assertFalse(hold.inLastMinute(239_000)) // 61 s left
+        assertTrue(hold.inLastMinute(240_000)) // 60 s
+        assertTrue(hold.inLastMinute(299_001)) // 1 s
+        assertFalse(hold.inLastMinute(300_000)) // over: the expiry dialog, not a warning
+        assertEquals("ev@300000", hold.alertId)
     }
 }
