@@ -69,6 +69,12 @@ object CatalogDates {
         return ((day.time - today.time) / DAY_MS).toInt()
     }
 
+    /** Short weekday of a catalog date, upper case (en "THU", vi "TH 5"). Null when malformed. */
+    fun weekday(isoDate: String, locale: Locale): String? {
+        val date = parse(isoDate) ?: return null
+        return SimpleDateFormat("EEE", locale).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(date).uppercase(locale)
+    }
+
     /** Date badge parts: day of month and short month (vi "Th12", other languages "DEC"). */
     fun dayAndMonth(isoDate: String, locale: Locale): Pair<String, String>? {
         val date = parse(isoDate) ?: return null

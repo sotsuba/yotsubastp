@@ -220,4 +220,39 @@
         <item quantity="other">Tiếp tục với %1$d ghế</item>
     </plurals>
     <string name="partial_back">Quay lại chọn ghế</string>
+    <string name="pass_title">Vé của bạn</string>
+    <string name="pass_purchased_title">Bạn sẽ có mặt tại đó!</string>
+    <string name="pass_purchased_body">Mã đơn %1$s · %2$s</string>
+    <string name="pass_chip_multi">%1$d/%2$d · %3$s</string>
+    <string name="pass_date_side">%1$s\n%2$s · %3$s</string>
+    <string name="pass_venue_line">%1$s · %2$s</string>
+    <string name="pass_gate_label">CỔNG</string>
+    <string name="pass_tier_line">%1$s · mở cửa %2$s</string>
+    <string name="pass_code_label">MÃ VÉ</string>
+    <plurals name="pass_qr_changes">
+        <item quantity="other">QR động · đổi sau %1$d giây</item>
+    </plurals>
+    <string name="pass_qr_tap">Chạm mã để phóng to</string>
+    <string name="pass_qr_desc">Mã QR của vé %1$s. Chạm để phóng to</string>
+    <string name="pass_back_title">Đường vào chỗ ngồi</string>
+    <string name="pass_back_close">Quay lại vé</string>
+    <string name="pass_route_desc">Bản đồ: cổng %1$s, rồi khu %2$s</string>
+    <string name="pass_step_gate">Vào cổng %1$s</string>
+    <string name="pass_step_tier">Lên %1$s</string>
+    <string name="pass_step_seat">Khu %1$s · hàng %2$d · ghế %3$d</string>
+    <string name="pass_fact_doors">Mở cửa</string>
+    <string name="pass_fact_start">Bắt đầu</string>
+    <string name="pass_fine">Ảnh chụp màn hình không dùng được vì mã QR đổi mỗi 30 giây. Chỉ nhượng lại qua kênh chính thức, tối đa bằng giá gốc.</string>
+    <string name="pass_action_calendar">Thêm lịch</string>
+    <string name="pass_action_route">Đường đi</string>
+    <string name="pass_action_resale">Nhượng lại</string>
+    <string name="pass_resale_message">Nhượng lại qua kênh chính thức, giá tối đa bằng giá gốc (mô phỏng).</string>
+    <string name="pass_calendar_none">Không có ứng dụng nào mở được sự kiện lịch</string>
+    <string name="pass_calendar_share">Chia sẻ sự kiện lịch</string>
+    <string name="pass_calendar_desc">%1$s · Mã đơn %2$s</string>
+    <string name="pass_zoom_close">Đóng mã phóng to</string>
+    <string name="pass_zoom_way">CỔNG %1$s · KHU %2$s · HÀNG %3$d · GHẾ %4$d</string>
+    <string name="pass_zoom_hint">Đưa mã cho nhân viên soát vé · màn hình đang ở độ sáng tối đa</string>
+    <string name="pass_page_desc">Vé %1$d/%2$d</string>
+    <string name="pass_not_found">Đơn này không còn nữa</string>
 </resources>

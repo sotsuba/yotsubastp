@@ -9,6 +9,9 @@ sealed interface Route {
     data object Events : Route
     data class EventDetail(val eventId: String) : Route
     data object Tickets : Route
+
+    /** The passes of one booking (QR, route to the seat); [purchased] = opened right after paying (success header). */
+    data class Pass(val bookingId: String, val purchased: Boolean = false) : Route
     data class WaitingRoom(val eventId: String) : Route
 
     /**
@@ -22,6 +25,7 @@ sealed interface Route {
         Events -> EVENTS
         is EventDetail -> "$DETAIL:$eventId"
         Tickets -> TICKETS
+        is Pass -> "$PASS:$bookingId" + if (purchased) "|1" else ""
         is WaitingRoom -> "$QUEUE:$eventId"
         is Checkout -> "$CHECKOUT:$eventId|${seatIds.joinToString(",")}|$expiresAtMs|$requested"
     }
@@ -31,6 +35,7 @@ sealed interface Route {
         private const val EVENTS = "events"
         private const val DETAIL = "detail"
         private const val TICKETS = "tickets"
+        private const val PASS = "pass"
         private const val QUEUE = "queue"
         private const val CHECKOUT = "checkout"
 
@@ -48,6 +53,8 @@ sealed interface Route {
                     val requested = parts.getOrNull(3)?.let { asked -> asked.toIntOrNull()?.takeIf { it >= ids.size } ?: return null } ?: ids.size
                     until.toLongOrNull()?.let { Checkout(event, ids, it, requested) }
                 }
+                PASS -> arg.split('|').takeIf { it[0].isNotEmpty() && it.size <= 2 && (it.size == 1 || it[1] == "1") }
+                    ?.let { Pass(it[0], purchased = it.size == 2) }
                 EVENTS -> Events.takeIf { arg.isEmpty() }
                 TICKETS -> Tickets.takeIf { arg.isEmpty() }
                 else -> null
@@ -95,8 +102,9 @@ object NavRules {
         else -> NavOp.Push(target)
     }
 
-    /** After a purchase the stack is cleared to the map of the event bought for, and the tickets open over it. */
-    fun afterPurchase(eventId: String): NavOp = NavOp.ResetAndPush(Route.SeatMap(eventId), Route.Tickets)
+    /** After a purchase the stack is cleared to the map of the event bought for, and the new pass opens over it. */
+    fun afterPurchase(eventId: String, bookingId: String): NavOp =
+        NavOp.ResetAndPush(Route.SeatMap(eventId), Route.Pass(bookingId, purchased = true))
 
     /**
      * Picking event [eventId] on the Events screen while the map shows [mapEventId] with [selectedCount] seats selected.
