@@ -8,12 +8,23 @@ import io.github.sotsuba.yotsubastp.model.SeatId
 import io.github.sotsuba.yotsubastp.model.SeatOffer
 import io.github.sotsuba.yotsubastp.model.SeatStatus
 import io.github.sotsuba.yotsubastp.model.StadiumLayout
+import io.github.sotsuba.yotsubastp.model.TicketType
 import io.github.sotsuba.yotsubastp.model.SeatParts
 import io.github.sotsuba.yotsubastp.selection.FilterState
 import io.github.sotsuba.yotsubastp.selection.PriceRange
 
-/** One row of the selection sheet; [zoneId] lets the UI show a localized zone name ([zoneName] is the fallback). */
-data class SelectedSeat(val id: SeatId, val label: String, val zoneId: String, val zoneName: String, val priceVnd: Int)
+/**
+ * One selected seat; [zoneId] lets the UI show a localized zone name ([zoneName] is the fallback); [type] is the
+ * ticket type of the listing that sells it (null for layouts without listings).
+ */
+data class SelectedSeat(
+    val id: SeatId,
+    val label: String,
+    val zoneId: String,
+    val zoneName: String,
+    val priceVnd: Int,
+    val type: TicketType? = null,
+)
 
 /** Everything the map needs to draw: immutable layout, inventory ([offers]), the local selection and the local filter. */
 data class UiState(
@@ -67,7 +78,7 @@ data class UiState(
             zones[seat.zoneId]?.let { zone ->
                 // price of the listing that sells the seat; zone category only as a fallback for layouts without listings
                 val price = offers[seat.id]?.priceVnd?.takeIf { it > 0 } ?: PriceTable.priceVnd(zone.category)
-                SelectedSeat(seat.id, seat.label, zone.id, zone.name, price)
+                SelectedSeat(seat.id, seat.label, zone.id, zone.name, price, offers[seat.id]?.type)
             }
         }
     }

@@ -32,6 +32,7 @@
     <!-- Translucent surfaces over the map (no backdrop blur at minSdk 24). -->
     <color name="surface_overlay">#E61B1C24</color>
     <color name="surface_sheet">#F51B1C24</color>
+    <color name="surface_sheet_solid">#FF1B1C24</color> <!-- total bar under the sheet: nothing shows through -->
     <color name="system_bar_scrim">#B30E0F14</color>
 
     <!-- Map palette (dark). Seat colors are shared with the legend drawables. -->

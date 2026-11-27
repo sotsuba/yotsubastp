@@ -63,83 +63,10 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Selection sheet: peek = summary (count + total); expanded height capped at 60% in SeatMapFragment. -->
-    <LinearLayout
-        android:id="@+id/selectionSheet"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/sheet_background"
-        android:elevation="8dp"
-        android:orientation="vertical"
-        app:behavior_fitToContents="true"
-        app:behavior_hideable="false"
-        app:behavior_peekHeight="72dp"
-        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+    <!-- Selection sheet + the total bar fixed under it (shared with the other orientation). -->
+    <include layout="@layout/view_selection_sheet" />
 
-        <include layout="@layout/view_lost_notice" />
-
-        <!-- Collapsed sheet = the lost-seat notice (when shown) + this row: count + total, and the "Hold seats" CTA. -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="72dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="20dp"
-            android:paddingEnd="16dp">
-
-            <TextView
-                android:id="@+id/sheetSummary"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:maxLines="2"
-                android:textColor="@color/md_on_surface"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/holdSeats"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:minHeight="48dp"
-                android:text="@string/hold_seats" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/sheetEmpty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="16dp"
-            android:text="@string/sheet_empty"
-            android:textColor="@color/md_on_surface_variant"
-            android:textSize="14sp" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/selectedList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:overScrollMode="ifContentScrolls"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-    </LinearLayout>
-
-    <!-- Last tapped seat; anchored above the sheet so it moves with it. -->
-    <TextView
-        android:id="@+id/selectionChip"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/bg_selection_chip"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="6dp"
-        android:textColor="@color/md_on_primary"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:visibility="gone"
-        app:layout_anchor="@id/selectionSheet"
-        app:layout_anchorGravity="top|center_horizontal" />
+    <include layout="@layout/view_total_bar" />
 
     <TextView
         android:id="@+id/emptyState"
