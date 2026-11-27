@@ -42,6 +42,7 @@ import io.github.sotsuba.yotsubastp.nav.NavRules
 import io.github.sotsuba.yotsubastp.nav.Route
 import io.github.sotsuba.yotsubastp.selection.PriceRange
 import io.github.sotsuba.yotsubastp.selection.Rejection
+import io.github.sotsuba.yotsubastp.selection.TapFeedback
 import io.github.sotsuba.yotsubastp.ui.HoldRequest
 import io.github.sotsuba.yotsubastp.ui.LegendBinder
 import io.github.sotsuba.yotsubastp.ui.SelectedSeatAdapter
@@ -123,7 +124,9 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         bindBack(sheetBehavior)
 
         mapView.onSeatTap = { id ->
-            when (viewModel.toggle(id)) {
+            val rejection = viewModel.toggle(id)
+            mapView.feel(TapFeedback.of(rejection)) // felt at once, before any message
+            when (rejection) {
                 Rejection.BOOKED -> toast(getString(R.string.seat_booked))
                 Rejection.LOCKED -> toast(getString(R.string.seat_locked))
                 Rejection.LIMIT_REACHED -> toast(limitMessage(viewModel.uiState.value))
