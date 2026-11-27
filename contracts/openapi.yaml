@@ -1,0 +1,671 @@
+openapi: 3.1.0
+info:
+  title: yotsubastp ticketing read API
+  version: 0.1.0
+  summary: Public read endpoints of the ticketing service (phase 03).
+  description: |
+    Designed for the server; the Android PoC catalog (`data.json`) is not the source (ADR 044).
+
+    **Conventions**
+    - JSON, UTF-8. Timestamps are UTC, RFC 3339 with `Z`. Prices are integer VND.
+    - Every response carries `X-Request-Id`; error bodies repeat it as `requestId`.
+    - IDs (docs/API.md): events are opaque TypeIDs (`evt_` + 26 lowercase Crockford base32 chars
+      encoding a UUIDv7). Venue, section and seat ids are natural and meaningful only within one
+      layout version. Clients never parse a seat id: section, row and number come from layout fields.
+    - **Seat order** (shared by pricing runs and the availability bitmap): sections in the order of
+      the layout's `sections` array, then rows from 1, then seats from 1. The seat id is
+      `{sectionId}-{row}-{number}`; clients build it from those fields, never split it.
+    - **Caching:** versioned resources (`/venues/{venueId}/layouts/{layoutVersion}`,
+      `/events/{eventId}/pricing/{priceVersion}`) never change and are served with
+      `Cache-Control: public, max-age=31536000, immutable`. The event names the current versions.
+      Events are `public, max-age=5`; the availability snapshot is `public, max-age=1`.
+      An unversioned URL is never `immutable`.
+    - Only visible events exist for buyers: a DRAFT event is 404, not 403.
+  contact:
+    name: yotsubastp
+    url: https://github.com/sotsuba/yotsubastp
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local Compose backend (debug builds reach it through `adb reverse`)
+tags:
+  - name: events
+    description: Event catalog
+  - name: venues
+    description: Venue layouts (static geometry)
+  - name: inventory
+    description: Pricing and seat availability of an event
+paths:
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List visible events
+      description: Visible events ordered by `startsAt`, then `id`. Use `nextCursor` to get the next page.
+      parameters:
+        - name: cursor
+          in: query
+          description: Opaque cursor from a previous page's `nextCursor`. Omit for the first page.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+        - name: limit
+          in: query
+          description: Page size.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: One page of events.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/CacheShort' }
+            X-Request-Id: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventPage' }
+              examples:
+                lastPage: { $ref: '#/components/examples/EventPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/Internal' }
+  /events/{eventId}:
+    get:
+      operationId: getEvent
+      tags: [events]
+      summary: Get one event
+      description: Event metadata with the current `layoutVersion` and `priceVersion`.
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: The event.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/CacheShort' }
+            X-Request-Id: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Event' }
+              examples:
+                event: { $ref: '#/components/examples/Event' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/Internal' }
+  /venues/{venueId}/layouts/{layoutVersion}:
+    get:
+      operationId: getLayout
+      tags: [venues]
+      summary: Get a venue layout version
+      description: |
+        Immutable static geometry as section specs; the client generates the seats (ADR 034).
+        Contains no inventory or prices.
+      parameters:
+        - name: venueId
+          in: path
+          required: true
+          description: Natural venue id.
+          schema: { $ref: '#/components/schemas/NaturalId' }
+        - name: layoutVersion
+          in: path
+          required: true
+          description: Layout version named by the event.
+          schema: { $ref: '#/components/schemas/Version' }
+      responses:
+        '200':
+          description: The layout.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/CacheImmutable' }
+            X-Request-Id: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Layout' }
+              examples:
+                demoHall: { $ref: '#/components/examples/Layout' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/Internal' }
+  /events/{eventId}/pricing/{priceVersion}:
+    get:
+      operationId: getPricing
+      tags: [inventory]
+      summary: Get a price version of an event
+      description: |
+        Immutable price categories and a run-length category index per seat in seat order (ADR 044).
+        Totals are always computed by the server; these prices are for display.
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - name: priceVersion
+          in: path
+          required: true
+          description: Price version named by the event.
+          schema: { $ref: '#/components/schemas/Version' }
+      responses:
+        '200':
+          description: The price version.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/CacheImmutable' }
+            X-Request-Id: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pricing' }
+              examples:
+                demoHall: { $ref: '#/components/examples/Pricing' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/Internal' }
+  /events/{eventId}/availability:
+    get:
+      operationId: getAvailability
+      tags: [inventory]
+      summary: Get the seat availability snapshot
+      description: |
+        Server seat status of every seat as a 2-bit bitmap in seat order (ADR 036). Short-lived:
+        poll or (from P05) apply SSE deltas with `seq` greater than the snapshot's.
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+      responses:
+        '200':
+          description: The snapshot.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/CacheSnapshot' }
+            X-Request-Id: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Availability' }
+              examples:
+                demoHall: { $ref: '#/components/examples/Availability' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/Internal' }
+components:
+  parameters:
+    EventId:
+      name: eventId
+      in: path
+      required: true
+      description: Event id (opaque TypeID).
+      schema: { $ref: '#/components/schemas/EventId' }
+  headers:
+    RequestId:
+      description: Request id, also logged by the server. Echoed from a valid incoming `X-Request-Id`, else generated.
+      schema:
+        type: string
+        maxLength: 64
+    CacheShort:
+      description: '`public, max-age=5`'
+      schema: { type: string, const: 'public, max-age=5' }
+    CacheImmutable:
+      description: '`public, max-age=31536000, immutable` (versioned URL)'
+      schema: { type: string, const: 'public, max-age=31536000, immutable' }
+    CacheSnapshot:
+      description: '`public, max-age=1`'
+      schema: { type: string, const: 'public, max-age=1' }
+  responses:
+    BadRequest:
+      description: Invalid parameter. `details` names the fields.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/RequestId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            badLimit:
+              value:
+                code: VALIDATION_FAILED
+                message: Invalid request parameters.
+                requestId: 01jdx9q5m0f7c2k8r3t6v4w1yz
+                details:
+                  fields:
+                    - name: limit
+                      reason: must be between 1 and 100
+    NotFound:
+      description: Unknown resource, or an event that is not visible to buyers.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/RequestId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            notFound:
+              value:
+                code: NOT_FOUND
+                message: Resource not found.
+                requestId: 01jdx9q5m0f7c2k8r3t6v4w1yz
+    Internal:
+      description: Unexpected server error. The body never contains internals; use `requestId` to find the log.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/RequestId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            internal:
+              value:
+                code: INTERNAL
+                message: Internal error.
+                requestId: 01jdx9q5m0f7c2k8r3t6v4w1yz
+  schemas:
+    EventId:
+      description: '`evt_` + 26 lowercase Crockford base32 chars (TypeID of a UUIDv7). Opaque to clients.'
+      type: string
+      pattern: '^evt_[0-7][0-9a-hjkmnp-tv-z]{25}$'
+      examples: [evt_01jdx8w3k2e5r9t0b6n4c7m1qa]
+    NaturalId:
+      description: Natural id (venue, section). Letters, digits and `-`; meaningful only within one layout version.
+      type: string
+      pattern: '^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$'
+      maxLength: 40
+    Version:
+      description: Version number of an immutable resource, from 1.
+      type: integer
+      minimum: 1
+      maximum: 2147483647
+    Color:
+      type: string
+      pattern: '^#[0-9A-Fa-f]{6}$'
+    Point:
+      type: object
+      additionalProperties: false
+      required: [x, y]
+      properties:
+        x: { type: number }
+        y: { type: number }
+    Rect:
+      description: Axis-aligned rectangle in world units, `minX <= maxX`, `minY <= maxY`.
+      type: object
+      additionalProperties: false
+      required: [minX, minY, maxX, maxY]
+      properties:
+        minX: { type: number }
+        minY: { type: number }
+        maxX: { type: number }
+        maxY: { type: number }
+    Error:
+      description: Error envelope used by every non-2xx response.
+      type: object
+      additionalProperties: false
+      required: [code, message, requestId]
+      properties:
+        code:
+          description: |
+            Stable machine-readable code. Clients branch on `code`, never on `message`.
+            Phase 03: `VALIDATION_FAILED`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL`. Later phases add
+            codes (e.g. `SEAT_UNAVAILABLE`, `LIMIT`); clients treat an unknown code like its HTTP status.
+          type: string
+          pattern: '^[A-Z][A-Z0-9_]*$'
+        message:
+          description: Human-readable, safe to show; never contains internals.
+          type: string
+        requestId:
+          type: string
+        details:
+          description: Code-specific details, e.g. `fields` for `VALIDATION_FAILED`.
+          type: object
+    EventPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/Event' }
+        nextCursor:
+          description: Cursor of the next page, `null` on the last page.
+          type: [string, 'null']
+    Event:
+      type: object
+      additionalProperties: false
+      required: [id, title, status, startsAt, venue, layoutVersion, priceVersion, saleWindow, purchaseLimit, saleMode, priceRangeVnd]
+      properties:
+        id: { $ref: '#/components/schemas/EventId' }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        subtitle: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 5000 }
+        genre:
+          description: Catalog genre for filters, e.g. `concert`, `sport`.
+          type: string
+          maxLength: 40
+        status:
+          description: Lifecycle status visible to buyers (DRAFT events are never returned).
+          type: string
+          enum: [PUBLISHED, ON_SALE, PAUSED, CLOSED]
+        startsAt:
+          description: Show start, UTC. Display it in `venue.timezone`.
+          type: string
+          format: date-time
+        doorsOpenAt:
+          type: string
+          format: date-time
+        venue: { $ref: '#/components/schemas/EventVenue' }
+        layoutVersion:
+          description: Layout version this event is pinned to (`/venues/{venue.id}/layouts/{layoutVersion}`).
+          allOf: [{ $ref: '#/components/schemas/Version' }]
+        priceVersion:
+          description: Current price version (`/events/{id}/pricing/{priceVersion}`).
+          allOf: [{ $ref: '#/components/schemas/Version' }]
+        saleWindow:
+          type: object
+          additionalProperties: false
+          required: [opensAt, closesAt]
+          properties:
+            opensAt: { type: string, format: date-time }
+            closesAt: { type: string, format: date-time }
+        purchaseLimit:
+          description: Most seats one account may hold or buy for this event. Enforced by the server.
+          type: integer
+          minimum: 1
+          maximum: 20
+        saleMode:
+          description: '`HIGH_DEMAND` events go through the waiting room (ADR 035).'
+          type: string
+          enum: [NORMAL, HIGH_DEMAND]
+        priceRangeVnd:
+          description: Lowest and highest category price of the current price version.
+          type: object
+          additionalProperties: false
+          required: [min, max]
+          properties:
+            min: { type: integer, minimum: 0 }
+            max: { type: integer, minimum: 0 }
+        colors:
+          description: Optional artwork gradient colors.
+          type: array
+          maxItems: 4
+          items: { $ref: '#/components/schemas/Color' }
+    EventVenue:
+      type: object
+      additionalProperties: false
+      required: [id, name, timezone]
+      properties:
+        id: { $ref: '#/components/schemas/NaturalId' }
+        name: { type: string }
+        city: { type: string }
+        timezone:
+          description: IANA time zone of the venue.
+          type: string
+          examples: [Asia/Ho_Chi_Minh]
+    Layout:
+      description: |
+        Immutable geometry of one venue layout version, in world units (y grows downward).
+        Seat order: `sections` array order, then row 1..n, then seat 1..`rowSeats[row-1]`.
+      type: object
+      additionalProperties: false
+      required: [venueId, version, name, timezone, bounds, center, seatRadius, tiers, sections, seatCount]
+      properties:
+        venueId: { $ref: '#/components/schemas/NaturalId' }
+        version: { $ref: '#/components/schemas/Version' }
+        name: { type: string }
+        timezone:
+          description: IANA time zone of the venue.
+          type: string
+        bounds:
+          description: World area the map fits on screen.
+          allOf: [{ $ref: '#/components/schemas/Rect' }]
+        center:
+          description: Origin of every arc section and of polar angles.
+          allOf: [{ $ref: '#/components/schemas/Point' }]
+        seatRadius:
+          description: Seats are circles of this radius.
+          type: number
+          exclusiveMinimum: 0
+        stage:
+          description: Stage or pitch, if any.
+          type: object
+          additionalProperties: false
+          required: [rect, label]
+          properties:
+            rect: { $ref: '#/components/schemas/Rect' }
+            label: { type: string }
+        gates:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, position]
+            properties:
+              id: { type: string, maxLength: 10 }
+              position: { $ref: '#/components/schemas/Point' }
+        tiers:
+          description: Seating tiers (map filter groups), e.g. Floor, Lower, Upper.
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, name, standing]
+            properties:
+              id: { $ref: '#/components/schemas/NaturalId' }
+              name: { type: string }
+              standing:
+                description: Standing positions (individual selectable slots, not pooled capacity).
+                type: boolean
+        sections:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Section' }
+        seatCount:
+          description: Sum of every `rowSeats` entry; length of pricing runs and of the availability bitmap.
+          type: integer
+          minimum: 1
+          maximum: 200000
+    Section:
+      type: object
+      additionalProperties: false
+      required: [id, tier, label, rowSeats, geometry]
+      properties:
+        id:
+          description: Unique within the layout; may contain `-`.
+          allOf: [{ $ref: '#/components/schemas/NaturalId' }]
+        tier:
+          description: Id of one of the layout's `tiers`.
+          allOf: [{ $ref: '#/components/schemas/NaturalId' }]
+        label: { type: string, maxLength: 20 }
+        rowSeats:
+          description: Seats per row; row `i` (from 1) has `rowSeats[i-1]` seats numbered from 1.
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            type: integer
+            minimum: 1
+            maximum: 500
+        geometry:
+          oneOf:
+            - $ref: '#/components/schemas/GridGeometry'
+            - $ref: '#/components/schemas/ArcGeometry'
+          discriminator:
+            propertyName: kind
+            mapping:
+              grid: '#/components/schemas/GridGeometry'
+              arc: '#/components/schemas/ArcGeometry'
+    GridGeometry:
+      description: |
+        Straight rows. Row `r` is at `y + (r-1)*gap`; its seats are `gap` apart, centered in
+        `[x, x + width]`, seat 1 at the smallest x.
+      type: object
+      additionalProperties: false
+      required: [kind, x, y, width, gap]
+      properties:
+        kind: { type: string, const: grid }
+        x: { type: number }
+        y: { type: number }
+        width: { type: number, exclusiveMinimum: 0 }
+        gap: { type: number, exclusiveMinimum: 0 }
+    ArcGeometry:
+      description: |
+        Rows on circles around the layout `center`. Angles in degrees: 0 points to +y (down),
+        positive toward +x, i.e. a point is `(cx + r*sin(a), cy + r*cos(a))`. Row `r` has radius
+        `innerRadius + (r-1)*rowGap`; its seats are `seatGap` apart along the arc, centered on
+        `(startDeg + endDeg)/2`, seat 1 at the largest angle (the viewer's left when facing the center).
+      type: object
+      additionalProperties: false
+      required: [kind, startDeg, endDeg, innerRadius, rowGap, seatGap]
+      properties:
+        kind: { type: string, const: arc }
+        startDeg: { type: number, minimum: -360, maximum: 360 }
+        endDeg: { type: number, minimum: -360, maximum: 360 }
+        innerRadius: { type: number, exclusiveMinimum: 0 }
+        rowGap: { type: number, exclusiveMinimum: 0 }
+        seatGap: { type: number, exclusiveMinimum: 0 }
+    Pricing:
+      description: |
+        `runs` is a run-length list of category indexes in seat order: `[index, length]` pairs, where
+        `index` points into `categories` and `-1` means not for sale in this price version.
+        Lengths sum to `seatCount`, which equals the layout's `seatCount`; clients reject anything else.
+      type: object
+      additionalProperties: false
+      required: [eventId, priceVersion, layoutVersion, currency, categories, seatCount, runs]
+      properties:
+        eventId: { $ref: '#/components/schemas/EventId' }
+        priceVersion: { $ref: '#/components/schemas/Version' }
+        layoutVersion: { $ref: '#/components/schemas/Version' }
+        currency: { type: string, const: VND }
+        categories:
+          type: array
+          minItems: 1
+          maxItems: 64
+          items: { $ref: '#/components/schemas/PriceCategory' }
+        seatCount: { type: integer, minimum: 1, maximum: 200000 }
+        runs:
+          type: array
+          minItems: 1
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            prefixItems:
+              - description: Category index, or -1 for not for sale.
+                type: integer
+                minimum: -1
+                maximum: 63
+              - description: Run length.
+                type: integer
+                minimum: 1
+            items: false
+    PriceCategory:
+      type: object
+      additionalProperties: false
+      required: [id, name, color, priceVnd]
+      properties:
+        id:
+          description: '`pcat_` TypeID, stable across price versions of the event when the category is kept.'
+          type: string
+          pattern: '^pcat_[0-7][0-9a-hjkmnp-tv-z]{25}$'
+        name: { type: string, maxLength: 60 }
+        color: { $ref: '#/components/schemas/Color' }
+        priceVnd: { type: integer, minimum: 0, maximum: 1000000000 }
+        note:
+          description: Short buyer-facing note, e.g. "restricted view".
+          type: string
+          maxLength: 200
+    Availability:
+      description: |
+        `statuses` is standard base64 (RFC 4648 §4, with padding) of `ceil(seatCount/4)` bytes.
+        Seat `i` (0-based, seat order) is bits `2*(i%4)` and `2*(i%4)+1` of byte `i/4`, low bits first:
+        `0` AVAILABLE, `1` HELD, `2` SOLD, `3` BLOCKED. Padding bits of the last byte are 0.
+        Clients reject a snapshot whose `layoutVersion` or decoded length does not match the layout.
+      type: object
+      additionalProperties: false
+      required: [eventId, layoutVersion, seq, seatCount, statuses]
+      properties:
+        eventId: { $ref: '#/components/schemas/EventId' }
+        layoutVersion: { $ref: '#/components/schemas/Version' }
+        seq:
+          description: Delta sequence number the snapshot is exact at. Always 0 until P05 adds the stream.
+          type: integer
+          minimum: 0
+        seatCount: { type: integer, minimum: 1, maximum: 200000 }
+        statuses:
+          type: string
+          contentEncoding: base64
+          pattern: '^[A-Za-z0-9+/]*={0,2}$'
+  examples:
+    Event:
+      summary: An on-sale event at the demo hall
+      value: &event
+        id: evt_01jdx8w3k2e5r9t0b6n4c7m1qa
+        title: Giao hưởng Mùa Đông
+        subtitle: Dàn nhạc giao hưởng
+        genre: concert
+        status: ON_SALE
+        startsAt: '2026-12-20T13:00:00Z'
+        doorsOpenAt: '2026-12-20T12:00:00Z'
+        venue:
+          id: demo-hall
+          name: Demo Hall
+          city: Hà Nội
+          timezone: Asia/Ho_Chi_Minh
+        layoutVersion: 1
+        priceVersion: 2
+        saleWindow:
+          opensAt: '2026-11-20T03:00:00Z'
+          closesAt: '2026-12-20T12:00:00Z'
+        purchaseLimit: 4
+        saleMode: NORMAL
+        priceRangeVnd: { min: 300000, max: 1000000 }
+        colors: ['#1E3A8A', '#9333EA']
+    EventPage:
+      summary: A last page with one event
+      value:
+        items: [*event]
+        nextCursor: null
+    Layout:
+      summary: 'Demo hall: 6 grid seats + 2 arc seats (seat order A-1-1, A-1-2, A-1-3, A-2-1, A-2-2, A-2-3, B-1-1, B-1-2)'
+      value:
+        venueId: demo-hall
+        version: 1
+        name: Demo Hall
+        timezone: Asia/Ho_Chi_Minh
+        bounds: { minX: 0, minY: 0, maxX: 400, maxY: 300 }
+        center: { x: 200, y: 40 }
+        seatRadius: 7
+        stage:
+          rect: { minX: 140, minY: 10, maxX: 260, maxY: 60 }
+          label: STAGE
+        gates:
+          - id: A
+            position: { x: 20, y: 280 }
+        tiers:
+          - { id: floor, name: Floor, standing: true }
+          - { id: lower, name: Lower, standing: false }
+        sections:
+          - id: A
+            tier: floor
+            label: A
+            rowSeats: [3, 3]
+            geometry: { kind: grid, x: 160, y: 100, width: 80, gap: 18 }
+          - id: B
+            tier: lower
+            label: B
+            rowSeats: [2]
+            geometry: { kind: arc, startDeg: -10, endDeg: 10, innerRadius: 200, rowGap: 20, seatGap: 18 }
+        seatCount: 8
+    Pricing:
+      summary: Floor seats in category 0, arc seats in category 1
+      value:
+        eventId: evt_01jdx8w3k2e5r9t0b6n4c7m1qa
+        priceVersion: 2
+        layoutVersion: 1
+        currency: VND
+        categories:
+          - id: pcat_01jdx8w3k2e5r9t0b6n4c7m1qb
+            name: VIP
+            color: '#F59E0B'
+            priceVnd: 1000000
+          - id: pcat_01jdx8w3k2e5r9t0b6n4c7m1qc
+            name: Standard
+            color: '#3B82F6'
+            priceVnd: 300000
+            note: Side view
+        seatCount: 8
+        runs: [[0, 6], [1, 2]]
+    Availability:
+      summary: Seats 0–3 are AVAILABLE, HELD, SOLD, BLOCKED; seats 4–7 AVAILABLE (bytes E4 00)
+      value:
+        eventId: evt_01jdx8w3k2e5r9t0b6n4c7m1qa
+        layoutVersion: 1
+        seq: 0
+        seatCount: 8
+        statuses: 5AA=

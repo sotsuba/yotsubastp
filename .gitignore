@@ -15,3 +15,6 @@ keystore.properties
 # OS / editors
 .DS_Store
 Thumbs.db
+
+# Python
+__pycache__/

@@ -1,0 +1,23 @@
+{
+  "layouts": [
+    {
+      "layout": "sky-arena.layout.json",
+      "venueId": "sky-arena",
+      "layoutVersion": 1,
+      "seatCount": 249,
+      "firstSeat": "FL-A-1-1",
+      "lastSeat": "209-2-5",
+      "sha256": "22fd0047e441fe2698ee7cbf2efb77056c43c01484b921ceac944632380a93b9",
+      "seatIds": "sky-arena.seats.txt"
+    },
+    {
+      "layout": "stadium-40k.layout.json",
+      "venueId": "stadium-40k",
+      "layoutVersion": 1,
+      "seatCount": 40644,
+      "firstSeat": "L01-1-1",
+      "lastSeat": "U36-17-32",
+      "sha256": "112bb3e274d2edc50b993ec1860f090de357e9a1beb9cc7cec92ff3ea73d60a1"
+    }
+  ]
+}
