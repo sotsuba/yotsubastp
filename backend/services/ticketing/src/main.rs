@@ -11,6 +11,15 @@ async fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    if std::env::args().nth(1).as_deref() == Some("healthcheck") {
+        return match platform::health::probe(config.bind_addr.port()).await {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("ticketing: unhealthy: {e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     platform::logging::init(config.log_format);
 
     let listener = match tokio::net::TcpListener::bind(config.bind_addr).await {

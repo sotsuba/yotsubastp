@@ -1,0 +1,52 @@
+# Local dev/demo stack (ADR 010): start only the profiles a task needs, e.g.
+#   cp .env.example .env   # then set the passwords
+#   docker compose --profile stores --profile ticketing up --build
+# Ports bind to 127.0.0.1 only: nothing here is exposed beyond the host (threat model B1, B8).
+
+name: yotsubastp
+
+services:
+  postgres:
+    profiles: [stores]
+    image: postgres:18-trixie
+    environment:
+      POSTGRES_DB: ticketing
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18+ images keep data under /var/lib/postgresql/<major>/docker.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d ticketing"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  ticketing:
+    profiles: [ticketing]
+    build:
+      context: ../backend
+      args:
+        SERVICE: ticketing
+    image: yotsubastp/ticketing:dev
+    environment:
+      BIND_ADDR: 0.0.0.0:8080
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      RUST_LOG: ${RUST_LOG:-info}
+    ports:
+      - "127.0.0.1:${TICKETING_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "/app/service", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  pgdata:
