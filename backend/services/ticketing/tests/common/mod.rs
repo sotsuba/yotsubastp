@@ -85,7 +85,7 @@ pub struct Reply {
 }
 
 pub async fn get(pool: &PgPool, path: &str) -> Reply {
-    let response = ticketing::router(pool.clone())
+    let response = ticketing::router(pool.clone(), platform::metrics::Metrics::new())
         .oneshot(Request::get(path).body(Body::empty()).unwrap())
         .await
         .unwrap();

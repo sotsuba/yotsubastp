@@ -89,6 +89,7 @@ services:
     image: yotsubastp/ticketing:dev
     environment:
       BIND_ADDR: 0.0.0.0:8080
+      METRICS_ADDR: 0.0.0.0:9090
       DATABASE_URL: postgres://ticketing_app@postgres:5432/ticketing
       DATABASE_PASSWORD_FILE: /run/secrets/ticketing_app_password
       LOG_FORMAT: ${LOG_FORMAT:-json}
@@ -99,6 +100,8 @@ services:
         condition: service_completed_successfully
     ports:
       - "127.0.0.1:${TICKETING_PORT:-8080}:8080"
+      # Prometheus scrape target (T3.4.1); never routed to the public edge.
+      - "127.0.0.1:${TICKETING_METRICS_PORT:-9090}:9090"
     healthcheck:
       test: ["CMD", "/app/service", "healthcheck"]
       interval: 5s

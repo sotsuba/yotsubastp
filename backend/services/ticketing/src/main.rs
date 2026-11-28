@@ -63,7 +63,25 @@ async fn main() -> ExitCode {
         }
     };
 
-    if let Err(e) = axum::serve(listener, ticketing::router(pool))
+    let metrics = platform::metrics::Metrics::new();
+    metrics.register_pool(pool.clone());
+    let metrics_listener = match tokio::net::TcpListener::bind(config.metrics_addr).await {
+        Ok(l) => l,
+        Err(e) => {
+            tracing::error!(addr = %config.metrics_addr, error = %e, "cannot bind metrics");
+            return ExitCode::FAILURE;
+        }
+    };
+    tracing::info!(addr = %config.metrics_addr, "metrics listening");
+    // Not drained on shutdown: a scrape lost while stopping is harmless; the process exits with `main`.
+    let metrics_app = ticketing::metrics_router(metrics.clone());
+    tokio::spawn(async move {
+        if let Err(e) = axum::serve(metrics_listener, metrics_app).await {
+            tracing::error!(error = %e, "metrics server error");
+        }
+    });
+
+    if let Err(e) = axum::serve(listener, ticketing::router(pool, metrics))
         .with_graceful_shutdown(ticketing::shutdown_signal())
         .await
     {

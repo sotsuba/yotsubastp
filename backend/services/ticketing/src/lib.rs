@@ -1,6 +1,9 @@
 //! `ticketing` service: HTTP wiring. Business logic lives in the `ticketing-*` crates.
 
-use axum::{Json, Router, routing::get};
+use axum::http::header;
+use axum::response::IntoResponse;
+use axum::{Json, Router, extract::State, routing::get};
+use platform::metrics::Metrics;
 use serde::Serialize;
 use sqlx::PgPool;
 
@@ -40,14 +43,28 @@ fn api() -> Router<PgPool> {
         .route("/events/{event_id}/availability", get(availability::get))
 }
 
-/// The service with the shared HTTP edge: request ids, limits and the error envelope (T3.2.1). `/health`
-/// stays outside `/api/v1` and never touches the database (liveness).
-pub fn router(pool: PgPool) -> Router {
+/// The service with the shared HTTP edge: request ids, limits, the error envelope (T3.2.1), access logs and
+/// request metrics (T3.4.1). `/health` stays outside `/api/v1` and never touches the database (liveness).
+pub fn router(pool: PgPool, metrics: Metrics) -> Router {
     let app = Router::new()
         .route("/health", get(health))
         .nest("/api/v1", api())
         .with_state(pool);
-    platform::http::layers(app, platform::http::Limits::default())
+    platform::http::layers(app, platform::http::Limits::default(), metrics)
+}
+
+/// `/metrics` for the Prometheus scraper, served on its own listener (`METRICS_ADDR`), never on the public
+/// port.
+pub fn metrics_router(metrics: Metrics) -> Router {
+    async fn scrape(State(metrics): State<Metrics>) -> impl IntoResponse {
+        (
+            [(header::CONTENT_TYPE, platform::metrics::CONTENT_TYPE)],
+            metrics.render(),
+        )
+    }
+    Router::new()
+        .route("/metrics", get(scrape))
+        .with_state(metrics)
 }
 
 /// Resolves on Ctrl-C or SIGTERM (what `docker stop` sends), so in-flight requests can finish.
@@ -96,7 +113,7 @@ mod tests {
     }
 
     async fn get_path(path: &str) -> (StatusCode, Vec<u8>) {
-        let response = router(pool())
+        let response = router(pool(), Metrics::new())
             .oneshot(Request::get(path).body(Body::empty()).unwrap())
             .await
             .unwrap();
@@ -120,5 +137,45 @@ mod tests {
         let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(json["code"], "NOT_FOUND");
         assert_eq!(json["requestId"].as_str().unwrap().len(), 26);
+    }
+
+    #[tokio::test]
+    async fn metrics_are_scraped_on_their_own_router() {
+        let metrics = Metrics::new();
+        metrics.register_pool(pool());
+        let app = router(pool(), metrics.clone());
+        for path in ["/health", "/api/v1/events/not-an-id", "/api/v1/nope"] {
+            let request = Request::get(path).body(Body::empty()).unwrap();
+            app.clone().oneshot(request).await.unwrap();
+        }
+        // The public router has no /metrics.
+        let (status, _) = get_path("/metrics").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        let response = metrics_router(metrics)
+            .oneshot(Request::get("/metrics").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert!(
+            response.headers()[header::CONTENT_TYPE]
+                .to_str()
+                .unwrap()
+                .starts_with("application/openmetrics-text")
+        );
+        let body = response.into_body().collect().await.unwrap().to_bytes();
+        let text = std::str::from_utf8(&body).unwrap();
+        for line in [
+            r#"http_requests_total{method="GET",route="/health",status="200"} 1"#,
+            r#"http_requests_total{method="GET",route="/api/v1/events/{event_id}",status="400"} 1"#,
+            r#"http_requests_total{method="GET",route="unmatched",status="404"} 1"#,
+            r#"http_request_duration_seconds_count{method="GET",route="/health"} 1"#,
+            "db_pool_max_connections 10",
+        ] {
+            assert!(
+                text.lines().any(|l| l == line),
+                "missing `{line}` in\n{text}"
+            );
+        }
     }
 }
