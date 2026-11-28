@@ -18,8 +18,12 @@ async fn health() -> Json<Health> {
     Json(Health { status: "ok" })
 }
 
+/// The service with the shared HTTP edge: request ids, limits and the error envelope (T3.2.1).
 pub fn router() -> Router {
-    Router::new().route("/health", get(health))
+    platform::http::layers(
+        Router::new().route("/health", get(health)),
+        platform::http::Limits::default(),
+    )
 }
 
 /// Resolves on Ctrl-C or SIGTERM (what `docker stop` sends), so in-flight requests can finish.
@@ -79,8 +83,11 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn unknown_path_is_404() {
-        let (status, _) = get_path("/nope").await;
+    async fn unknown_path_is_a_404_envelope() {
+        let (status, body) = get_path("/api/v1/nope").await;
         assert_eq!(status, StatusCode::NOT_FOUND);
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(json["code"], "NOT_FOUND");
+        assert_eq!(json["requestId"].as_str().unwrap().len(), 26);
     }
 }

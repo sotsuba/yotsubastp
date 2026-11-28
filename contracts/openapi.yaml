@@ -290,7 +290,8 @@ components:
         code:
           description: |
             Stable machine-readable code. Clients branch on `code`, never on `message`.
-            Phase 03: `VALIDATION_FAILED`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL`. Later phases add
+            Phase 03: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405),
+            `PAYLOAD_TOO_LARGE` (413), `RATE_LIMITED` (429), `INTERNAL` (500), `TIMEOUT` (503). Later phases add
             codes (e.g. `SEAT_UNAVAILABLE`, `LIMIT`); clients treat an unknown code like its HTTP status.
           type: string
           pattern: '^[A-Z][A-Z0-9_]*$'
