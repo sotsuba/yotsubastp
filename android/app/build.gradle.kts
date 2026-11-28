@@ -40,9 +40,10 @@ android {
     buildTypes {
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }
+            // Whole-app R8. A packageScope limited to androidx/kotlin/kotlinx (template default) crashed the release
+            // build at launch: IllegalAccessError on a repackaged kotlin.collections class (2026-11-29).
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
