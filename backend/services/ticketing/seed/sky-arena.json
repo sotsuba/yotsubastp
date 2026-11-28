@@ -1,0 +1,196 @@
+{
+  "venue": {
+    "id": "sky-arena",
+    "layoutVersion": 1,
+    "layoutFile": "sky-arena.layout.json",
+    "city": "TP.HCM"
+  },
+  "pricings": {
+    "concert": {
+      "categories": [
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0001",
+          "name": "VIP",
+          "color": "#C9A227",
+          "priceVnd": 3000000,
+          "note": "Hàng đầu, chính diện sân khấu"
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0002",
+          "name": "Floor (đứng)",
+          "color": "#D81B60",
+          "priceVnd": 1500000
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0003",
+          "name": "Lower hàng 1",
+          "color": "#3B4BC8",
+          "priceVnd": 1200000
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0004",
+          "name": "Lower",
+          "color": "#5C6BC0",
+          "priceVnd": 900000
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0005",
+          "name": "Upper",
+          "color": "#26A69A",
+          "priceVnd": 500000
+        }
+      ],
+      "rules": [
+        {
+          "category": "VIP",
+          "sections": ["104"],
+          "rows": [1, 1],
+          "seats": [2, 4]
+        },
+        {
+          "category": "Floor (đứng)",
+          "sections": ["FL-A", "FL-B", "FL-C"]
+        },
+        {
+          "category": "Lower hàng 1",
+          "sections": ["101", "102", "103", "104", "105", "106", "107"],
+          "rows": [1, 1]
+        },
+        {
+          "category": "Lower",
+          "sections": ["101", "102", "103", "104", "105", "106", "107"]
+        },
+        {
+          "category": "Upper",
+          "sections": ["201", "202", "203", "204", "205", "206", "207", "208", "209"]
+        }
+      ],
+      "blocked": ["FL-B-3-3", "FL-B-3-4", "104-3-1"]
+    },
+    "seated": {
+      "categories": [
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0011",
+          "name": "Premium",
+          "color": "#0D47A1",
+          "priceVnd": 1800000
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0012",
+          "name": "Lower",
+          "color": "#1E88E5",
+          "priceVnd": 900000
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0013",
+          "name": "Upper",
+          "color": "#90CAF9",
+          "priceVnd": 450000
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0014",
+          "name": "Upper góc",
+          "color": "#B0BEC5",
+          "priceVnd": 300000,
+          "note": "Tầm nhìn bị che một phần"
+        }
+      ],
+      "rules": [
+        {
+          "category": "Premium",
+          "sections": ["FL-A", "FL-B", "FL-C"]
+        },
+        {
+          "category": "Lower",
+          "sections": ["101", "102", "103", "104", "105", "106", "107"]
+        },
+        {
+          "category": "Upper",
+          "sections": ["202", "203", "204", "205", "206", "207", "208"]
+        },
+        {
+          "category": "Upper góc",
+          "sections": ["201", "209"]
+        }
+      ],
+      "blocked": ["104-3-3"]
+    }
+  },
+  "events": [
+    {
+      "id": "0194d000-0000-7000-8000-000000000001",
+      "title": "Sóng Âm Live 2026",
+      "subtitle": "Đêm nhạc pop – rock cuối năm",
+      "description": "Một đêm nhạc ngoài trời với 12 nghệ sĩ, sân khấu 360° và màn pháo hoa kết thúc.",
+      "genre": "concert",
+      "colors": ["#3B4BC8", "#D81B60"],
+      "status": "ON_SALE",
+      "startDay": 21,
+      "startTime": "19:30",
+      "saleOpenDay": -3,
+      "purchaseLimit": 1,
+      "saleMode": "HIGH_DEMAND",
+      "pricing": "concert"
+    },
+    {
+      "id": "0194d000-0000-7000-8000-000000000002",
+      "title": "Giao hưởng Mùa Đông",
+      "subtitle": "Dàn nhạc giao hưởng & hợp xướng",
+      "description": "Chương trình hòa nhạc Giáng sinh với các tác phẩm cổ điển và bản phối mới.",
+      "genre": "theatre",
+      "colors": ["#0D47A1", "#90CAF9"],
+      "status": "ON_SALE",
+      "startDay": 26,
+      "startTime": "20:00",
+      "saleOpenDay": -10,
+      "purchaseLimit": 4,
+      "saleMode": "NORMAL",
+      "pricing": "seated"
+    },
+    {
+      "id": "0194d000-0000-7000-8000-000000000003",
+      "title": "Neon Pulse Festival",
+      "subtitle": "EDM · 2 sân khấu · 8 DJ",
+      "description": "Lễ hội nhạc điện tử với hệ thống ánh sáng laser và sân khấu chính hình bán nguyệt.",
+      "genre": "concert",
+      "colors": ["#6A1B9A", "#00ACC1"],
+      "status": "PUBLISHED",
+      "startDay": 42,
+      "startTime": "18:00",
+      "saleOpenDay": 7,
+      "purchaseLimit": 1,
+      "saleMode": "HIGH_DEMAND",
+      "pricing": "concert"
+    },
+    {
+      "id": "0194d000-0000-7000-8000-000000000004",
+      "title": "Chung kết Esports Cup",
+      "subtitle": "Bo5 · Tường thuật trực tiếp",
+      "description": "Trận chung kết giữa hai đội mạnh nhất mùa giải, kèm khu trải nghiệm thiết bị.",
+      "genre": "esports",
+      "colors": ["#1B5E20", "#C6FF00"],
+      "status": "ON_SALE",
+      "startDay": 56,
+      "startTime": "14:00",
+      "saleOpenDay": -1,
+      "purchaseLimit": 4,
+      "saleMode": "NORMAL",
+      "pricing": "seated"
+    },
+    {
+      "id": "0194d000-0000-7000-8000-000000000005",
+      "title": "Sự kiện nháp",
+      "subtitle": "Chưa công bố",
+      "description": "Sự kiện DRAFT: người mua không thấy (404).",
+      "genre": "concert",
+      "colors": [],
+      "status": "DRAFT",
+      "startDay": 90,
+      "startTime": "19:00",
+      "saleOpenDay": 60,
+      "purchaseLimit": 2,
+      "saleMode": "NORMAL",
+      "pricing": null
+    }
+  ]
+}

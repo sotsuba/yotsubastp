@@ -1,239 +1,161 @@
-//! Dev/demo dataset (T3.1.4): Sky Arena (layout from the shared fixture) and its events, with dates relative
-//! to the first run. Run by the `seed` binary as `ticketing_app`, in dev/demo only (never in production).
+//! Dev/demo dataset (T3.1.4, T3.1.5): one JSON file per venue in `seed/` (categories, price rules, blocked
+//! seats, events with dates relative to the first run), each naming its layout in `contracts/fixtures/`.
+//! Run by the `seed` binary as `ticketing_app`, in dev/demo only (never in production).
 //!
 //! Idempotent: everything runs in one transaction, and an event that already exists is left as it is, so a
 //! second run changes nothing (dates keep the first run's "now"). Prices go through `resolve_categories`,
 //! the same path as the admin import (P04).
 
+use serde::Deserialize;
 use serde_json::Value;
 use sqlx::{Connection, PgConnection};
+use std::collections::BTreeMap;
+use std::path::Path;
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 
-pub const VENUE_ID: &str = "sky-arena";
-pub const LAYOUT_VERSION: i32 = 1;
 const PRICE_VERSION: i32 = 1;
 /// Doors open and sales close this long before the show (PoC `doorsOpenMinutes`).
 const DOORS_BEFORE_START: &str = "2 hours";
 
-struct Category {
-    id: &'static str,
-    name: &'static str,
-    color: &'static str,
-    price_vnd: i64,
-    note: Option<&'static str>,
+/// One venue's dataset file.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Dataset {
+    pub venue: Venue,
+    /// Price plans by name, shared by the events that name them.
+    pub pricings: BTreeMap<String, Pricing>,
+    pub events: Vec<Event>,
 }
 
-/// Category index, section ids, optional row range, optional seat range.
-type Rule = (
-    usize,
-    &'static [&'static str],
-    Option<(i32, i32)>,
-    Option<(i32, i32)>,
-);
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Venue {
+    pub id: String,
+    pub layout_version: i32,
+    /// File name in the fixtures directory.
+    pub layout_file: String,
+    pub city: String,
+}
 
-struct Pricing {
-    categories: &'static [Category],
-    rules: &'static [Rule],
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Pricing {
+    pub categories: Vec<Category>,
+    pub rules: Vec<Rule>,
     /// Organizer hold-backs (sound desk, camera), `BLOCKED` before the sale.
-    blocked: &'static [&'static str],
+    pub blocked: Vec<String>,
 }
 
-struct Event {
-    id: &'static str,
-    title: &'static str,
-    subtitle: &'static str,
-    description: &'static str,
-    genre: &'static str,
-    colors: &'static [&'static str],
-    status: &'static str,
-    /// Show starts this many days after the first seed run, at `start_minute` local time.
-    start_day: i32,
-    start_minute: i32,
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Category {
+    pub id: String,
+    pub name: String,
+    pub color: String,
+    pub price_vnd: i64,
+    pub note: Option<String>,
+}
+
+/// Seats of `sections`, optionally narrowed to a row range and a seat range (inclusive); the most specific
+/// rule wins (DOMAIN.md).
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Rule {
+    /// Category name, unique within the pricing.
+    pub category: String,
+    pub sections: Vec<String>,
+    pub rows: Option<(i32, i32)>,
+    pub seats: Option<(i32, i32)>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Event {
+    pub id: String,
+    pub title: String,
+    pub subtitle: String,
+    pub description: String,
+    pub genre: String,
+    pub colors: Vec<String>,
+    pub status: String,
+    /// Show starts this many days after the first seed run, at `start_time` (`HH:MM`) venue time.
+    pub start_day: i32,
+    pub start_time: String,
     /// Sale opens this many days from the first run (negative: already open).
-    sale_open_day: i32,
-    purchase_limit: i16,
-    sale_mode: &'static str,
-    /// `None` keeps the event DRAFT and unpriced.
-    pricing: Option<&'static Pricing>,
+    pub sale_open_day: i32,
+    pub purchase_limit: i16,
+    pub sale_mode: String,
+    /// Name in `pricings`; `None` keeps the event DRAFT and unpriced.
+    pub pricing: Option<String>,
 }
 
-const FLOOR: &[&str] = &["FL-A", "FL-B", "FL-C"];
-const LOWER: &[&str] = &["101", "102", "103", "104", "105", "106", "107"];
-const UPPER: &[&str] = &[
-    "201", "202", "203", "204", "205", "206", "207", "208", "209",
-];
-const UPPER_CENTER: &[&str] = &["202", "203", "204", "205", "206", "207", "208"];
-const UPPER_SIDES: &[&str] = &["201", "209"];
+/// A dataset with its layout document.
+pub struct Seed {
+    pub dataset: Dataset,
+    pub layout: Value,
+}
 
-/// Concert: standing floor, a VIP seat range, a front-row band, then lower and upper.
-const CONCERT: Pricing = Pricing {
-    categories: &[
-        Category {
-            id: "0194d000-0000-7000-8000-0000000c0001",
-            name: "VIP",
-            color: "#C9A227",
-            price_vnd: 3_000_000,
-            note: Some("Hàng đầu, chính diện sân khấu"),
-        },
-        Category {
-            id: "0194d000-0000-7000-8000-0000000c0002",
-            name: "Floor (đứng)",
-            color: "#D81B60",
-            price_vnd: 1_500_000,
-            note: None,
-        },
-        Category {
-            id: "0194d000-0000-7000-8000-0000000c0003",
-            name: "Lower hàng 1",
-            color: "#3B4BC8",
-            price_vnd: 1_200_000,
-            note: None,
-        },
-        Category {
-            id: "0194d000-0000-7000-8000-0000000c0004",
-            name: "Lower",
-            color: "#5C6BC0",
-            price_vnd: 900_000,
-            note: None,
-        },
-        Category {
-            id: "0194d000-0000-7000-8000-0000000c0005",
-            name: "Upper",
-            color: "#26A69A",
-            price_vnd: 500_000,
-            note: None,
-        },
-    ],
-    rules: &[
-        (0, &["104"], Some((1, 1)), Some((2, 4))),
-        (1, FLOOR, None, None),
-        (2, LOWER, Some((1, 1)), None),
-        (3, LOWER, None, None),
-        (4, UPPER, None, None),
-    ],
-    blocked: &["FL-B-3-3", "FL-B-3-4", "104-3-1"],
-};
+impl Dataset {
+    /// Checks the references inside the file: event → pricing, rule → category (by unique name).
+    fn validate(&self) -> Result<(), Error> {
+        for (name, pricing) in &self.pricings {
+            for c in &pricing.categories {
+                if pricing
+                    .categories
+                    .iter()
+                    .filter(|o| o.name == c.name)
+                    .count()
+                    > 1
+                {
+                    return Err(
+                        format!("pricing {name}: duplicate category name {:?}", c.name).into(),
+                    );
+                }
+            }
+            for r in &pricing.rules {
+                if !pricing.categories.iter().any(|c| c.name == r.category) {
+                    return Err(format!(
+                        "pricing {name}: rule names unknown category {:?}",
+                        r.category
+                    )
+                    .into());
+                }
+            }
+        }
+        for e in &self.events {
+            if let Some(p) = &e.pricing
+                && !self.pricings.contains_key(p)
+            {
+                return Err(format!("event {}: unknown pricing {p:?}", e.title).into());
+            }
+        }
+        Ok(())
+    }
+}
 
-/// Seated show: premium floor, lower, upper, cheaper upper sides with a restricted view.
-const SEATED: Pricing = Pricing {
-    categories: &[
-        Category {
-            id: "0194d000-0000-7000-8000-0000000c0011",
-            name: "Premium",
-            color: "#0D47A1",
-            price_vnd: 1_800_000,
-            note: None,
-        },
-        Category {
-            id: "0194d000-0000-7000-8000-0000000c0012",
-            name: "Lower",
-            color: "#1E88E5",
-            price_vnd: 900_000,
-            note: None,
-        },
-        Category {
-            id: "0194d000-0000-7000-8000-0000000c0013",
-            name: "Upper",
-            color: "#90CAF9",
-            price_vnd: 450_000,
-            note: None,
-        },
-        Category {
-            id: "0194d000-0000-7000-8000-0000000c0014",
-            name: "Upper góc",
-            color: "#B0BEC5",
-            price_vnd: 300_000,
-            note: Some("Tầm nhìn bị che một phần"),
-        },
-    ],
-    rules: &[
-        (0, FLOOR, None, None),
-        (1, LOWER, None, None),
-        (2, UPPER_CENTER, None, None),
-        (3, UPPER_SIDES, None, None),
-    ],
-    blocked: &["104-3-3"],
-};
-
-/// Events from the PoC catalog (`android/app/src/main/assets/data.json`) that use Sky Arena, plus one DRAFT.
-const EVENTS: &[Event] = &[
-    Event {
-        id: "0194d000-0000-7000-8000-000000000001",
-        title: "Sóng Âm Live 2026",
-        subtitle: "Đêm nhạc pop – rock cuối năm",
-        description: "Một đêm nhạc ngoài trời với 12 nghệ sĩ, sân khấu 360° và màn pháo hoa kết thúc.",
-        genre: "concert",
-        colors: &["#3B4BC8", "#D81B60"],
-        status: "ON_SALE",
-        start_day: 21,
-        start_minute: 19 * 60 + 30,
-        sale_open_day: -3,
-        purchase_limit: 1,
-        sale_mode: "HIGH_DEMAND",
-        pricing: Some(&CONCERT),
-    },
-    Event {
-        id: "0194d000-0000-7000-8000-000000000002",
-        title: "Giao hưởng Mùa Đông",
-        subtitle: "Dàn nhạc giao hưởng & hợp xướng",
-        description: "Chương trình hòa nhạc Giáng sinh với các tác phẩm cổ điển và bản phối mới.",
-        genre: "theatre",
-        colors: &["#0D47A1", "#90CAF9"],
-        status: "ON_SALE",
-        start_day: 26,
-        start_minute: 20 * 60,
-        sale_open_day: -10,
-        purchase_limit: 4,
-        sale_mode: "NORMAL",
-        pricing: Some(&SEATED),
-    },
-    Event {
-        id: "0194d000-0000-7000-8000-000000000003",
-        title: "Neon Pulse Festival",
-        subtitle: "EDM · 2 sân khấu · 8 DJ",
-        description: "Lễ hội nhạc điện tử với hệ thống ánh sáng laser và sân khấu chính hình bán nguyệt.",
-        genre: "concert",
-        colors: &["#6A1B9A", "#00ACC1"],
-        status: "PUBLISHED",
-        start_day: 42,
-        start_minute: 18 * 60,
-        sale_open_day: 7,
-        purchase_limit: 1,
-        sale_mode: "HIGH_DEMAND",
-        pricing: Some(&CONCERT),
-    },
-    Event {
-        id: "0194d000-0000-7000-8000-000000000004",
-        title: "Chung kết Esports Cup",
-        subtitle: "Bo5 · Tường thuật trực tiếp",
-        description: "Trận chung kết giữa hai đội mạnh nhất mùa giải, kèm khu trải nghiệm thiết bị.",
-        genre: "esports",
-        colors: &["#1B5E20", "#C6FF00"],
-        status: "ON_SALE",
-        start_day: 56,
-        start_minute: 14 * 60,
-        sale_open_day: -1,
-        purchase_limit: 4,
-        sale_mode: "NORMAL",
-        pricing: Some(&SEATED),
-    },
-    Event {
-        id: "0194d000-0000-7000-8000-000000000005",
-        title: "Sự kiện nháp",
-        subtitle: "Chưa công bố",
-        description: "Sự kiện DRAFT: người mua không thấy (404).",
-        genre: "concert",
-        colors: &[],
-        status: "DRAFT",
-        start_day: 90,
-        start_minute: 19 * 60,
-        sale_open_day: 60,
-        purchase_limit: 2,
-        sale_mode: "NORMAL",
-        pricing: None,
-    },
-];
+/// Loads every `*.json` dataset in `seed_dir` (in file name order) with the layout it names in `fixtures_dir`.
+pub fn load(seed_dir: &Path, fixtures_dir: &Path) -> Result<Vec<Seed>, Error> {
+    let read =
+        |path: &Path| std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()));
+    let mut paths: Vec<_> = std::fs::read_dir(seed_dir)
+        .map_err(|e| format!("{}: {e}", seed_dir.display()))?
+        .map(|entry| entry.map(|e| e.path()))
+        .collect::<Result<_, _>>()?;
+    paths.retain(|p| p.extension().is_some_and(|x| x == "json"));
+    paths.sort();
+    let mut seeds = Vec::new();
+    for path in paths {
+        let dataset: Dataset =
+            serde_json::from_str(&read(&path)?).map_err(|e| format!("{}: {e}", path.display()))?;
+        dataset
+            .validate()
+            .map_err(|e| format!("{}: {e}", path.display()))?;
+        let layout = serde_json::from_str(&read(&fixtures_dir.join(&dataset.venue.layout_file))?)?;
+        seeds.push(Seed { dataset, layout });
+    }
+    Ok(seeds)
+}
 
 /// What a run created; all zero on a repeated run.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -242,57 +164,77 @@ pub struct Summary {
     pub events: u64,
 }
 
-/// Seeds Sky Arena from `layout` (the `contracts/fixtures/sky-arena.layout.json` document).
-pub async fn run(conn: &mut PgConnection, layout: &Value) -> Result<Summary, Error> {
-    if layout["venueId"] != VENUE_ID || layout["version"] != LAYOUT_VERSION {
-        return Err(format!("expected the {VENUE_ID} layout version {LAYOUT_VERSION}").into());
-    }
+/// Seeds every venue in `seeds` with its events, in one transaction.
+pub async fn run(conn: &mut PgConnection, seeds: &[Seed]) -> Result<Summary, Error> {
     let mut tx = conn.begin().await?;
     let mut summary = Summary::default();
-
-    sqlx::query(
-        "INSERT INTO venue (id, name, city, timezone) VALUES ($1, $2, 'TP.HCM', $3) ON CONFLICT (id) DO NOTHING",
-    )
-    .bind(VENUE_ID)
-    .bind(layout["name"].as_str())
-    .bind(layout["timezone"].as_str())
-    .execute(&mut *tx)
-    .await?;
-    summary.layouts = sqlx::query(
-        "INSERT INTO layout (venue_id, version, spec) VALUES ($1, $2, $3) ON CONFLICT (venue_id, version) DO NOTHING",
-    )
-    .bind(VENUE_ID)
-    .bind(LAYOUT_VERSION)
-    .bind(layout)
-    .execute(&mut *tx)
-    .await?
-    .rows_affected();
-    let same: bool =
-        sqlx::query_scalar("SELECT spec = $3 FROM layout WHERE venue_id = $1 AND version = $2")
-            .bind(VENUE_ID)
-            .bind(LAYOUT_VERSION)
-            .bind(layout)
-            .fetch_one(&mut *tx)
-            .await?;
-    if !same {
-        return Err(format!(
-            "stored layout {VENUE_ID}/{LAYOUT_VERSION} differs from the fixture; layouts are immutable, \
-             publish a new version instead"
-        )
-        .into());
-    }
-
-    for event in EVENTS {
-        if insert_event(&mut tx, event).await? {
-            summary.events += 1;
+    for seed in seeds {
+        let venue = &seed.dataset.venue;
+        if seed.layout["venueId"] != venue.id.as_str()
+            || seed.layout["version"] != venue.layout_version
+        {
+            return Err(format!(
+                "{}: expected layout {}/{}",
+                venue.layout_file, venue.id, venue.layout_version
+            )
+            .into());
+        }
+        summary.layouts += insert_layout(&mut tx, venue, &seed.layout).await?;
+        for event in &seed.dataset.events {
+            let pricing = event.pricing.as_ref().map(|p| &seed.dataset.pricings[p]);
+            if insert_event(&mut tx, venue, event, pricing).await? {
+                summary.events += 1;
+            }
         }
     }
     tx.commit().await?;
     Ok(summary)
 }
 
-/// Inserts, prices and opens `event`; returns false (and changes nothing) if it already exists.
-async fn insert_event(tx: &mut PgConnection, e: &Event) -> Result<bool, Error> {
+/// Inserts the venue and its layout; returns 0 if they exist (and refuses a stored layout that differs).
+async fn insert_layout(tx: &mut PgConnection, venue: &Venue, layout: &Value) -> Result<u64, Error> {
+    sqlx::query(
+        "INSERT INTO venue (id, name, city, timezone) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING",
+    )
+    .bind(&venue.id)
+    .bind(layout["name"].as_str())
+    .bind(&venue.city)
+    .bind(layout["timezone"].as_str())
+    .execute(&mut *tx)
+    .await?;
+    let inserted = sqlx::query(
+        "INSERT INTO layout (venue_id, version, spec) VALUES ($1, $2, $3) ON CONFLICT (venue_id, version) DO NOTHING",
+    )
+    .bind(&venue.id)
+    .bind(venue.layout_version)
+    .bind(layout)
+    .execute(&mut *tx)
+    .await?
+    .rows_affected();
+    let same: bool =
+        sqlx::query_scalar("SELECT spec = $3 FROM layout WHERE venue_id = $1 AND version = $2")
+            .bind(&venue.id)
+            .bind(venue.layout_version)
+            .bind(layout)
+            .fetch_one(&mut *tx)
+            .await?;
+    if !same {
+        return Err(format!(
+            "stored layout {}/{} differs from the fixture; layouts are immutable, publish a new version instead",
+            venue.id, venue.layout_version
+        )
+        .into());
+    }
+    Ok(inserted)
+}
+
+/// Inserts, prices and opens `e`; returns false (and changes nothing) if it already exists.
+async fn insert_event(
+    tx: &mut PgConnection,
+    venue: &Venue,
+    e: &Event,
+    pricing: Option<&Pricing>,
+) -> Result<bool, Error> {
     let inserted = sqlx::query(
         "INSERT INTO event (id, venue_id, layout_version, title, subtitle, description, genre, colors, status,
                             starts_at, doors_open_at, sale_opens_at, sale_closes_at, purchase_limit, sale_mode)
@@ -300,36 +242,36 @@ async fn insert_event(tx: &mut PgConnection, e: &Event) -> Result<bool, Error> {
                 now() + make_interval(days => $11), s.at - $12::interval, $13, $14
          FROM venue v
          CROSS JOIN LATERAL (SELECT (date_trunc('day', now() AT TIME ZONE v.timezone)
-                                     + make_interval(days => $9, mins => $10)) AT TIME ZONE v.timezone AS at) s
+                                     + make_interval(days => $9) + $10::time) AT TIME ZONE v.timezone AS at) s
          WHERE v.id = $2
          ON CONFLICT (id) DO NOTHING",
     )
-    .bind(e.id)
-    .bind(VENUE_ID)
-    .bind(LAYOUT_VERSION)
-    .bind(e.title)
-    .bind(e.subtitle)
-    .bind(e.description)
-    .bind(e.genre)
-    .bind(e.colors)
+    .bind(&e.id)
+    .bind(&venue.id)
+    .bind(venue.layout_version)
+    .bind(&e.title)
+    .bind(&e.subtitle)
+    .bind(&e.description)
+    .bind(&e.genre)
+    .bind(&e.colors)
     .bind(e.start_day)
-    .bind(e.start_minute)
+    .bind(&e.start_time)
     .bind(e.sale_open_day)
     .bind(DOORS_BEFORE_START)
     .bind(e.purchase_limit)
-    .bind(e.sale_mode)
+    .bind(&e.sale_mode)
     .execute(&mut *tx)
     .await?
     .rows_affected();
     if inserted == 0 {
         return Ok(false);
     }
-    let Some(pricing) = e.pricing else {
+    let Some(pricing) = pricing else {
         return Ok(true);
     };
 
     sqlx::query("INSERT INTO price_version (event_id, version) VALUES ($1::uuid, $2)")
-        .bind(e.id)
+        .bind(&e.id)
         .bind(PRICE_VERSION)
         .execute(&mut *tx)
         .await?;
@@ -338,36 +280,42 @@ async fn insert_event(tx: &mut PgConnection, e: &Event) -> Result<bool, Error> {
             "INSERT INTO price_category (event_id, price_version, id, position, name, color, price_vnd, note)
              VALUES ($1::uuid, $2, $3::uuid, $4, $5, $6, $7, $8)",
         )
-        .bind(e.id)
+        .bind(&e.id)
         .bind(PRICE_VERSION)
-        .bind(c.id)
+        .bind(&c.id)
         .bind(i16::try_from(position)?)
-        .bind(c.name)
-        .bind(c.color)
+        .bind(&c.name)
+        .bind(&c.color)
         .bind(c.price_vnd)
-        .bind(c.note)
+        .bind(&c.note)
         .execute(&mut *tx)
         .await?;
     }
-    for &(category, sections, rows, seats) in pricing.rules {
+    for r in &pricing.rules {
+        // `validate` guarantees the name resolves.
+        let category = pricing
+            .categories
+            .iter()
+            .find(|c| c.name == r.category)
+            .map(|c| &c.id);
         sqlx::query(
             "INSERT INTO price_rule (event_id, price_version, category_id, section_id, row_from, row_to,
                                      seat_from, seat_to)
              SELECT $1::uuid, $2, $3::uuid, section, $5, $6, $7, $8 FROM unnest($4::text[]) AS section",
         )
-        .bind(e.id)
+        .bind(&e.id)
         .bind(PRICE_VERSION)
-        .bind(pricing.categories[category].id)
-        .bind(sections)
-        .bind(rows.map(|r| r.0))
-        .bind(rows.map(|r| r.1))
-        .bind(seats.map(|s| s.0))
-        .bind(seats.map(|s| s.1))
+        .bind(category)
+        .bind(&r.sections)
+        .bind(r.rows.map(|r| r.0))
+        .bind(r.rows.map(|r| r.1))
+        .bind(r.seats.map(|s| s.0))
+        .bind(r.seats.map(|s| s.1))
         .execute(&mut *tx)
         .await?;
     }
     sqlx::query("SELECT resolve_categories($1::uuid, $2)")
-        .bind(e.id)
+        .bind(&e.id)
         .bind(PRICE_VERSION)
         .execute(&mut *tx)
         .await?;
@@ -376,8 +324,8 @@ async fn insert_event(tx: &mut PgConnection, e: &Event) -> Result<bool, Error> {
         "UPDATE event_seat SET status = 'BLOCKED', version = version + 1
          WHERE event_id = $1::uuid AND seat_id = ANY($2) AND status = 'AVAILABLE'",
     )
-    .bind(e.id)
-    .bind(pricing.blocked)
+    .bind(&e.id)
+    .bind(&pricing.blocked)
     .execute(&mut *tx)
     .await?
     .rows_affected();
@@ -389,8 +337,8 @@ async fn insert_event(tx: &mut PgConnection, e: &Event) -> Result<bool, Error> {
         .into());
     }
     sqlx::query("UPDATE event SET status = $2 WHERE id = $1::uuid")
-        .bind(e.id)
-        .bind(e.status)
+        .bind(&e.id)
+        .bind(&e.status)
         .execute(&mut *tx)
         .await?;
     Ok(true)
