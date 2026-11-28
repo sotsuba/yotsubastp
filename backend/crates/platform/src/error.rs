@@ -11,8 +11,12 @@ use serde_json::{Map, Value};
 pub enum ErrorCode {
     ValidationFailed,
     NotFound,
+    MethodNotAllowed,
+    PayloadTooLarge,
     RateLimited,
     Internal,
+    /// The request did not finish within the server's time limit.
+    Timeout,
 }
 
 impl ErrorCode {
@@ -20,8 +24,11 @@ impl ErrorCode {
         match self {
             Self::ValidationFailed => 400,
             Self::NotFound => 404,
+            Self::MethodNotAllowed => 405,
+            Self::PayloadTooLarge => 413,
             Self::RateLimited => 429,
             Self::Internal => 500,
+            Self::Timeout => 503,
         }
     }
 
@@ -29,8 +36,11 @@ impl ErrorCode {
         match self {
             Self::ValidationFailed => "Invalid request parameters.",
             Self::NotFound => "Resource not found.",
+            Self::MethodNotAllowed => "Method not allowed.",
+            Self::PayloadTooLarge => "Request body too large.",
             Self::RateLimited => "Too many requests.",
             Self::Internal => "Internal error.",
+            Self::Timeout => "Request timed out.",
         }
     }
 }
@@ -93,7 +103,10 @@ mod tests {
     fn statuses() {
         assert_eq!(ErrorCode::ValidationFailed.http_status(), 400);
         assert_eq!(ErrorCode::NotFound.http_status(), 404);
+        assert_eq!(ErrorCode::MethodNotAllowed.http_status(), 405);
+        assert_eq!(ErrorCode::PayloadTooLarge.http_status(), 413);
         assert_eq!(ErrorCode::RateLimited.http_status(), 429);
         assert_eq!(ErrorCode::Internal.http_status(), 500);
+        assert_eq!(ErrorCode::Timeout.http_status(), 503);
     }
 }
