@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 # One Dockerfile for every service in the workspace (ADR 042):
 #   docker build --build-arg SERVICE=ticketing -t ticketing backend/
+#   docker build --build-arg SERVICE=ticketing --build-arg BIN=seed -t ticketing-seed backend/
 # Builder and runtime are both Debian 13 (trixie), so the binary's glibc matches.
 
 ARG RUST_VERSION=1.100.0
@@ -19,14 +20,16 @@ RUN cargo chef prepare --recipe-path recipe.json
 
 FROM chef AS builder
 ARG SERVICE
+# Binary of the package to build; defaults to the service itself (`seed` for the dev seed image).
+ARG BIN=${SERVICE}
 RUN test -n "$SERVICE" || (echo "build arg SERVICE is required" && exit 1)
 COPY --from=planner /src/recipe.json recipe.json
 # Cached layer: dependencies only.
 RUN cargo chef cook --release --locked --package "$SERVICE" --recipe-path recipe.json
 COPY . .
 # `cargo auditable` embeds the dependency list in the binary for Trivy/Syft (T3.3.3).
-RUN cargo auditable build --release --locked --package "$SERVICE" --bin "$SERVICE" \
- && cp "target/release/$SERVICE" /service
+RUN cargo auditable build --release --locked --package "$SERVICE" --bin "$BIN" \
+ && cp "target/release/$BIN" /service
 
 # Distroless: no shell, no package manager; `nonroot` runs as uid 65532.
 FROM gcr.io/distroless/cc-debian13:nonroot

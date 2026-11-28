@@ -11,14 +11,33 @@ async fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    if std::env::args().nth(1).as_deref() == Some("healthcheck") {
-        return match platform::health::probe(config.bind_addr.port()).await {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(e) => {
-                eprintln!("ticketing: unhealthy: {e}");
-                ExitCode::FAILURE
-            }
-        };
+    match std::env::args().nth(1).as_deref() {
+        None => {}
+        Some("healthcheck") => {
+            return match platform::health::probe(config.bind_addr.port()).await {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => {
+                    eprintln!("ticketing: unhealthy: {e}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        Some("migrate") => {
+            platform::logging::init(config.log_format);
+            return match migrate().await {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => {
+                    tracing::error!(error = %e, "migration failed");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        Some(other) => {
+            eprintln!(
+                "ticketing: unknown command `{other}` (expected none, `healthcheck` or `migrate`)"
+            );
+            return ExitCode::FAILURE;
+        }
     }
     platform::logging::init(config.log_format);
 
@@ -40,4 +59,19 @@ async fn main() -> ExitCode {
     }
     tracing::info!("stopped");
     ExitCode::SUCCESS
+}
+
+/// Applies pending migrations as the migrator role (`ticketing_owner`), then exits. Run as a one-shot step
+/// before the service starts; the service itself never runs DDL (threat model B8).
+async fn migrate() -> Result<(), Box<dyn std::error::Error>> {
+    use sqlx::Connection;
+    let options = platform::db::connect_options_from_env()?;
+    let mut conn = sqlx::PgConnection::connect_with(&options).await?;
+    ticketing::MIGRATOR.run(&mut conn).await?;
+    tracing::info!(
+        latest = ticketing::MIGRATOR.iter().map(|m| m.version).max(),
+        "migrations applied"
+    );
+    conn.close().await?;
+    Ok(())
 }
