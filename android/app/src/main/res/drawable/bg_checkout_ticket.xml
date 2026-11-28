@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The checkout's one boxed element: the ticket (band, seats, tear line, stub). Clips the band's corners. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/checkout_ticket" />
+    <corners android:radius="18dp" />
+</shape>

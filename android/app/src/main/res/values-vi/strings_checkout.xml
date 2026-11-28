@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="checkout_hold_chip">Giữ ghế %1$s</string>
+    <string name="checkout_hold_desc">Ghế được giữ thêm %1$s, không gia hạn</string>
+    <string name="checkout_venue">%1$s, %2$s</string>
+    <string name="checkout_band_desc">%1$s. %2$s. %3$s. Mở chi tiết sự kiện</string>
+    <plurals name="checkout_subtotal_partial">
+        <item quantity="other">Tạm tính · %1$d/%2$d vé</item>
+    </plurals>
+    <string name="checkout_pay_with">Thanh toán bằng</string>
+    <string name="checkout_terms">Vé không hoàn tiền. Bấm Thanh toán là bạn đồng ý với điều khoản bán vé.</string>
+    <string name="checkout_total_desc">Tổng thanh toán %1$s</string>
+</resources>

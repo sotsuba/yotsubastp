@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import io.github.sotsuba.yotsubastp.booking.Booking
 import io.github.sotsuba.yotsubastp.booking.CheckoutForm
 import io.github.sotsuba.yotsubastp.booking.CheckoutSession
-import io.github.sotsuba.yotsubastp.booking.FormError
 import io.github.sotsuba.yotsubastp.booking.Hold
 import io.github.sotsuba.yotsubastp.booking.PayMethod
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,14 +23,11 @@ interface SeatHolds {
     fun buy(booking: Booking)
 }
 
-/** What the form shows: the values, the errors shown so far (after a Pay tap), and whether a payment is running. */
-data class CheckoutUi(val form: CheckoutForm, val shownErrors: Set<FormError> = emptySet(), val paying: Boolean = false)
+/** What the form shows: the values and whether a payment is running. */
+data class CheckoutUi(val form: CheckoutForm, val paying: Boolean = false)
 
 /** Result of tapping Pay. */
 enum class PayStart {
-    /** The form has errors; they are now shown. */
-    INVALID,
-
     /** Payment started: call [CheckoutViewModel.completePayment] when the (simulated) payment answers. */
     STARTED,
 
@@ -60,12 +56,9 @@ class CheckoutViewModel(
 
     private val _ui = MutableStateFlow(
         CheckoutUi(
-            CheckoutForm(
-                method = saved.get<String>(KEY_METHOD)?.let { m -> PayMethod.entries.firstOrNull { it.name == m } } ?: PayMethod.CARD,
-                agreed = saved[KEY_AGREED] ?: false,
-            ),
-            shownErrors = saved.get<ArrayList<String>>(KEY_ERRORS).orEmpty().mapNotNull { e -> FormError.entries.firstOrNull { it.name == e } }.toSet(),
-        ).let { it.copy(paying = session.paymentPending) },
+            CheckoutForm(method = saved.get<String>(KEY_METHOD)?.let { m -> PayMethod.entries.firstOrNull { it.name == m } } ?: PayMethod.CARD),
+            paying = session.paymentPending,
+        ),
     )
     val ui: StateFlow<CheckoutUi> = _ui
 
@@ -81,22 +74,20 @@ class CheckoutViewModel(
     /** True when a Pay tap was accepted but the payment has not answered yet (also after rotation or process death). */
     val paymentPending: Boolean get() = session.paymentPending
 
-    fun setMethod(value: PayMethod) = updateForm(null) { it.copy(method = value) }
+    fun setMethod(value: PayMethod) {
+        val ui = _ui.value
+        if (ui.form.method == value) return
+        saved[KEY_METHOD] = value.name
+        _ui.value = ui.copy(form = ui.form.copy(method = value))
+    }
 
-    fun setAgreed(value: Boolean) = updateForm(FormError.NOT_AGREED) { it.copy(agreed = value) }
-
-    /** Pay: checks the form, then fixes the booking id once ([newId] is called at most once per checkout). */
+    /** Pay: fixes the booking id once ([newId] is called at most once per checkout). */
     fun pay(nowMs: Long, newId: () -> String): PayStart {
         if (session.paid || session.bookingId != null) return PayStart.ALREADY
-        val errors = _ui.value.form.errors()
-        if (errors.isNotEmpty()) {
-            setUi(_ui.value.copy(shownErrors = errors))
-            return PayStart.INVALID
-        }
         if (!session.open(nowMs)) return PayStart.CLOSED
         session = session.submit(nowMs, newId)
         saved[KEY_BOOKING_ID] = session.bookingId
-        setUi(_ui.value.copy(paying = true))
+        _ui.value = _ui.value.copy(paying = true)
         return PayStart.STARTED
     }
 
@@ -116,7 +107,7 @@ class CheckoutViewModel(
         holds.buy(booking)
         session = session.completed()
         saved[KEY_PAID] = true
-        setUi(_ui.value.copy(paying = false))
+        _ui.value = _ui.value.copy(paying = false)
         return booking
     }
 
@@ -141,20 +132,6 @@ class CheckoutViewModel(
         holds.release(hold, reason)
     }
 
-    private fun updateForm(clears: FormError?, change: (CheckoutForm) -> CheckoutForm) {
-        val ui = _ui.value
-        val form = change(ui.form)
-        if (form == ui.form) return
-        saved[KEY_METHOD] = form.method.name
-        saved[KEY_AGREED] = form.agreed
-        setUi(ui.copy(form = form, shownErrors = if (clears == null) ui.shownErrors else ui.shownErrors - clears))
-    }
-
-    private fun setUi(ui: CheckoutUi) {
-        saved[KEY_ERRORS] = ArrayList(ui.shownErrors.map { it.name })
-        _ui.value = ui
-    }
-
     private val CheckoutSession.paymentPending: Boolean get() = bookingId != null && !paid && !released
 
     private companion object {
@@ -162,7 +139,5 @@ class CheckoutViewModel(
         const val KEY_PAID = "paid"
         const val KEY_RELEASED = "released"
         const val KEY_METHOD = "form_method"
-        const val KEY_AGREED = "form_agreed"
-        const val KEY_ERRORS = "form_errors"
     }
 }

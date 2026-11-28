@@ -8,12 +8,6 @@ import org.junit.Test
 
 class CheckoutTest {
     @Test
-    fun `consent is all the form needs, whatever the payment method`() {
-        assertEquals(setOf(FormError.NOT_AGREED), CheckoutForm().errors())
-        PayMethod.entries.forEach { assertTrue(CheckoutForm(method = it, agreed = true).errors().isEmpty()) }
-    }
-
-    @Test
     fun `price breakdown adds a 5 percent fee rounded to 1,000 VND`() {
         val one = PriceBreakdown.of(listOf(550_000), 0.05f)
         assertEquals(550_000, one.subtotalVnd)

@@ -183,32 +183,17 @@
     <string name="hold_limit_none">Bạn đã mua đủ số vé tối đa cho sự kiện này.</string>
     <string name="hold_released">Đã trả ghế lại cho người khác</string>
     <string name="checkout_title">Thanh toán</string>
-    <string name="hold_banner_title">Đang giữ ghế cho bạn</string>
-    <string name="hold_banner_body">Không gia hạn · hết giờ ghế được trả cho người khác</string>
-    <plurals name="checkout_tickets">
-        <item quantity="other">%1$d vé</item>
-    </plurals>
     <plurals name="checkout_seat_group">
         <item quantity="other">Khu %1$s · Hàng %2$d · Ghế %3$s</item>
     </plurals>
-    <string name="checkout_ticket_price">Giá vé</string>
     <string name="checkout_fee">Phí dịch vụ</string>
     <string name="checkout_total">Tổng</string>
     <string name="hold_expired_title">Hết thời gian giữ ghế</string>
     <string name="hold_expired_body">Ghế đã được trả lại để người khác có thể mua. Hãy chọn lại ghế.</string>
     <string name="ok">OK</string>
-    <string name="checkout_tickets_partial">%1$d/%2$d vé</string>
-    <string name="checkout_account_title">Tài khoản đã xác minh</string>
-    <string name="checkout_account_body">SĐT %1$s · sự kiện này: %2$d/%3$d vé</string>
-    <string name="checkout_method_title">Phương thức thanh toán</string>
     <string name="checkout_method_card">Thẻ ngân hàng · thẻ thử nghiệm sandbox</string>
     <string name="checkout_method_wallet">Ví điện tử · sandbox</string>
     <string name="checkout_method_qr">Chuyển khoản QR · sandbox</string>
-    <string name="checkout_agree">Tôi đồng ý: vé không hoàn tiền và tôi tự chịu trách nhiệm với vé đã mua</string>
-    <string name="checkout_error_agree">Vui lòng đồng ý điều khoản</string>
-    <plurals name="checkout_bottom_count">
-        <item quantity="other">%1$d vé · đã gồm phí</item>
-    </plurals>
     <string name="checkout_pay">Thanh toán</string>
     <string name="checkout_paying">Đang xử lý…</string>
     <string name="checkout_pay_note">Đừng đóng ứng dụng. Bấm lại cũng không bị trừ tiền hai lần.</string>

@@ -2,7 +2,6 @@ package io.github.sotsuba.yotsubastp.ui
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.sotsuba.yotsubastp.booking.Booking
-import io.github.sotsuba.yotsubastp.booking.FormError
 import io.github.sotsuba.yotsubastp.booking.Hold
 import io.github.sotsuba.yotsubastp.booking.PayMethod
 import io.github.sotsuba.yotsubastp.ui.checkout.CheckoutViewModel
@@ -29,7 +28,6 @@ class CheckoutViewModelTest {
 
     private fun CheckoutViewModel.fillIn() {
         setMethod(PayMethod.WALLET)
-        setAgreed(true)
     }
 
     @Test
@@ -82,15 +80,10 @@ class CheckoutViewModelTest {
     }
 
     @Test
-    fun `pay without consent shows the error and books nothing`() {
-        val holds = FakeHolds()
-        val vm = CheckoutViewModel(SavedStateHandle(), hold, holds, nowMs = 0)
-        assertEquals(PayStart.INVALID, vm.pay(0) { error("no id for an invalid form") })
-        assertEquals(setOf(FormError.NOT_AGREED), vm.ui.value.shownErrors)
-        assertFalse(vm.ui.value.paying)
-        vm.setAgreed(true)
-        assertTrue(vm.ui.value.shownErrors.isEmpty()) // ticking the box clears its error
-        assertEquals(listOf("hold"), holds.log)
+    fun `pay needs no consent tick - the line above Pay is the consent`() {
+        val vm = CheckoutViewModel(SavedStateHandle(), hold, FakeHolds(), nowMs = 0)
+        assertEquals(PayStart.STARTED, vm.pay(0) { "B1" })
+        assertTrue(vm.ui.value.paying)
     }
 
     @Test

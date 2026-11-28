@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Checkout (M2.28 lane B). Lane A keeps its strings in strings_payment.xml. -->
+<resources>
+    <string name="checkout_hold_chip">Hold %1$s</string>
+    <string name="checkout_hold_desc">Seats held for %1$s more, no extension</string>
+    <string name="checkout_venue">%1$s, %2$s</string>
+    <string name="checkout_band_desc">%1$s. %2$s. %3$s. Opens the event details</string>
+    <plurals name="checkout_subtotal_partial">
+        <item quantity="one">Subtotal · %1$d of %2$d ticket</item>
+        <item quantity="other">Subtotal · %1$d of %2$d tickets</item>
+    </plurals>
+    <string name="checkout_pay_with">Pay with</string>
+    <string name="checkout_terms">Tickets are non-refundable. Tapping Pay means you accept the ticket terms.</string>
+    <string name="checkout_total_desc">Total %1$s</string>
+</resources>

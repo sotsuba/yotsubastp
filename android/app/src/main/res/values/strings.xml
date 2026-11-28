@@ -200,35 +200,18 @@
     <string name="hold_limit_none">You already have the most tickets allowed for this event.</string>
     <string name="hold_released">Seats released for other buyers</string>
     <string name="checkout_title">Checkout</string>
-    <string name="hold_banner_title">Holding your seats</string>
-    <string name="hold_banner_body">No extension: when time runs out, the seats go back to other buyers</string>
-    <plurals name="checkout_tickets">
-        <item quantity="one">%1$d ticket</item>
-        <item quantity="other">%1$d tickets</item>
-    </plurals>
     <plurals name="checkout_seat_group">
         <item quantity="one">Section %1$s · Row %2$d · Seat %3$s</item>
         <item quantity="other">Section %1$s · Row %2$d · Seats %3$s</item>
     </plurals>
-    <string name="checkout_ticket_price">Ticket price</string>
     <string name="checkout_fee">Service fee</string>
     <string name="checkout_total">Total</string>
     <string name="hold_expired_title">Hold time is over</string>
     <string name="hold_expired_body">The seats went back so other buyers can get them. Pick seats again.</string>
     <string name="ok">OK</string>
-    <string name="checkout_tickets_partial">Tickets: %1$d of %2$d</string>
-    <string name="checkout_account_title">Verified account</string>
-    <string name="checkout_account_body">Phone %1$s · tickets for this event: %2$d/%3$d</string>
-    <string name="checkout_method_title">Payment method</string>
     <string name="checkout_method_card">Bank card · sandbox test card</string>
     <string name="checkout_method_wallet">E-wallet · sandbox</string>
     <string name="checkout_method_qr">QR bank transfer · sandbox</string>
-    <string name="checkout_agree">I agree: tickets are not refundable and I am responsible for the tickets I buy</string>
-    <string name="checkout_error_agree">Please agree to the terms</string>
-    <plurals name="checkout_bottom_count">
-        <item quantity="one">%1$d ticket · fee included</item>
-        <item quantity="other">%1$d tickets · fee included</item>
-    </plurals>
     <string name="checkout_pay">Pay</string>
     <string name="checkout_paying">Processing…</string>
     <string name="checkout_pay_note">Don\'t close the app. Tapping again never charges twice.</string>
