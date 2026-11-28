@@ -50,12 +50,12 @@
     <!-- Ticket types: secondary cue only (state is told by shape, M2.22). Lightened so all bookable fills have about the
          same lightness (~145-180 in grayscale) and stand out from the section fill and the booked dot. -->
     <color name="map_seat_standard">#FF7BD88F</color>
-    <color name="map_seat_accessible">#FF4FC3F7</color>
+    <color name="map_seat_accessible">#FF3B82F6</color> <!-- darker than standard (2.1:1) so grayscale tells them apart at fit zoom -->
     <color name="map_seat_glyph">#FF111712</color>
     <color name="map_seat_selected">#FFFFF3C4</color>
     <color name="map_seat_selected_outline">#FFFFFFFF</color>
     <color name="map_seat_selected_mark">#FF3F2E00</color>
-    <color name="map_seat_booked">#FF586159</color> <!-- small dot -->
+    <color name="map_seat_booked">#FF6E786F</color> <!-- small dot; 3.6:1 on the section fill (WCAG 3:1 for graphics) -->
     <color name="map_seat_locked">#FF98A399</color> <!-- hollow square + lock -->
     <color name="map_seat_label">#FFF0F5EF</color>
     <color name="map_seat_label_on_selected">#FF3F2E00</color>
