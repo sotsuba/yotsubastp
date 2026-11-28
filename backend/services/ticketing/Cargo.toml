@@ -1,0 +1,22 @@
+[package]
+name = "ticketing"
+version = "0.1.0"
+description = "Ticketing service: catalog, inventory and (later) orders. One deployable (ADR 026, 042)."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+platform.workspace = true
+axum.workspace = true
+serde.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+http-body-util.workspace = true
+serde_json.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

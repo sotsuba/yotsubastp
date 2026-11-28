@@ -1,0 +1,12 @@
+[package]
+name = "ticketing-inventory"
+version = "0.1.0"
+description = "Ticketing inventory module: per-event seat states and availability."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
