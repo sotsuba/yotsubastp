@@ -1,5 +1,5 @@
 //! Identifier text forms (docs/API.md): 128-bit ids as 26 lowercase Crockford base32 characters, the
-//! TypeID form (`evt_` ids) and the generated request id.
+//! TypeID form (`evt_` ids), natural ids (venue, section) and the generated request id.
 
 const ALPHABET: &[u8; 32] = b"0123456789abcdefghjkmnpqrstvwxyz";
 
@@ -32,6 +32,15 @@ pub fn typeid(prefix: &str, n: u128) -> String {
 pub fn parse_typeid(prefix: &str, text: &str) -> Option<u128> {
     let suffix = text.strip_prefix(prefix)?.strip_prefix('_')?;
     parse_base32(suffix)
+}
+
+/// A natural id (venue, section; docs/API.md): ASCII letters and digits in groups joined by single `-`, at
+/// most 40 characters. Same rule as the `natural_id` domain in the schema and `NaturalId` in the contract.
+pub fn is_natural_id(text: &str) -> bool {
+    text.len() <= 40
+        && text
+            .split('-')
+            .all(|group| !group.is_empty() && group.bytes().all(|b| b.is_ascii_alphanumeric()))
 }
 
 /// A new request id: a UUIDv7 (time-ordered, random) in base32, e.g. `01jdx9q5m0f7c2k8r3t6v4w1yz`.
@@ -82,5 +91,26 @@ mod tests {
         let (a, b) = (new_request_id(), new_request_id());
         assert_eq!(a.len(), 26);
         assert_ne!(a, b);
+    }
+
+    #[test]
+    fn natural_ids_follow_the_contract_pattern() {
+        for good in ["sky-arena", "FL-A", "stadium-40k", "a", &"x".repeat(40)] {
+            assert!(is_natural_id(good), "{good}");
+        }
+        let long = "x".repeat(41);
+        for bad in [
+            "",
+            "-a",
+            "a-",
+            "a--b",
+            "sky_arena",
+            "sky arena",
+            "sân",
+            "a/b",
+            &long,
+        ] {
+            assert!(!is_natural_id(bad), "{bad}");
+        }
     }
 }

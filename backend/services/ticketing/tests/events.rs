@@ -2,35 +2,18 @@
 //! Sky Arena seed (4 visible events, 1 DRAFT), served as `ticketing_app`. Every 200 body is validated
 //! against `contracts/openapi.yaml`.
 
-use axum::body::Body;
-use axum::http::{Request, StatusCode, header};
-use http_body_util::BodyExt;
+mod common;
+
+use axum::http::StatusCode;
+use common::{app_pool, assert_valid, contract, get, repo};
 use serde_json::{Value, json};
-use sqlx::postgres::PgPoolOptions;
-use sqlx::{Executor, PgPool};
-use std::path::PathBuf;
-use tower::ServiceExt;
+use sqlx::PgPool;
 
 const DRAFT_EVENT: u128 = 0x0194d000_0000_7000_8000_000000000005;
 
-fn repo(path: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../..")
-        .join(path)
-}
-
 /// A pool of `ticketing_app` connections (the service's role), seeded with Sky Arena.
 async fn seeded(pool: &PgPool) -> PgPool {
-    let app = PgPoolOptions::new()
-        .after_connect(|conn, _| {
-            Box::pin(async move {
-                conn.execute("SET ROLE ticketing_app").await?;
-                Ok(())
-            })
-        })
-        .connect_with((*pool.connect_options()).clone())
-        .await
-        .unwrap();
+    let app = app_pool(pool).await;
     let mut seeds = ticketing::seed::load(
         &repo("backend/services/ticketing/seed"),
         &repo("contracts/fixtures"),
@@ -41,53 +24,6 @@ async fn seeded(pool: &PgPool) -> PgPool {
     ticketing::seed::run(&mut conn, &seeds).await.unwrap();
     drop(conn);
     app
-}
-
-/// Validator for one schema of the contract (`#/components/schemas/{name}`), formats checked.
-fn contract(name: &str) -> jsonschema::Validator {
-    let text = std::fs::read_to_string(repo("contracts/openapi.yaml")).unwrap();
-    let doc: Value = serde_norway::from_str(&text).unwrap();
-    let schema = json!({
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "components": doc["components"],
-        "$ref": format!("#/components/schemas/{name}"),
-    });
-    jsonschema::options()
-        .should_validate_formats(true)
-        .build(&schema)
-        .unwrap()
-}
-
-fn assert_valid(name: &str, body: &Value) {
-    let errors: Vec<String> = contract(name)
-        .iter_errors(body)
-        .map(|e| format!("{} at {}", e, e.instance_path()))
-        .collect();
-    assert!(errors.is_empty(), "{name}: {errors:#?}\n{body:#}");
-}
-
-struct Reply {
-    status: StatusCode,
-    cache: Option<String>,
-    body: Value,
-}
-
-async fn get(pool: &PgPool, path: &str) -> Reply {
-    let response = ticketing::router(pool.clone())
-        .oneshot(Request::get(path).body(Body::empty()).unwrap())
-        .await
-        .unwrap();
-    let status = response.status();
-    let cache = response
-        .headers()
-        .get(header::CACHE_CONTROL)
-        .map(|v| v.to_str().unwrap().to_owned());
-    let bytes = response.into_body().collect().await.unwrap().to_bytes();
-    Reply {
-        status,
-        cache,
-        body: serde_json::from_slice(&bytes).unwrap(),
-    }
 }
 
 fn event_id(n: u128) -> String {
