@@ -1,0 +1,247 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id, e.title, e.subtitle, e.description, e.genre, e.status,\n                  to_char(e.starts_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS \"starts_at!\",\n                  (extract(epoch FROM e.starts_at) * 1000000)::bigint AS \"starts_at_us!\",\n                  to_char(e.doors_open_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS doors_open_at,\n                  to_char(e.sale_opens_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS \"sale_opens_at!\",\n                  to_char(e.sale_closes_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS \"sale_closes_at!\",\n                  e.layout_version, e.price_version AS \"price_version!\", e.purchase_limit, e.sale_mode, e.colors,\n                  v.id AS \"venue_id!\", v.name AS venue_name, v.city AS venue_city, v.timezone AS venue_timezone,\n                  coalesce(p.min, 0) AS \"price_min!\", coalesce(p.max, 0) AS \"price_max!\"\n           FROM event e\n           JOIN venue v ON v.id = e.venue_id\n           CROSS JOIN LATERAL (SELECT min(c.price_vnd) AS min, max(c.price_vnd) AS max FROM price_category c\n                               WHERE c.event_id = e.id AND c.price_version = e.price_version) p\n           WHERE e.status <> 'DRAFT'\n             AND ($1::bigint IS NULL\n                  OR (e.starts_at, e.id) > ('epoch'::timestamptz + $1::bigint * interval '1 microsecond', $2::uuid))\n           ORDER BY e.starts_at, e.id\n           LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "subtitle",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "subtitle"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "genre",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "genre"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "starts_at!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "starts_at_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "doors_open_at",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "sale_opens_at!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "sale_closes_at!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "layout_version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "layout_version"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "price_version!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "price_version"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "purchase_limit",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "purchase_limit"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "sale_mode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "sale_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "colors",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "colors"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "venue_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "venue",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "venue_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "venue",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "venue_city",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "venue",
+            "name": "city"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "venue_timezone",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "venue",
+            "name": "timezone"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "price_min!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 21,
+        "name": "price_max!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "723059e84971131ac4e152d525966a60b5759f155bee80b44b57494015375194"
+}

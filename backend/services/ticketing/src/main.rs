@@ -50,7 +50,20 @@ async fn main() -> ExitCode {
     };
     tracing::info!(addr = %config.bind_addr, version = env!("CARGO_PKG_VERSION"), "listening");
 
-    if let Err(e) = axum::serve(listener, ticketing::router())
+    // Lazy: the server starts (and `/health` answers) while PostgreSQL is still coming up; requests that
+    // need the database fail with 500 until it is reachable.
+    let pool = match platform::db::connect_options_from_env() {
+        Ok(options) => sqlx::postgres::PgPoolOptions::new()
+            .max_connections(10)
+            .acquire_timeout(std::time::Duration::from_secs(3))
+            .connect_lazy_with(options),
+        Err(e) => {
+            tracing::error!(error = %e, "invalid database configuration");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    if let Err(e) = axum::serve(listener, ticketing::router(pool))
         .with_graceful_shutdown(ticketing::shutdown_signal())
         .await
     {

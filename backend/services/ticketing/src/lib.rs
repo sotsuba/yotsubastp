@@ -2,7 +2,9 @@
 
 use axum::{Json, Router, routing::get};
 use serde::Serialize;
+use sqlx::PgPool;
 
+mod events;
 pub mod seed;
 
 /// Schema migrations (`migrations/`), embedded in the binary.
@@ -18,12 +20,21 @@ async fn health() -> Json<Health> {
     Json(Health { status: "ok" })
 }
 
-/// The service with the shared HTTP edge: request ids, limits and the error envelope (T3.2.1).
-pub fn router() -> Router {
-    platform::http::layers(
-        Router::new().route("/health", get(health)),
-        platform::http::Limits::default(),
-    )
+/// Public read API, under `/api/v1` (contract `servers`).
+fn api() -> Router<PgPool> {
+    Router::new()
+        .route("/events", get(events::list))
+        .route("/events/{event_id}", get(events::get))
+}
+
+/// The service with the shared HTTP edge: request ids, limits and the error envelope (T3.2.1). `/health`
+/// stays outside `/api/v1` and never touches the database (liveness).
+pub fn router(pool: PgPool) -> Router {
+    let app = Router::new()
+        .route("/health", get(health))
+        .nest("/api/v1", api())
+        .with_state(pool);
+    platform::http::layers(app, platform::http::Limits::default())
 }
 
 /// Resolves on Ctrl-C or SIGTERM (what `docker stop` sends), so in-flight requests can finish.
@@ -64,8 +75,15 @@ mod tests {
     use http_body_util::BodyExt;
     use tower::ServiceExt;
 
+    /// A pool that never connects: these routes do not use the database.
+    fn pool() -> PgPool {
+        sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy("postgres://unused@127.0.0.1:1/unused")
+            .unwrap()
+    }
+
     async fn get_path(path: &str) -> (StatusCode, Vec<u8>) {
-        let response = router()
+        let response = router(pool())
             .oneshot(Request::get(path).body(Body::empty()).unwrap())
             .await
             .unwrap();
