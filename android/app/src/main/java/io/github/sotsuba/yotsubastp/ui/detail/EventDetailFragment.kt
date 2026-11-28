@@ -2,6 +2,7 @@ package io.github.sotsuba.yotsubastp.ui.detail
 
 import android.content.res.ColorStateList
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -20,6 +21,8 @@ import androidx.core.widget.NestedScrollView
 import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import io.github.sotsuba.yotsubastp.R
+import io.github.sotsuba.yotsubastp.account.Allowance
+import io.github.sotsuba.yotsubastp.account.DemoAccountSource
 import io.github.sotsuba.yotsubastp.data.BookingRepository
 import io.github.sotsuba.yotsubastp.data.CatalogRepository
 import io.github.sotsuba.yotsubastp.data.EventData
@@ -32,6 +35,7 @@ import io.github.sotsuba.yotsubastp.model.Catalog
 import io.github.sotsuba.yotsubastp.model.Event
 import io.github.sotsuba.yotsubastp.model.StadiumLayout
 import io.github.sotsuba.yotsubastp.nav.NavRules
+import io.github.sotsuba.yotsubastp.nav.Route
 import io.github.sotsuba.yotsubastp.ui.events.CategoryNames
 import io.github.sotsuba.yotsubastp.ui.events.EventArtDrawable
 import io.github.sotsuba.yotsubastp.ui.formatVnd
@@ -57,7 +61,7 @@ class EventDetailFragment : Fragment(R.layout.fragment_event_detail) {
         bindStatus(view.findViewById(R.id.detailStatus), info.status)
         bindInfoCard(view, data.event, catalog, data.layout, info)
         view.findViewById<TextView>(R.id.detailDescription).text = data.event.description
-        bindRules(view, data.event.purchaseLimit)
+        bindRules(view, Allowance.of(eventId, data.event.purchaseLimit, BookingRepository.bookings(requireContext())))
         view.findViewById<ImageView>(R.id.miniMapImage).setImageDrawable(
             VenueThumbDrawable(data.layout, color(R.color.venue_thumb_section), color(R.color.venue_thumb_stage)),
         )
@@ -159,20 +163,32 @@ class EventDetailFragment : Fragment(R.layout.fragment_event_detail) {
         }
     }
 
-    private fun bindRules(view: View, purchaseLimit: Int) {
+    /** The limit rule adds this account's count for the event and opens the Account screen (M2.27). */
+    private fun bindRules(view: View, allowance: Allowance) {
+        val limit = allowance.limit
+        val account = DemoAccountSource.current()
+        val yours = getString(R.string.detail_rule_limit_yours, account.maskedPhone, allowance.owned, limit)
+        val ruleLimit = view.findViewById<View>(R.id.ruleLimit)
         bindRule(
-            view.findViewById(R.id.ruleLimit), R.drawable.ic_person,
-            resources.getQuantityString(R.plurals.detail_rule_limit_title, purchaseLimit, purchaseLimit), R.string.detail_rule_limit_body,
+            ruleLimit, R.drawable.ic_person, resources.getQuantityString(R.plurals.detail_rule_limit_title, limit, limit),
+            getString(R.string.detail_rule_limit_body) + "\n" + yours,
         )
-        bindRule(view.findViewById(R.id.ruleDraw), R.drawable.ic_shuffle, getString(R.string.detail_rule_draw_title), R.string.detail_rule_draw_body)
-        bindRule(view.findViewById(R.id.ruleOwn), R.drawable.ic_tickets, getString(R.string.detail_rule_own_title), R.string.detail_rule_own_body)
+        ruleLimit.findViewById<View>(R.id.ruleOpen).isVisible = true
+        ruleLimit.setBackgroundResource(selectableBackground())
+        ruleLimit.setOnClickListener { navigation().navigate(Route.Account) }
+        bindRule(view.findViewById(R.id.ruleDraw), R.drawable.ic_shuffle, getString(R.string.detail_rule_draw_title), getString(R.string.detail_rule_draw_body))
+        bindRule(view.findViewById(R.id.ruleOwn), R.drawable.ic_tickets, getString(R.string.detail_rule_own_title), getString(R.string.detail_rule_own_body))
     }
 
-    private fun bindRule(rule: View, icon: Int, title: String, body: Int) {
+    private fun bindRule(rule: View, icon: Int, title: String, body: String) {
         rule.findViewById<ImageView>(R.id.ruleIcon).setImageResource(icon)
         rule.findViewById<TextView>(R.id.ruleTitle).text = title
-        rule.findViewById<TextView>(R.id.ruleBody).setText(body)
+        rule.findViewById<TextView>(R.id.ruleBody).text = body
     }
+
+    private fun selectableBackground(): Int = TypedValue().also {
+        requireContext().theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true)
+    }.resourceId
 
     /**
      * Edge-to-edge. The poster runs under the status bar; back sits below it; the action bar clears the navigation bar.

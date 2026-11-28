@@ -29,4 +29,16 @@
             android:id="@+id/ruleBody"
             style="@style/DetailItemBody" />
     </LinearLayout>
+
+    <!-- Shown when the rule opens another screen (the limit rule → Account). -->
+    <ImageView
+        android:id="@+id/ruleOpen"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="8dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_right"
+        android:visibility="gone"
+        app:tint="@color/md_on_surface_variant" />
 </LinearLayout>

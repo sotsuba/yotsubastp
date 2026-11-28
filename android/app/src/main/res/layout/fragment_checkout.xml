@@ -205,11 +205,14 @@
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
+            <!-- Account card: opens the Account screen (M2.27). -->
             <LinearLayout
+                android:id="@+id/checkoutAccountCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_glass_card"
+                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="16dp">
@@ -229,6 +232,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/checkoutAccountTitle"
                         style="@style/DetailItemTitle"
                         android:text="@string/checkout_account_title" />
 
@@ -236,6 +240,14 @@
                         android:id="@+id/checkoutAccount"
                         style="@style/DetailItemBody" />
                 </LinearLayout>
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="8dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/md_on_surface_variant" />
             </LinearLayout>
 
             <TextView
