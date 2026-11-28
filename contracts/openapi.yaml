@@ -543,7 +543,8 @@ components:
               - description: Run length.
                 type: integer
                 minimum: 1
-            items: false
+            # maxItems: 2 already closes the tuple; `items` is required by Spectral's array-items rule.
+            items: { type: integer }
     PriceCategory:
       type: object
       additionalProperties: false
