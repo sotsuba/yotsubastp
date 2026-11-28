@@ -31,6 +31,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.sotsuba.yotsubastp.R
+import io.github.sotsuba.yotsubastp.account.Allowance
 import io.github.sotsuba.yotsubastp.booking.OtherBuyers
 import io.github.sotsuba.yotsubastp.booking.PendingHold
 import io.github.sotsuba.yotsubastp.booking.PriceBreakdown
@@ -279,7 +280,8 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
     /** Tickets already bought for this event count against its limit, on the map too (selection and hold). */
     private fun bindOwnedTickets() {
         val bookings = BookingRepository.flow(requireContext())
-        fun owned() = bookings.value.filter { it.eventId == eventId }.sumOf { it.seatIds.size }
+        val limit = viewModel.uiState.value.purchaseLimit
+        fun owned() = Allowance.of(eventId, limit, bookings.value).owned
         viewModel.setOwnedTickets(owned())
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { bookings.collect { viewModel.setOwnedTickets(owned()) } }
