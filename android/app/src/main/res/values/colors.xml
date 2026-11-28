@@ -1,84 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- M3 dark color roles, from design/prototype (.dark-scr tokens). The app is dark-only. -->
-    <color name="md_primary">#FFBCC2FF</color>
-    <color name="md_on_primary">#FF101C7A</color>
-    <color name="md_primary_container">#FF2A3699</color>
-    <color name="md_on_primary_container">#FFDFE0FF</color>
-    <color name="md_secondary">#FFC3C5DD</color>
-    <color name="md_on_secondary">#FF2C2F42</color>
-    <color name="md_secondary_container">#FF3E4154</color>
-    <color name="md_on_secondary_container">#FFDFE1F9</color>
-    <color name="md_tertiary">#FFFFB0C8</color>
-    <color name="md_on_tertiary">#FF5E1133</color>
-    <color name="md_tertiary_container">#FF7A1340</color>
-    <color name="md_on_tertiary_container">#FFFFD9E2</color>
+    <!-- M3 dark color roles, green "Lá non" palette (2026-11-29, trial). The app is dark-only. -->
+    <color name="md_primary">#FF7BD88F</color>
+    <color name="md_on_primary">#FF003916</color>
+    <color name="md_primary_container">#FF1E5130</color>
+    <color name="md_on_primary_container">#FFA6F5B4</color>
+    <color name="md_secondary">#FFB7CCB8</color>
+    <color name="md_on_secondary">#FF233426</color>
+    <color name="md_secondary_container">#FF394B3C</color>
+    <color name="md_on_secondary_container">#FFD3E8D3</color>
+    <color name="md_tertiary">#FFF2C46B</color>
+    <color name="md_on_tertiary">#FF3F2E00</color>
+    <color name="md_tertiary_container">#FF5B4300</color>
+    <color name="md_on_tertiary_container">#FFFFDF9E</color>
     <color name="md_error">#FFFFB4AB</color>
     <color name="md_on_error">#FF690005</color>
     <color name="md_error_container">#FF93000A</color>
     <color name="md_on_error_container">#FFFFDAD6</color>
-    <color name="md_surface">#FF0E0F14</color>
-    <color name="md_surface_container_low">#FF17181F</color>
-    <color name="md_surface_container_high">#FF25262E</color>
-    <color name="md_on_surface">#FFE9E7F0</color>
-    <color name="md_surface_variant">#FF46464F</color>
-    <color name="md_on_surface_variant">#FFB9B7C4</color>
-    <color name="md_outline">#FF8F8E99</color>
-    <color name="md_outline_variant">#FF3A3A44</color>
-    <color name="md_inverse_surface">#FFE4E1E9</color>
-    <color name="md_inverse_on_surface">#FF303036</color>
-    <color name="md_inverse_primary">#FF3B4BC8</color>
+    <color name="md_surface">#FF0F1511</color>
+    <color name="md_surface_container_low">#FF171D19</color>
+    <color name="md_surface_container_high">#FF252B26</color>
+    <color name="md_on_surface">#FFDFE4DD</color>
+    <color name="md_surface_variant">#FF414941</color>
+    <color name="md_on_surface_variant">#FFC0C9BF</color>
+    <color name="md_outline">#FF8A9389</color>
+    <color name="md_outline_variant">#FF3A423B</color>
+    <color name="md_inverse_surface">#FFDFE4DD</color>
+    <color name="md_inverse_on_surface">#FF2C322D</color>
+    <color name="md_inverse_primary">#FF1D6B37</color>
 
     <!-- Translucent surfaces over the map (no backdrop blur at minSdk 24). -->
-    <color name="surface_overlay">#E61B1C24</color>
-    <color name="surface_sheet">#F51B1C24</color>
-    <color name="surface_sheet_solid">#FF1B1C24</color> <!-- total bar under the sheet: nothing shows through -->
-    <color name="system_bar_scrim">#B30E0F14</color>
+    <color name="surface_overlay">#E61A211C</color>
+    <color name="surface_sheet">#F51A211C</color>
+    <color name="surface_sheet_solid">#FF1A211C</color> <!-- total bar under the sheet: nothing shows through -->
+    <color name="system_bar_scrim">#B30F1511</color>
 
     <!-- Map palette (dark). Seat colors are shared with the legend drawables. -->
-    <color name="map_background">#FF121319</color>
-    <color name="map_label">#FF6E6D7A</color>
-    <color name="map_section_fill">#FF1A1B22</color>
-    <color name="map_section_stroke">#FF2C2D37</color>
-    <color name="map_stage">#FF3A3B48</color>
+    <color name="map_background">#FF111712</color>
+    <color name="map_label">#FF6C786E</color>
+    <color name="map_section_fill">#FF19201B</color>
+    <color name="map_section_stroke">#FF2A332C</color>
+    <color name="map_stage">#FF35403A</color>
     <color name="map_stage_text">#FFFFFFFF</color>
     <color name="map_court">#FF33291F</color> <!-- muted wood: below the seat fills in lightness -->
     <color name="map_court_line">#FF8C7460</color>
-    <color name="map_gate_fill">#FF2A3699</color>
-    <color name="map_gate_stroke">#FFBCC2FF</color>
-    <color name="map_gate_text">#FFDFE0FF</color>
+    <color name="map_gate_fill">#FF1E5130</color>
+    <color name="map_gate_stroke">#FF7BD88F</color>
+    <color name="map_gate_text">#FFA6F5B4</color>
     <!-- Ticket types: secondary cue only (state is told by shape, M2.22). Lightened so all bookable fills have about the
          same lightness (~145-180 in grayscale) and stand out from the section fill and the booked dot. -->
-    <color name="map_seat_standard">#FF6E8BFF</color>
+    <color name="map_seat_standard">#FF7BD88F</color>
     <color name="map_seat_accessible">#FF4FC3F7</color>
-    <color name="map_seat_glyph">#FF121319</color>
-    <color name="map_seat_selected">#FFBCC2FF</color>
-    <color name="map_seat_selected_outline">#FFF2F0F7</color>
-    <color name="map_seat_selected_mark">#FF101C7A</color>
-    <color name="map_seat_booked">#FF5C5D6B</color> <!-- small dot -->
-    <color name="map_seat_locked">#FF9A9AA6</color> <!-- hollow square + lock -->
-    <color name="map_seat_label">#FFF2F0F7</color>
-    <color name="map_seat_label_on_selected">#FF101C7A</color>
+    <color name="map_seat_glyph">#FF111712</color>
+    <color name="map_seat_selected">#FFFFF3C4</color>
+    <color name="map_seat_selected_outline">#FFFFFFFF</color>
+    <color name="map_seat_selected_mark">#FF3F2E00</color>
+    <color name="map_seat_booked">#FF586159</color> <!-- small dot -->
+    <color name="map_seat_locked">#FF98A399</color> <!-- hollow square + lock -->
+    <color name="map_seat_label">#FFF0F5EF</color>
+    <color name="map_seat_label_on_selected">#FF3F2E00</color>
     <color name="map_highlight">#FFFFC107</color>
     <!-- Tier colors from the prototype (TIER): gate pill on passes. -->
     <color name="tier_floor">#E8501F</color>
     <color name="tier_lower">#4F63F0</color>
     <color name="tier_upper">#D98200</color>
     <!-- Mini pass (prototype .mini-pass): near-black card, light text. -->
-    <color name="pass_background">#17181F</color>
+    <color name="pass_background">#171D19</color>
     <color name="qr_dark">#FF1B1B21</color> <!-- QR modules on white (prototype mockQR fill) -->
-    <color name="route_venue">#FF2C2D36</color> <!-- other sections on the route map, behind the ticket's section -->
-    <color name="pass_text">#F2F0F7</color>
-    <color name="pass_text_muted">#99F2F0F7</color>
+    <color name="route_venue">#FF29312B</color> <!-- other sections on the route map, behind the ticket's section -->
+    <color name="pass_text">#EEF3EC</color>
+    <color name="pass_text_muted">#99EEF3EC</color>
     <color name="pass_divider">#24FFFFFF</color>
     <!-- Event detail (prototype dark poster screen): glass cards and chips, venue thumbnail (.vo), action bar. -->
     <color name="detail_glass">#0DFFFFFF</color>
     <color name="detail_glass_stroke">#12FFFFFF</color>
     <color name="detail_chip">#29FFFFFF</color>
-    <color name="detail_cta_hairline">#FF1F2024</color> <!-- 7% white over md_surface, opaque -->
-    <color name="venue_thumb_background">#FF1E1F27</color>
-    <color name="venue_thumb_section">#FF3A3B46</color>
-    <color name="venue_thumb_stage">#FF8E8D99</color>
+    <color name="detail_cta_hairline">#FF1D231F</color> <!-- 7% white over md_surface, opaque -->
+    <color name="venue_thumb_background">#FF1C231E</color>
+    <color name="venue_thumb_section">#FF37413A</color>
+    <color name="venue_thumb_stage">#FF8B958C</color>
     <!-- Waiting room: admitted (prototype .q-done green). -->
     <color name="queue_admitted">#FF7CE495</color>
 </resources>
