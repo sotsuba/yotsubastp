@@ -3,3 +3,4 @@
 
 pub mod events;
 pub mod layouts;
+pub mod pricing;

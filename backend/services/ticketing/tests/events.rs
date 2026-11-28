@@ -5,26 +5,11 @@
 mod common;
 
 use axum::http::StatusCode;
-use common::{app_pool, assert_valid, contract, get, repo};
+use common::{assert_valid, contract, get, repo, seeded};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
 const DRAFT_EVENT: u128 = 0x0194d000_0000_7000_8000_000000000005;
-
-/// A pool of `ticketing_app` connections (the service's role), seeded with Sky Arena.
-async fn seeded(pool: &PgPool) -> PgPool {
-    let app = app_pool(pool).await;
-    let mut seeds = ticketing::seed::load(
-        &repo("backend/services/ticketing/seed"),
-        &repo("contracts/fixtures"),
-    )
-    .unwrap();
-    seeds.retain(|s| s.dataset.venue.id == "sky-arena");
-    let mut conn = app.acquire().await.unwrap();
-    ticketing::seed::run(&mut conn, &seeds).await.unwrap();
-    drop(conn);
-    app
-}
 
 fn event_id(n: u128) -> String {
     platform::id::typeid("evt", n)

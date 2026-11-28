@@ -6,6 +6,8 @@ use sqlx::PgPool;
 
 mod events;
 mod layouts;
+mod params;
+mod pricing;
 pub mod seed;
 
 /// Schema migrations (`migrations/`), embedded in the binary.
@@ -29,6 +31,10 @@ fn api() -> Router<PgPool> {
         .route(
             "/venues/{venue_id}/layouts/{layout_version}",
             get(layouts::get),
+        )
+        .route(
+            "/events/{event_id}/pricing/{price_version}",
+            get(pricing::get),
         )
 }
 
