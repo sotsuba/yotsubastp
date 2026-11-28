@@ -10,8 +10,11 @@ publish = false
 [workspace.dependencies]
 platform = { path = "crates/platform" }
 ticketing-catalog = { path = "crates/ticketing-catalog" }
+ticketing-inventory = { path = "crates/ticketing-inventory" }
 
 axum = "0.8.9"
+# Availability bitmap in the snapshot body (standard alphabet, padded).
+base64 = "0.22.1"
 http-body-util = "0.1.5"
 # Contract tests: responses validated against contracts/openapi.yaml (local $refs only, no HTTP resolving).
 jsonschema = { version = "0.63.2", default-features = false }

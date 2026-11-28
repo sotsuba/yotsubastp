@@ -1726,6 +1726,7 @@ name = "ticketing"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "base64",
  "http-body-util",
  "jsonschema",
  "platform",
@@ -1735,6 +1736,7 @@ dependencies = [
  "sha2",
  "sqlx",
  "ticketing-catalog",
+ "ticketing-inventory",
  "tokio",
  "tower",
  "tracing",
@@ -1754,6 +1756,14 @@ dependencies = [
 [[package]]
 name = "ticketing-inventory"
 version = "0.1.0"
+dependencies = [
+ "base64",
+ "platform",
+ "serde",
+ "sqlx",
+ "ticketing-catalog",
+ "uuid",
+]
 
 [[package]]
 name = "tinystr"

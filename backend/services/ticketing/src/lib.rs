@@ -4,6 +4,7 @@ use axum::{Json, Router, routing::get};
 use serde::Serialize;
 use sqlx::PgPool;
 
+mod availability;
 mod events;
 mod layouts;
 mod params;
@@ -36,6 +37,7 @@ fn api() -> Router<PgPool> {
             "/events/{event_id}/pricing/{price_version}",
             get(pricing::get),
         )
+        .route("/events/{event_id}/availability", get(availability::get))
 }
 
 /// The service with the shared HTTP edge: request ids, limits and the error envelope (T3.2.1). `/health`
