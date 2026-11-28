@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Legend: collapsible card with two groups drawn with the map's shapes (M2.22). "Bookable now": ticket types (toggle
-     FilterState.hiddenTypes), selected and out-of-filter (explanation). "Not bookable": booked, locked (explanation). -->
+     FilterState.hiddenTypes), selected and out-of-filter (explanation). "Not bookable": booked, locked (explanation).
+     The card is clickable so taps on explanation rows stop here instead of reaching the map below (T2.22.1); it is
+     not an accessibility node itself, so TalkBack still reads each row; it has no action, so it needs no keyboard focus. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/legend"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_overlay_card"
+    android:clickable="true"
+    android:focusable="false"
+    android:importantForAccessibility="no"
     android:minWidth="176dp"
+    tools:ignore="KeyboardInaccessibleWidget"
     android:orientation="vertical"
     android:paddingBottom="2dp">
 
