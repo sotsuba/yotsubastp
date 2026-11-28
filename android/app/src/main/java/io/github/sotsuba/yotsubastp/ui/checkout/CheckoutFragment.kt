@@ -32,6 +32,7 @@ import io.github.sotsuba.yotsubastp.R
 import io.github.sotsuba.yotsubastp.alerts.AlertKind
 import io.github.sotsuba.yotsubastp.alerts.Alerts
 import io.github.sotsuba.yotsubastp.account.Allowance
+import io.github.sotsuba.yotsubastp.account.DemoAccountSource
 import io.github.sotsuba.yotsubastp.booking.Booking
 import io.github.sotsuba.yotsubastp.booking.FormError
 import io.github.sotsuba.yotsubastp.booking.Hold
@@ -117,9 +118,7 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout) {
         view.findViewById<TextView>(R.id.checkoutBottomTotal).text = formatVnd(prices.totalVnd)
         view.findViewById<TextView>(R.id.checkoutBottomCount).text =
             resources.getQuantityString(R.plurals.checkout_bottom_count, seats.size, seats.size)
-        val allowance = Allowance.of(route.eventId, data.purchaseLimit, BookingRepository.bookings(requireContext()))
-        view.findViewById<TextView>(R.id.checkoutAccount).text =
-            getString(R.string.checkout_account_body, allowance.owned + seats.size, allowance.limit)
+        bindAccount(view, Allowance.of(route.eventId, data.purchaseLimit, BookingRepository.bookings(requireContext())).afterBuying(seats.size))
         ViewCompat.setAccessibilityHeading(view.findViewById(R.id.checkoutPayTitle), true)
 
         bindForm(view)
@@ -158,6 +157,16 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout) {
                 }
             }
         }
+    }
+
+    /** Who buys and how many tickets they will hold for this event after paying; tapping opens the Account screen. */
+    private fun bindAccount(view: View, after: Allowance) {
+        val account = DemoAccountSource.current()
+        view.findViewById<TextView>(R.id.checkoutAccountTitle)
+            .setText(if (account.phoneVerified) R.string.checkout_account_title else R.string.account_title)
+        view.findViewById<TextView>(R.id.checkoutAccount).text =
+            getString(R.string.checkout_account_body, account.maskedPhone, after.owned, after.limit)
+        view.findViewById<View>(R.id.checkoutAccountCard).setOnClickListener { navigation().navigate(Route.Account) }
     }
 
     private fun bindForm(view: View) {

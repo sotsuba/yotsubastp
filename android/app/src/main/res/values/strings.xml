@@ -130,6 +130,7 @@
         <item quantity="other">Up to %1$d tickets per account</item>
     </plurals>
     <string name="detail_rule_limit_body">Accounts are verified by phone number. Tickets you already bought count toward the limit.</string>
+    <string name="detail_rule_limit_yours">Your account (%1$s) has bought %2$d/%3$d.</string>
     <string name="detail_rule_draw_title">A draw, not a race</string>
     <string name="detail_rule_draw_body">High-demand sales open through a waiting room. Everyone who joins before sale opens gets a random place in line; joining early gives no advantage.</string>
     <string name="detail_rule_own_title">Your tickets, your responsibility</string>
@@ -217,7 +218,7 @@
     <string name="ok">OK</string>
     <string name="checkout_tickets_partial">Tickets: %1$d of %2$d</string>
     <string name="checkout_account_title">Verified account</string>
-    <string name="checkout_account_body">Phone •••• 123 · tickets for this event: %1$d/%2$d</string>
+    <string name="checkout_account_body">Phone %1$s · tickets for this event: %2$d/%3$d</string>
     <string name="checkout_method_title">Payment method</string>
     <string name="checkout_method_card">Bank card · sandbox test card</string>
     <string name="checkout_method_wallet">E-wallet · sandbox</string>

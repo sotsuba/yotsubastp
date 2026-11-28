@@ -29,6 +29,13 @@ class AccountTest {
         assertEquals(0, Allowance.of("ev-a", 2, bookings).remaining) // 3 owned over a limit of 2
     }
 
+    @Test fun buyingCountsTheNewTicketsAgainstTheLimit() {
+        val after = Allowance.of("ev-a", 4, bookings).afterBuying(1)
+        assertEquals(Allowance(4, 4), after)
+        assertEquals(0, after.remaining)
+        assertEquals(Allowance(1, 0), Allowance(1, 0).afterBuying(0))
+    }
+
     @Test fun demoAccountIsVerifiedAndShowsOnlyAMaskedPhone() {
         val account = DemoAccountSource.current()
         assertTrue(account.phoneVerified)

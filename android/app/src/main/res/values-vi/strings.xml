@@ -120,6 +120,7 @@
         <item quantity="other">Mỗi tài khoản tối đa %1$d vé</item>
     </plurals>
     <string name="detail_rule_limit_body">Tài khoản đã xác minh số điện thoại. Vé bạn đã mua được tính vào giới hạn.</string>
+    <string name="detail_rule_limit_yours">Tài khoản của bạn (%1$s): đã mua %2$d/%3$d vé.</string>
     <string name="detail_rule_draw_title">Bốc thăm, không phải ai nhanh tay</string>
     <string name="detail_rule_draw_body">Sự kiện đông người mua mở bán qua phòng chờ ảo. Ai vào phòng chờ trước giờ mở bán đều được xếp thứ tự ngẫu nhiên lúc mở bán. Vào sớm không được ưu tiên.</string>
     <string name="detail_rule_own_title">Vé của bạn, bạn chịu trách nhiệm</string>
@@ -198,7 +199,7 @@
     <string name="ok">OK</string>
     <string name="checkout_tickets_partial">%1$d/%2$d vé</string>
     <string name="checkout_account_title">Tài khoản đã xác minh</string>
-    <string name="checkout_account_body">SĐT •••• 123 · sự kiện này: %1$d/%2$d vé</string>
+    <string name="checkout_account_body">SĐT %1$s · sự kiện này: %2$d/%3$d vé</string>
     <string name="checkout_method_title">Phương thức thanh toán</string>
     <string name="checkout_method_card">Thẻ ngân hàng · thẻ thử nghiệm sandbox</string>
     <string name="checkout_method_wallet">Ví điện tử · sandbox</string>

@@ -25,6 +25,9 @@ object DemoAccountSource : AccountSource {
 data class Allowance(val limit: Int, val owned: Int) {
     val remaining: Int get() = HoldRules.seatsAllowed(limit, owned)
 
+    /** The allowance once [seats] more tickets are bought (checkout shows the count after paying, e.g. "3/4"). */
+    fun afterBuying(seats: Int): Allowance = copy(owned = owned + seats)
+
     companion object {
         /** Tickets already bought for [eventId] across all bookings count against the event's [limit]. */
         fun of(eventId: String, limit: Int, bookings: List<Booking>): Allowance =
