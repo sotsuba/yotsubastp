@@ -1,0 +1,106 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "contracts/**"
+      - "infra/compose.yaml"
+      - "infra/postgres/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "contracts/**"
+      - "infra/compose.yaml"
+      - "infra/postgres/**"
+      - ".github/workflows/backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Throwaway credentials of the job's own database container; nothing outside this job uses them.
+  PGHOST: localhost
+  PGUSER: postgres
+  PGPASSWORD: postgres
+  PGDATABASE: ticketing
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        # Same image as infra/compose.yaml.
+        image: postgres:18-trixie
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ticketing
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ticketing"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      # Compile-time checked queries come from the committed `.sqlx/` data, not from a database.
+      - name: Clippy (offline queries)
+        env:
+          SQLX_OFFLINE: "true"
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      # The same script Compose runs on a new volume: creates ticketing_owner and ticketing_app.
+      - name: Database roles
+        working-directory: infra/postgres
+        run: |
+          printf 'owner-ci' > "$RUNNER_TEMP/owner_pw"
+          printf 'app-ci' > "$RUNNER_TEMP/app_pw"
+          POSTGRES_USER=postgres POSTGRES_DB=ticketing \
+          TICKETING_OWNER_PASSWORD_FILE="$RUNNER_TEMP/owner_pw" \
+          TICKETING_APP_PASSWORD_FILE="$RUNNER_TEMP/app_pw" \
+          sh roles.sh
+
+      # `#[sqlx::test]` creates a fresh database per test from this server.
+      - name: Tests
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/ticketing
+        run: cargo test --workspace --locked
+
+      - name: Install sqlx-cli
+        run: |
+          if ! sqlx --version 2>/dev/null | grep -q ' 0\.9\.1$'; then
+            cargo install sqlx-cli --version 0.9.1 --locked --no-default-features --features postgres,rustls
+          fi
+
+      # `.sqlx/` must match the queries: checked against the migrated schema.
+      - name: sqlx offline data is up to date
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/ticketing
+        run: |
+          sqlx migrate run --source services/ticketing/migrations
+          cargo sqlx prepare --workspace --check
