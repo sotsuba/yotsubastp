@@ -1,0 +1,2 @@
+//! Inventory module of the `ticketing` service: per-event seat states
+//! (`AVAILABLE`, `HELD`, `SOLD`, `BLOCKED`, ADR 044) and the availability snapshot (T3.2.5).
