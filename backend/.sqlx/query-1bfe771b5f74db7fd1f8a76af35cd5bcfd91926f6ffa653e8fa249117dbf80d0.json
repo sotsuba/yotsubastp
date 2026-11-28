@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT venue_id AS \"venue_id!\", layout_version FROM event WHERE id = $1 AND status <> 'DRAFT'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "venue_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "venue_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "layout_version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "layout_version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "1bfe771b5f74db7fd1f8a76af35cd5bcfd91926f6ffa653e8fa249117dbf80d0"
+}

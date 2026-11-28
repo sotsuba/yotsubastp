@@ -10,6 +10,7 @@ publish.workspace = true
 [dependencies]
 platform.workspace = true
 ticketing-catalog.workspace = true
+ticketing-inventory.workspace = true
 axum.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -19,6 +20,7 @@ tracing.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+base64.workspace = true
 http-body-util.workspace = true
 jsonschema.workspace = true
 serde_norway.workspace = true
