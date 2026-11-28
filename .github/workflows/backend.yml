@@ -85,9 +85,11 @@ jobs:
           TICKETING_APP_PASSWORD_FILE="$RUNNER_TEMP/app_pw" \
           sh roles.sh
 
-      # `#[sqlx::test]` creates a fresh database per test from this server.
+      # Queries compile from `.sqlx/` (the server is not migrated); at run time `#[sqlx::test]` creates a
+      # fresh, migrated database per test on this server.
       - name: Tests
         env:
+          SQLX_OFFLINE: "true"
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/ticketing
         run: cargo test --workspace --locked
 
