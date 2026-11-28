@@ -5,6 +5,7 @@ use serde::Serialize;
 use sqlx::PgPool;
 
 mod events;
+mod layouts;
 pub mod seed;
 
 /// Schema migrations (`migrations/`), embedded in the binary.
@@ -25,6 +26,10 @@ fn api() -> Router<PgPool> {
     Router::new()
         .route("/events", get(events::list))
         .route("/events/{event_id}", get(events::get))
+        .route(
+            "/venues/{venue_id}/layouts/{layout_version}",
+            get(layouts::get),
+        )
 }
 
 /// The service with the shared HTTP edge: request ids, limits and the error envelope (T3.2.1). `/health`

@@ -2,3 +2,4 @@
 //! Read models and queries; HTTP lives in the service.
 
 pub mod events;
+pub mod layouts;
