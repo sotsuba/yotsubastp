@@ -1,19 +1,26 @@
 //! HTTP edge shared by services (threat model B3, B9): request ids, the error envelope on every non-2xx
-//! response, a request body cap, a request timeout and panic catching.
+//! response, a request body cap, a request timeout, panic catching, one access log line and metrics per
+//! request.
 //!
 //! One outer middleware renders every error, whatever produced it (a handler's [`ApiError`], an axum
 //! extractor rejection, the 404 fallback, 405, the body cap, the timeout or a panic): the original body is
 //! dropped and replaced by `{code, message, requestId, details}`, so rejection texts and error sources never
 //! reach a client. Internal errors are logged with the request id instead.
+//!
+//! Every log event of a request runs inside a `request` span carrying `request_id` and `method`. The access
+//! line adds the route template, status and latency; the path, query string, headers and bodies are never
+//! logged, since they may carry tokens or personal data in later phases.
 
 use crate::error::{ErrorBody, ErrorCode};
+use crate::metrics::Metrics;
 use axum::Router;
-use axum::extract::Request;
+use axum::extract::{MatchedPath, Request, State};
 use axum::http::{HeaderName, HeaderValue, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use serde_json::{Map, Value, json};
-use std::time::Duration;
+use std::sync::{Arc, OnceLock};
+use std::time::{Duration, Instant};
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::timeout::TimeoutLayer;
@@ -126,23 +133,57 @@ fn valid_request_id(id: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
 }
 
-async fn envelope(mut request: Request, next: Next) -> Response {
+/// The matched route template, filled by [`record_route`] inside the router and read by [`envelope`]
+/// outside it. A shared slot rather than a response extension, so the route is known even when the
+/// timeout or a panic replaces the response.
+#[derive(Clone, Default)]
+struct RouteSlot(Arc<OnceLock<String>>);
+
+async fn record_route(request: Request, next: Next) -> Response {
+    if let (Some(slot), Some(path)) = (
+        request.extensions().get::<RouteSlot>(),
+        request.extensions().get::<MatchedPath>(),
+    ) {
+        let _ = slot.0.set(path.as_str().to_owned());
+    }
+    next.run(request).await
+}
+
+async fn envelope(State(metrics): State<Metrics>, mut request: Request, next: Next) -> Response {
+    let started = Instant::now();
     let id = request
         .headers()
         .get(&REQUEST_ID)
         .and_then(|v| v.to_str().ok())
         .filter(|v| valid_request_id(v))
         .map_or_else(crate::id::new_request_id, str::to_owned);
+    let method = request.method().clone();
+    let route = RouteSlot::default();
     request.extensions_mut().insert(RequestId(id.clone()));
+    request.extensions_mut().insert(route.clone());
 
-    let mut response = next.run(request).await;
+    let span = tracing::info_span!("request", request_id = %id, method = %method);
+    let mut response = tracing::Instrument::instrument(next.run(request), span.clone()).await;
     let s = response.status();
     if s.is_client_error() || s.is_server_error() {
-        response = render(response, &id);
+        response = span.in_scope(|| render(response, &id));
     }
     if let Ok(value) = HeaderValue::from_str(&id) {
         response.headers_mut().insert(REQUEST_ID, value);
     }
+
+    let elapsed = started.elapsed();
+    let route = route.0.get().map(String::as_str);
+    let status = response.status().as_u16();
+    metrics.observe(&method, route, status, elapsed);
+    span.in_scope(|| {
+        tracing::info!(
+            route = route.unwrap_or(crate::metrics::UNMATCHED),
+            status,
+            latency_ms = elapsed.as_secs_f64() * 1000.0,
+            "request"
+        );
+    });
     response
 }
 
@@ -179,18 +220,25 @@ fn render(response: Response, id: &str) -> Response {
     out
 }
 
-/// Wraps a service's router: unknown paths answer 404, and every request gets the limits, a request id
-/// and the error envelope.
-pub fn layers(router: Router, limits: Limits) -> Router {
+/// A bare 500 for the envelope to render. Unlike `CatchPanicLayer::new`, the panic payload is not logged: it
+/// may hold request data. The envelope logs the 500 with the request id.
+fn panic_response(_payload: Box<dyn std::any::Any + Send + 'static>) -> Response {
+    StatusCode::INTERNAL_SERVER_ERROR.into_response()
+}
+
+/// Wraps a service's router: unknown paths answer 404, and every request gets the limits, a request id,
+/// the error envelope, an access log line and metrics. Call it with every route added.
+pub fn layers(router: Router, limits: Limits, metrics: Metrics) -> Router {
     router
+        .route_layer(middleware::from_fn(record_route))
         .fallback(|| async { ApiError::not_found() })
-        .layer(CatchPanicLayer::new())
+        .layer(CatchPanicLayer::custom(panic_response))
         .layer(TimeoutLayer::with_status_code(
             StatusCode::SERVICE_UNAVAILABLE,
             limits.timeout,
         ))
         .layer(RequestBodyLimitLayer::new(limits.max_body_bytes))
-        .layer(middleware::from_fn(envelope))
+        .layer(middleware::from_fn_with_state(metrics, envelope))
 }
 
 #[cfg(test)]
@@ -220,6 +268,10 @@ mod tests {
     }
 
     fn app() -> Router {
+        app_with(Metrics::new())
+    }
+
+    fn app_with(metrics: Metrics) -> Router {
         let router = Router::new()
             .route("/page", get(page))
             .route(
@@ -242,6 +294,7 @@ mod tests {
                 max_body_bytes: 16,
                 timeout: Duration::from_millis(50),
             },
+            metrics,
         )
     }
 
@@ -366,5 +419,34 @@ mod tests {
             send(Request::delete("/page").body(Body::empty()).unwrap()).await;
         assert_envelope(status, &id, &body, ErrorCode::MethodNotAllowed);
         assert!(allow.unwrap().contains("GET"));
+    }
+
+    #[tokio::test]
+    async fn metrics_count_route_templates_even_when_the_response_is_replaced() {
+        let metrics = Metrics::new();
+        for path in [
+            "/page?limit=5",
+            "/page?limit=6",
+            "/slow",
+            "/panic",
+            "/nope/123",
+        ] {
+            let request = Request::get(path).body(Body::empty()).unwrap();
+            app_with(metrics.clone()).oneshot(request).await.unwrap();
+        }
+        let text = metrics.render();
+        for line in [
+            r#"http_requests_total{method="GET",route="/page",status="200"} 2"#,
+            r#"http_requests_total{method="GET",route="/slow",status="503"} 1"#,
+            r#"http_requests_total{method="GET",route="/panic",status="500"} 1"#,
+            r#"http_requests_total{method="GET",route="unmatched",status="404"} 1"#,
+            r#"http_request_duration_seconds_count{method="GET",route="/page"} 2"#,
+        ] {
+            assert!(
+                text.lines().any(|l| l == line),
+                "missing `{line}` in\n{text}"
+            );
+        }
+        assert!(!text.contains("limit=") && !text.contains("123"), "{text}");
     }
 }

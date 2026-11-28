@@ -37,5 +37,5 @@ RUN cargo auditable build --release --locked --package "$SERVICE" --bin "$BIN" \
 FROM gcr.io/distroless/cc-debian13:nonroot
 COPY --from=builder /service /app/service
 USER nonroot:nonroot
-EXPOSE 8080
+EXPOSE 8080 9090
 ENTRYPOINT ["/app/service"]
