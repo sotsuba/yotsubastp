@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Events, landscape: greeting and search share one row so the list keeps most of the height. Same ids as portrait.
-     Events (prototype home): greeting + My tickets, search, category chips; list of upcoming passes and event cards. -->
+     Events (prototype home): account + greeting + My tickets, search, category chips; list of upcoming passes and event cards. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -12,14 +12,26 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="4dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="4dp"
         android:paddingTop="4dp">
+
+        <!-- Account at the start: the end is My tickets, and Yotsu (portrait) overhangs that corner. -->
+        <ImageButton
+            android:id="@+id/eventsAccount"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/account_title"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_avatar" />
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="12dp">
+            android:paddingHorizontal="8dp">
 
             <TextView
                 android:layout_width="wrap_content"

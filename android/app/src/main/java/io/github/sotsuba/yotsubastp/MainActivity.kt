@@ -12,6 +12,7 @@ import io.github.sotsuba.yotsubastp.nav.NavOp
 import io.github.sotsuba.yotsubastp.nav.NavRules
 import io.github.sotsuba.yotsubastp.nav.Route
 import io.github.sotsuba.yotsubastp.ui.Navigation
+import io.github.sotsuba.yotsubastp.ui.account.AccountFragment
 import io.github.sotsuba.yotsubastp.ui.checkout.CheckoutFragment
 import io.github.sotsuba.yotsubastp.ui.detail.EventDetailFragment
 import io.github.sotsuba.yotsubastp.ui.events.EventsFragment
@@ -84,6 +85,7 @@ class MainActivity : AppCompatActivity(), Navigation {
     private fun screenFor(route: Route): Fragment = when (route) {
         is Route.SeatMap -> SeatMapFragment.newInstance(route.eventId)
         Route.Tickets -> TicketsFragment()
+        Route.Account -> AccountFragment()
         is Route.Pass -> PassFragment.newInstance(route)
         is Route.EventDetail -> EventDetailFragment.newInstance(route.eventId)
         is Route.WaitingRoom -> WaitingRoomFragment.newInstance(route.eventId)

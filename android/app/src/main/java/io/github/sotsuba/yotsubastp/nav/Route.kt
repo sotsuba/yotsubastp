@@ -10,6 +10,7 @@ sealed interface Route {
     data object Events : Route
     data class EventDetail(val eventId: String) : Route
     data object Tickets : Route
+    data object Account : Route
 
     /** The passes of one booking (QR, route to the seat); [purchased] = opened right after paying (success header). */
     data class Pass(val bookingId: String, val purchased: Boolean = false) : Route
@@ -26,6 +27,7 @@ sealed interface Route {
         Events -> EVENTS
         is EventDetail -> "$DETAIL:$eventId"
         Tickets -> TICKETS
+        Account -> ACCOUNT
         is Pass -> "$PASS:$bookingId" + if (purchased) "|1" else ""
         is WaitingRoom -> "$QUEUE:$eventId"
         is Checkout -> "$CHECKOUT:$eventId|${seatIds.joinToString(",")}|$expiresAtMs|$requested"
@@ -36,6 +38,7 @@ sealed interface Route {
         private const val EVENTS = "events"
         private const val DETAIL = "detail"
         private const val TICKETS = "tickets"
+        private const val ACCOUNT = "account"
         private const val PASS = "pass"
         private const val QUEUE = "queue"
         private const val CHECKOUT = "checkout"
@@ -58,6 +61,7 @@ sealed interface Route {
                     ?.let { Pass(it[0], purchased = it.size == 2) }
                 EVENTS -> Events.takeIf { arg.isEmpty() }
                 TICKETS -> Tickets.takeIf { arg.isEmpty() }
+                ACCOUNT -> Account.takeIf { arg.isEmpty() }
                 else -> null
             }
         }

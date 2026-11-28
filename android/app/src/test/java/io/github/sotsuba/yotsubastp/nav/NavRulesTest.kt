@@ -54,7 +54,7 @@ class NavRulesTest {
 
     @Test
     fun `routes survive encode and decode`() {
-        listOf(Route.SeatMap("ev-a"), Route.Events, Route.EventDetail("ev-b"), Route.Tickets, Route.WaitingRoom("ev-c"), Route.Checkout("ev-d", listOf("104-1-5", "FL-A-2-1"), 123_456L), Route.Checkout("ev-e", listOf("104-1-5"), 9L, requested = 4), Route.Pass("BX1"), Route.Pass("BX2", purchased = true)).forEach {
+        listOf(Route.SeatMap("ev-a"), Route.Events, Route.EventDetail("ev-b"), Route.Tickets, Route.Account, Route.WaitingRoom("ev-c"), Route.Checkout("ev-d", listOf("104-1-5", "FL-A-2-1"), 123_456L), Route.Checkout("ev-e", listOf("104-1-5"), 9L, requested = 4), Route.Pass("BX1"), Route.Pass("BX2", purchased = true)).forEach {
             assertEquals(it, Route.decode(it.encode()))
         }
     }

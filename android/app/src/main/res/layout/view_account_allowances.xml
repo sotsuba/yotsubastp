@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Account: "Tickets you can still buy", one row per event on sale (filled by AccountFragment), or an empty line. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/DetailHeading"
+        android:text="@string/account_allowance_title" />
+
+    <TextView
+        style="@style/DetailItemBody"
+        android:layout_marginTop="4dp"
+        android:text="@string/account_allowance_note" />
+
+    <LinearLayout
+        android:id="@+id/accountAllowances"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_glass_card"
+        android:orientation="vertical"
+        android:paddingVertical="6dp" />
+
+    <TextView
+        android:id="@+id/accountAllowancesEmpty"
+        style="@style/DetailItemBody"
+        android:layout_marginTop="12dp"
+        android:text="@string/account_allowance_empty"
+        android:visibility="gone" />
+</LinearLayout>
