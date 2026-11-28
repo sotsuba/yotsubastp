@@ -266,4 +266,19 @@
         <item quantity="other">%1$s người phía trước</item>
     </plurals>
     <string name="queue_pip_expand">Mở to để chọn ghế</string>
+    <string name="account_title">Tài khoản</string>
+    <string name="account_phone">SĐT %1$s</string>
+    <string name="account_verified_demo">Đã xác minh (demo)</string>
+    <string name="account_demo_title">Tài khoản demo</string>
+    <string name="account_demo_body">Ứng dụng này là bản demo: sự kiện, ghế và thanh toán đều là mô phỏng, không bán vé thật. Không cần đăng nhập và không thu thập dữ liệu cá nhân.</string>
+    <string name="account_allowance_title">Vé bạn còn mua được</string>
+    <string name="account_allowance_note">Mỗi sự kiện giới hạn số vé cho một tài khoản. Vé bạn đã mua được tính vào giới hạn này.</string>
+    <string name="account_allowance_empty">Hiện không có sự kiện nào đang mở bán.</string>
+    <plurals name="account_allowance_left">
+        <item quantity="other">Còn mua được %1$d vé</item>
+    </plurals>
+    <string name="account_allowance_none">Đã đạt giới hạn</string>
+    <plurals name="account_allowance_count_desc">
+        <item quantity="other">Đã mua %1$d trên %2$d vé</item>
+    </plurals>
 </resources>

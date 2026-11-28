@@ -292,4 +292,23 @@
         <item quantity="other">%1$s ahead</item>
     </plurals>
     <string name="queue_pip_expand">Expand to pick seats</string>
+    <string name="account_title">Account</string>
+    <string name="account_phone">Phone %1$s</string>
+    <string name="account_verified_demo">Verified (demo)</string>
+    <string name="account_demo_title">Demo account</string>
+    <string name="account_demo_body">This app is a demo: events, seats and payments are simulated and no real tickets are sold. There is no sign-in and no personal data is collected.</string>
+    <string name="account_allowance_title">Tickets you can still buy</string>
+    <string name="account_allowance_note">Each event has a ticket limit per account. Tickets you already bought count toward it.</string>
+    <string name="account_allowance_empty">No events are on sale right now.</string>
+    <string name="account_allowance_line" translatable="false">%1$s · %2$s</string>
+    <plurals name="account_allowance_left">
+        <item quantity="one">%1$d more ticket</item>
+        <item quantity="other">%1$d more tickets</item>
+    </plurals>
+    <string name="account_allowance_none">Limit reached</string>
+    <string name="account_allowance_count" translatable="false">%1$d/%2$d</string>
+    <plurals name="account_allowance_count_desc">
+        <item quantity="one">%1$d of %2$d ticket bought</item>
+        <item quantity="other">%1$d of %2$d tickets bought</item>
+    </plurals>
 </resources>

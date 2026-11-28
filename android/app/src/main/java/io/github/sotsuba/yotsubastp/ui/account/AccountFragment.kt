@@ -1,0 +1,65 @@
+package io.github.sotsuba.yotsubastp.ui.account
+
+import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnAttach
+import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
+import com.google.android.material.appbar.MaterialToolbar
+import io.github.sotsuba.yotsubastp.R
+import io.github.sotsuba.yotsubastp.account.AccountOverview
+import io.github.sotsuba.yotsubastp.account.DemoAccountSource
+import io.github.sotsuba.yotsubastp.account.EventAllowance
+import io.github.sotsuba.yotsubastp.data.BookingRepository
+import io.github.sotsuba.yotsubastp.format.EventDateFormat
+import io.github.sotsuba.yotsubastp.nav.Route
+import io.github.sotsuba.yotsubastp.ui.events.HubData
+import io.github.sotsuba.yotsubastp.ui.locale
+import io.github.sotsuba.yotsubastp.ui.navigation
+
+/** Account (M2.27): the demo account and how many tickets it can still buy for each event on sale. */
+class AccountFragment : Fragment(R.layout.fragment_account) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        view.doOnAttach { it.requestApplyInsets() }
+        view.findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
+
+        val account = DemoAccountSource.current()
+        view.findViewById<TextView>(R.id.accountName).text = account.displayName
+        view.findViewById<TextView>(R.id.accountPhone).text = getString(R.string.account_phone, account.maskedPhone)
+        view.findViewById<View>(R.id.accountVerified).isVisible = account.phoneVerified
+
+        val rows = AccountOverview.onSale(HubData.load(requireContext()).events, BookingRepository.bookings(requireContext()))
+        val list = view.findViewById<ViewGroup>(R.id.accountAllowances)
+        list.isVisible = rows.isNotEmpty()
+        view.findViewById<View>(R.id.accountAllowancesEmpty).isVisible = rows.isEmpty()
+        rows.forEach { list.addView(row(list, it)) }
+    }
+
+    private fun row(parent: ViewGroup, item: EventAllowance): View {
+        val row = layoutInflater.inflate(R.layout.item_account_allowance, parent, false)
+        val (limit, owned) = item.allowance
+        val left = item.allowance.remaining
+        val date = EventDateFormat.format(item.event.date, item.event.time, locale())
+        val leftText = if (left == 0) getString(R.string.account_allowance_none)
+        else resources.getQuantityString(R.plurals.account_allowance_left, left, left)
+        row.findViewById<TextView>(R.id.allowanceEvent).text = item.event.title
+        row.findViewById<TextView>(R.id.allowanceLeft).text = getString(R.string.account_allowance_line, date, leftText)
+        row.findViewById<TextView>(R.id.allowanceCount).apply {
+            text = getString(R.string.account_allowance_count, owned, limit)
+            contentDescription = resources.getQuantityString(R.plurals.account_allowance_count_desc, limit, owned, limit)
+        }
+        row.setOnClickListener { navigation().navigate(Route.EventDetail(item.event.id)) }
+        return row
+    }
+}

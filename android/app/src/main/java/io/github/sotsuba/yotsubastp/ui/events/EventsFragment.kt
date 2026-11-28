@@ -48,6 +48,7 @@ class EventsFragment : Fragment(R.layout.fragment_events) {
         }
         view.doOnAttach { it.requestApplyInsets() }
         view.findViewById<View>(R.id.eventsTickets).setOnClickListener { navigation().navigate(Route.Tickets) }
+        view.findViewById<View>(R.id.eventsAccount).setOnClickListener { navigation().navigate(Route.Account) }
         view.findViewById<ImageView>(R.id.eventsMascot)?.let(MascotMotion::attach) // portrait only
 
         val search = view.findViewById<EditText>(R.id.eventSearch)
