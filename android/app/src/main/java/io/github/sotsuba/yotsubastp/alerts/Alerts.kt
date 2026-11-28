@@ -7,6 +7,9 @@ enum class AlertKind { TURN, HOLD_LAST_MINUTE, SEAT_TAKEN }
 interface AlertMarks {
     fun has(key: String): Boolean
     fun add(key: String)
+
+    /** Forgets every fired alert (demo reset, T2.27.4). */
+    fun clear()
 }
 
 /**

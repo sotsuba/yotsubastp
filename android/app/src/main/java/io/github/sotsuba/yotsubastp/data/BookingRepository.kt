@@ -1,6 +1,7 @@
 package io.github.sotsuba.yotsubastp.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import io.github.sotsuba.yotsubastp.booking.Booking
 import io.github.sotsuba.yotsubastp.booking.Bookings
@@ -18,9 +19,10 @@ object BookingRepository {
 
     fun flow(context: Context): StateFlow<List<Booking>> = state ?: synchronized(this) {
         state ?: run {
+            val store = store(context)
             val catalog = CatalogRepository.get(context)
-            val seed = DemoBooking.seed(catalog) { EventData.of(catalog, it.id).offers }
-            MutableStateFlow(listOfNotNull(seed) + stored(context))
+            val seed = if (store.seedRemoved) null else DemoBooking.seed(catalog) { EventData.of(catalog, it.id).offers }
+            MutableStateFlow(listOfNotNull(seed) + store.stored())
         }.also { state = it }
     }
 
@@ -30,15 +32,38 @@ object BookingRepository {
     @Synchronized
     fun add(context: Context, booking: Booking) {
         val flow = flow(context) as MutableStateFlow
-        val stored = Bookings.withBooking(stored(context), booking)
-        prefs(context).edit(commit = true) { putString(KEY, BookingCodec.encode(stored)) }
+        store(context).add(booking)
         flow.value = Bookings.withBooking(flow.value, booking)
     }
 
-    private fun stored(context: Context): List<Booking> = BookingCodec.decode(prefs(context).getString(KEY, null))
+    /** Demo reset (T2.27.4): no bookings at all, the demo ticket included, also after a restart. */
+    @Synchronized
+    fun clear(context: Context) {
+        val flow = flow(context) as MutableStateFlow
+        store(context).clear()
+        flow.value = emptyList()
+    }
 
-    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+    private fun store(context: Context) =
+        BookingStore(context.applicationContext.getSharedPreferences(BookingStore.FILE, Context.MODE_PRIVATE))
+}
 
-    private const val FILE = "bookings"
-    private const val KEY = "bookings"
+/** Paid bookings on the device, and whether the demo ticket was removed by a reset. */
+class BookingStore(private val prefs: SharedPreferences) {
+    val seedRemoved: Boolean get() = prefs.getBoolean(KEY_SEED_REMOVED, false)
+
+    fun stored(): List<Booking> = BookingCodec.decode(prefs.getString(KEY, null))
+
+    fun add(booking: Booking) = prefs.edit(commit = true) { putString(KEY, BookingCodec.encode(Bookings.withBooking(stored(), booking))) }
+
+    fun clear() = prefs.edit(commit = true) {
+        remove(KEY)
+        putBoolean(KEY_SEED_REMOVED, true)
+    }
+
+    companion object {
+        const val FILE = "bookings"
+        private const val KEY = "bookings"
+        private const val KEY_SEED_REMOVED = "seed_removed"
+    }
 }

@@ -16,6 +16,7 @@ class WaitingRoomTest {
         override fun load(eventId: String) = tickets[eventId]
         override fun save(ticket: QueueTicket) { tickets[ticket.eventId] = ticket }
         override fun clear(eventId: String) { tickets.remove(eventId) }
+        override fun clear() = tickets.clear()
     }
 
     @Test

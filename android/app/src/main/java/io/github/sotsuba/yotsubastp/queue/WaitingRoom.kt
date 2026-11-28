@@ -38,6 +38,9 @@ interface QueueStore {
     fun load(eventId: String): QueueTicket?
     fun save(ticket: QueueTicket)
     fun clear(eventId: String)
+
+    /** Forgets every place (demo reset, T2.27.4). */
+    fun clear()
 }
 
 object WaitingRoom {

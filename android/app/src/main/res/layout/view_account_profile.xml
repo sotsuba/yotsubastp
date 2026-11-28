@@ -85,4 +85,14 @@
                 android:text="@string/account_demo_body" />
         </LinearLayout>
     </LinearLayout>
+
+    <!-- Demo reset (T2.27.4): asks first, then clears tickets, waiting-room places and alerts. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/accountReset"
+        style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="@string/account_reset"
+        app:icon="@drawable/ic_refresh" />
 </LinearLayout>

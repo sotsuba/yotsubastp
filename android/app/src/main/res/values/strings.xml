@@ -312,4 +312,9 @@
         <item quantity="one">%1$d of %2$d ticket bought</item>
         <item quantity="other">%1$d of %2$d tickets bought</item>
     </plurals>
+    <string name="account_reset">Reset demo data</string>
+    <string name="account_reset_title">Reset demo data?</string>
+    <string name="account_reset_body">Your tickets, waiting-room places and alerts on this device are removed and ticket limits are back to full. This cannot be undone.</string>
+    <string name="account_reset_confirm">Reset</string>
+    <string name="account_reset_done">Demo data reset</string>
 </resources>

@@ -40,6 +40,8 @@ class EventsFragment : Fragment(R.layout.fragment_events) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val list = view.findViewById<RecyclerView>(R.id.eventList)
+        // The ViewModel outlives this view while other screens are on top: re-read bookings when coming back.
+        if (savedInstanceState == null) viewModel.refresh(HubData.load(requireContext()))
         ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             v.setPadding(bars.left, bars.top, bars.right, 0)
