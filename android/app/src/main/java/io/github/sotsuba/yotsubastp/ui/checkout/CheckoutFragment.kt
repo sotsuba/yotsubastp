@@ -3,21 +3,23 @@ package io.github.sotsuba.yotsubastp.ui.checkout
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
-import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnAttach
-import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
-import androidx.core.widget.NestedScrollView
+import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -26,25 +28,23 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.sotsuba.yotsubastp.R
 import io.github.sotsuba.yotsubastp.alerts.AlertKind
 import io.github.sotsuba.yotsubastp.alerts.Alerts
-import io.github.sotsuba.yotsubastp.account.Allowance
-import io.github.sotsuba.yotsubastp.account.DemoAccountSource
 import io.github.sotsuba.yotsubastp.booking.Booking
-import io.github.sotsuba.yotsubastp.booking.FormError
 import io.github.sotsuba.yotsubastp.booking.Hold
 import io.github.sotsuba.yotsubastp.booking.PayMethod
 import io.github.sotsuba.yotsubastp.booking.PriceBreakdown
-import io.github.sotsuba.yotsubastp.booking.SeatGroup
 import io.github.sotsuba.yotsubastp.data.BookingRepository
 import io.github.sotsuba.yotsubastp.data.CatalogRepository
 import io.github.sotsuba.yotsubastp.data.EventData
 import io.github.sotsuba.yotsubastp.data.LiveInventory
 import io.github.sotsuba.yotsubastp.data.PrefsAlertMarks
 import io.github.sotsuba.yotsubastp.format.EventDateFormat
+import io.github.sotsuba.yotsubastp.model.SeatOffer
+import io.github.sotsuba.yotsubastp.model.SeatParts
+import io.github.sotsuba.yotsubastp.model.TicketType
 import io.github.sotsuba.yotsubastp.nav.Route
 import io.github.sotsuba.yotsubastp.ui.Buzzer
 import io.github.sotsuba.yotsubastp.ui.formatVnd
@@ -55,11 +55,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Hold + checkout (prototype "checkout"): the seats are held for the catalog's hold time with no extension; a banner
- * counts down (warning color in the last minute); at zero the seats go back and a dialog returns to the map. Back
- * gives the seats back too. Order summary with the price breakdown, the payment method (sandbox) and consent: Pay
- * is idempotent (one booking per checkout however often it is tapped); after it the stack is cleared to the map and the
- * tickets open over it.
+ * Hold + checkout (M2.28 variant F): the seats are held for the catalog's hold time with no extension; a chip in the
+ * top bar counts down (warning color in the last minute); at zero the seats go back and a dialog returns to the map.
+ * Back gives the seats back too. One ticket (fixed-height band that opens the event detail, one line per seat, stub
+ * with subtotal and fee), the payment method row and the implicit consent line; the total sits once, next to Pay.
+ * Pay is idempotent (one booking per checkout however often it is tapped); after it the stack is cleared to the map
+ * and the tickets open over it.
  */
 class CheckoutFragment : Fragment(R.layout.fragment_checkout) {
     private val route: Route.Checkout by lazy {
@@ -93,33 +94,26 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val catalog = CatalogRepository.get(requireContext())
         val data = EventData.of(catalog, route.eventId)
-        val event = data.event
-        view.findViewById<TextView>(R.id.checkoutBarEvent).text = event.title
-        view.findViewById<TextView>(R.id.checkoutEvent).text = event.title
-        view.findViewById<TextView>(R.id.checkoutEventMeta).text =
-            getString(R.string.queue_event_meta, EventDateFormat.format(event.date, event.time, locale()), event.venueName)
         view.findViewById<View>(R.id.checkoutBack).setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
         ViewCompat.setAccessibilityHeading(view.findViewById(R.id.checkoutTitle), true)
+        view.findViewById<View>(R.id.checkoutTicket).clipToOutline = true // rounds the band's corners
+        bindBand(view, data)
 
         val seats = route.seatIds
-        view.findViewById<TextView>(R.id.checkoutSeats).text = SeatGroup.of(seats).joinToString("\n") {
-            resources.getQuantityString(R.plurals.checkout_seat_group, it.numbers.size, it.section, it.row, it.numbersText)
-        }
-        // After a partial hold the user chose to continue with: "3 of 4 tickets".
-        view.findViewById<TextView>(R.id.checkoutCount).text = if (route.requested > seats.size) {
-            getString(R.string.checkout_tickets_partial, seats.size, route.requested)
-        } else {
-            resources.getQuantityString(R.plurals.checkout_tickets, seats.size, seats.size)
-        }
+        val list = view.findViewById<ViewGroup>(R.id.checkoutSeatList)
+        seats.forEach { list.addView(seatLine(list, it, data.offers[it])) }
         val prices = PriceBreakdown.of(seats.map { data.offers[it]?.priceVnd ?: 0 }, catalog.serviceFeeRate)
-        bindRow(view, R.id.rowSubtotal, getString(R.string.checkout_ticket_price), formatVnd(prices.subtotalVnd))
+        // After a partial hold the user chose to continue with: "Subtotal · 3 of 4 tickets".
+        val subtotalLabel = if (route.requested > seats.size) {
+            resources.getQuantityString(R.plurals.checkout_subtotal_partial, route.requested, seats.size, route.requested)
+        } else {
+            resources.getQuantityString(R.plurals.breakdown_subtotal, seats.size, seats.size)
+        }
+        bindRow(view, R.id.rowSubtotal, subtotalLabel, formatVnd(prices.subtotalVnd))
         bindRow(view, R.id.rowFee, getString(R.string.checkout_fee), formatVnd(prices.feeVnd))
-        view.findViewById<TextView>(R.id.checkoutTotal).text = formatVnd(prices.totalVnd)
-        view.findViewById<TextView>(R.id.checkoutBottomTotal).text = formatVnd(prices.totalVnd)
-        view.findViewById<TextView>(R.id.checkoutBottomCount).text =
-            resources.getQuantityString(R.plurals.checkout_bottom_count, seats.size, seats.size)
-        bindAccount(view, Allowance.of(route.eventId, data.purchaseLimit, BookingRepository.bookings(requireContext())).afterBuying(seats.size))
-        ViewCompat.setAccessibilityHeading(view.findViewById(R.id.checkoutPayTitle), true)
+        val total = formatVnd(prices.totalVnd)
+        view.findViewById<TextView>(R.id.checkoutTotal).text = total
+        view.findViewById<View>(R.id.checkoutTotalBlock).contentDescription = getString(R.string.checkout_total_desc, total)
 
         bindForm(view)
         bindInsets(view)
@@ -159,45 +153,56 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout) {
         }
     }
 
-    /** Who buys and how many tickets they will hold for this event after paying; tapping opens the Account screen. */
-    private fun bindAccount(view: View, after: Allowance) {
-        val account = DemoAccountSource.current()
-        view.findViewById<TextView>(R.id.checkoutAccountTitle)
-            .setText(if (account.phoneVerified) R.string.checkout_account_title else R.string.account_title)
-        view.findViewById<TextView>(R.id.checkoutAccount).text =
-            getString(R.string.checkout_account_body, account.maskedPhone, after.owned, after.limit)
-        view.findViewById<View>(R.id.checkoutAccountCard).setOnClickListener { navigation().navigate(Route.Account) }
+    /** Fixed-height band: one line each for date, title (shrinks, then ellipsizes) and venue; tap → event detail. */
+    private fun bindBand(view: View, data: EventData) {
+        val event = data.event
+        val date = EventDateFormat.format(event.date, event.time, locale())
+        val venue = getString(R.string.checkout_venue, event.venueName, event.city)
+        view.findViewById<TextView>(R.id.checkoutDate).text = date
+        view.findViewById<TextView>(R.id.checkoutEvent).text = event.title
+        view.findViewById<TextView>(R.id.checkoutVenue).text = venue
+        view.findViewById<View>(R.id.checkoutBand).apply {
+            contentDescription = getString(R.string.checkout_band_desc, date, event.title, venue)
+            setOnClickListener { navigation().navigate(Route.EventDetail(event.id)) }
+        }
+    }
+
+    /** One seat: the map's type swatch, "Section · Row · Seat", "Accessible" under it when it applies, price. */
+    private fun seatLine(parent: ViewGroup, seatId: String, offer: SeatOffer?): View {
+        val line = LayoutInflater.from(parent.context).inflate(R.layout.item_checkout_seat, parent, false)
+        val where = SeatParts.parse(seatId)?.let { getString(R.string.selection_chip, it.section, it.row, it.number) } ?: seatId
+        val accessible = offer?.type == TicketType.ACCESSIBLE
+        val price = formatVnd(offer?.priceVnd ?: 0)
+        line.findViewById<ImageView>(R.id.seatSwatch)
+            .setImageResource(if (accessible) R.drawable.ic_type_accessible else R.drawable.ic_type_standard)
+        line.findViewById<TextView>(R.id.seatWhere).text = where
+        line.findViewById<View>(R.id.seatTag).visibility = if (accessible) View.VISIBLE else View.GONE
+        line.findViewById<TextView>(R.id.seatPrice).text = price
+        line.contentDescription = listOfNotNull(where, getString(R.string.ticket_type_accessible).takeIf { accessible }, price).joinToString(", ")
+        return line
     }
 
     private fun bindForm(view: View) {
-        val form = viewModel.ui.value.form
-        val methods = view.findViewById<RadioGroup>(R.id.checkoutMethods)
-        methods.check(METHOD_IDS.getValue(form.method))
-        methods.setOnCheckedChangeListener { _, id ->
-            METHOD_IDS.entries.firstOrNull { it.value == id }?.key?.let(viewModel::setMethod)
-        }
-        val agree = view.findViewById<MaterialCheckBox>(R.id.checkoutAgree)
-        agree.isChecked = form.agreed
-        agree.setOnCheckedChangeListener { _, checked -> viewModel.setAgreed(checked) }
-        view.findViewById<Button>(R.id.checkoutPay).setOnClickListener { onPay(view) }
+        view.findViewById<Button>(R.id.checkoutPay).setOnClickListener { onPay() }
+        // The row opens the payment method screen from T2.28.5 on; until then it only shows the method.
     }
 
     private fun renderForm(view: View, ui: CheckoutUi) {
-        view.findViewById<View>(R.id.checkoutAgreeError).isVisible = FormError.NOT_AGREED in ui.shownErrors
         val pay = view.findViewById<Button>(R.id.checkoutPay)
         pay.isEnabled = !ui.paying
         pay.setText(if (ui.paying) R.string.checkout_paying else R.string.checkout_pay)
-        listOf(R.id.checkoutAgree, R.id.methodCard, R.id.methodWallet, R.id.methodQr)
-            .forEach { view.findViewById<View>(it).isEnabled = !ui.paying }
+        view.findViewById<View>(R.id.checkoutBand).isEnabled = !ui.paying // no leaving while paying, like back
+        val look = METHOD_LOOKS.getValue(ui.form.method)
+        view.findViewById<TextView>(R.id.checkoutPayWithMethod).setText(look.name)
+        view.findViewById<ImageView>(R.id.checkoutPayWithIcon).setImageResource(look.icon)
     }
 
-    private fun onPay(view: View) {
+    private fun onPay() {
         when (viewModel.pay(SystemClock.elapsedRealtime()) { newBookingId() }) {
             PayStart.STARTED -> {
                 Toast.makeText(requireContext(), R.string.checkout_pay_note, Toast.LENGTH_LONG).show()
                 viewLifecycleOwner.lifecycleScope.launch { finishPayment() }
             }
-            PayStart.INVALID -> scrollToConsent(view)
             PayStart.ALREADY, PayStart.CLOSED -> Unit
         }
     }
@@ -213,13 +218,6 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout) {
         }
     }
 
-    /** The only thing Pay can miss is the consent: bring it into view, with its error under it. */
-    private fun scrollToConsent(view: View) {
-        val scroll = view.findViewById<NestedScrollView>(R.id.checkoutScroll)
-        val agree = view.findViewById<View>(R.id.checkoutAgree)
-        scroll.post { scroll.smoothScrollTo(0, (agree.top - SCROLL_MARGIN_PX).coerceAtLeast(0)) }
-    }
-
     private fun bindRow(view: View, id: Int, label: String, value: String) {
         val row = view.findViewById<View>(id)
         row.findViewById<TextView>(R.id.rowLabel).text = label
@@ -227,13 +225,15 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout) {
     }
 
     private fun renderClock(view: View, secondsLeft: Int) {
-        view.findViewById<TextView>(R.id.holdClock).text = String.format(Locale.ROOT, "%02d:%02d", secondsLeft / 60, secondsLeft % 60)
+        val clock = String.format(Locale.ROOT, "%02d:%02d", secondsLeft / 60, secondsLeft % 60)
+        val chip = view.findViewById<TextView>(R.id.holdClock)
+        chip.text = getString(R.string.checkout_hold_chip, clock)
+        chip.contentDescription = getString(R.string.checkout_hold_desc, clock)
         val warn = secondsLeft <= WARN_SECONDS
-        val background = color(if (warn) R.color.md_error_container else R.color.md_primary_container)
-        val content = color(if (warn) R.color.md_on_error_container else R.color.md_on_primary_container)
-        ViewCompat.setBackgroundTintList(view.findViewById(R.id.holdBanner), ColorStateList.valueOf(background))
-        listOf(R.id.holdTitle, R.id.holdBody, R.id.holdClock).forEach { view.findViewById<TextView>(it).setTextColor(content) }
-        view.findViewById<ImageView>(R.id.holdIcon).imageTintList = ColorStateList.valueOf(content)
+        val content = color(if (warn) R.color.md_error else R.color.md_tertiary)
+        ViewCompat.setBackgroundTintList(chip, ColorStateList.valueOf(color(if (warn) R.color.checkout_timer_warn_bg else R.color.checkout_timer_bg)))
+        chip.setTextColor(content)
+        TextViewCompat.setCompoundDrawableTintList(chip, ColorStateList.valueOf(content)) // not setTint: ic_timer is shared
     }
 
     private fun showExpired() {
@@ -266,13 +266,19 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout) {
 
     private fun color(res: Int) = ContextCompat.getColor(requireContext(), res)
 
+    /** How the Pay-with row shows a method. */
+    private class MethodLook(@StringRes val name: Int, @DrawableRes val icon: Int)
+
     companion object {
         private const val ARG_ROUTE = "route"
         private const val TICK_MS = 250L
         private const val WARN_SECONDS = 60
         private const val PAY_LATENCY_MS = 1_300L // simulated payment round trip (prototype)
-        private const val SCROLL_MARGIN_PX = 48
-        private val METHOD_IDS = mapOf(PayMethod.CARD to R.id.methodCard, PayMethod.WALLET to R.id.methodWallet, PayMethod.QR to R.id.methodQr)
+        private val METHOD_LOOKS = mapOf(
+            PayMethod.CARD to MethodLook(R.string.checkout_method_card, R.drawable.ic_card),
+            PayMethod.WALLET to MethodLook(R.string.checkout_method_wallet, R.drawable.ic_wallet),
+            PayMethod.QR to MethodLook(R.string.checkout_method_qr, R.drawable.ic_qr),
+        )
 
         /** Prototype booking id: "B" + the time in base 36. */
         private fun newBookingId(): String = "B" + System.currentTimeMillis().toString(36).uppercase(Locale.ROOT)

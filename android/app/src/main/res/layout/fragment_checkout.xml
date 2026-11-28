@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hold + checkout (prototype "checkout"): top bar, hold banner with the countdown, order summary with the price
-     breakdown, verified account, payment method (sandbox), consent (no name or email, T2.18.8); bottom bar with total + Pay. -->
+<!-- Hold + checkout (M2.28 variant F, prototype docs/mockups/m2.28-checkout.html): top bar with the hold-timer chip;
+     one boxed ticket (fixed-height green band, one line per seat, tear line, stub with subtotal and fee); an unboxed
+     "Pay with" row; the implicit consent line; sticky bottom bar with the one emphasized total next to Pay. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/checkoutRoot"
@@ -15,7 +16,7 @@
         android:minHeight="56dp"
         android:orientation="horizontal"
         android:paddingStart="4dp"
-        android:paddingEnd="16dp">
+        android:paddingEnd="12dp">
 
         <ImageButton
             android:id="@+id/checkoutBack"
@@ -25,31 +26,31 @@
             android:contentDescription="@string/back"
             android:src="@drawable/ic_arrow_back" />
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/checkoutTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="4dp"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:text="@string/checkout_title"
+            android:textColor="@color/md_on_surface"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/checkoutTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/checkout_title"
-                android:textColor="@color/md_on_surface"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/checkoutBarEvent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/md_on_surface_variant"
-                android:textSize="12sp" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/holdClock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_checkout_timer"
+            android:drawablePadding="6dp"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center_vertical"
+            android:minHeight="32dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="12dp"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:drawableStartCompat="@drawable/ic_timer" />
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -63,182 +64,168 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="16dp"
+            android:paddingStart="@dimen/checkout_side_padding"
             android:paddingTop="8dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="24dp">
+            android:paddingEnd="@dimen/checkout_side_padding"
+            android:paddingBottom="16dp">
 
+            <!-- The ticket: the only boxed element. -->
             <LinearLayout
-                android:id="@+id/holdBanner"
+                android:id="@+id/checkoutTicket"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_status_line"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingTop="12dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="12dp">
+                android:background="@drawable/bg_checkout_ticket"
+                android:orientation="vertical">
 
-                <ImageView
-                    android:id="@+id/holdIcon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_timer" />
-
+                <!-- Fixed height for every event: three one-line slots; tap → event detail with the full name. -->
                 <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:id="@+id/checkoutBand"
+                    android:layout_width="match_parent"
+                    android:layout_height="104dp"
+                    android:background="@drawable/bg_checkout_band"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp">
 
                     <TextView
-                        android:id="@+id/holdTitle"
-                        android:layout_width="wrap_content"
+                        android:id="@+id/checkoutDate"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/hold_banner_title"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:ellipsize="end"
+                        android:importantForAccessibility="no"
+                        android:maxLines="1"
+                        android:textColor="@color/md_on_primary_container"
+                        android:textSize="12sp" />
 
                     <TextView
-                        android:id="@+id/holdBody"
-                        android:layout_width="wrap_content"
+                        android:id="@+id/checkoutEvent"
+                        android:layout_width="match_parent"
+                        android:layout_height="30dp"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:gravity="center_vertical"
+                        android:importantForAccessibility="no"
+                        android:maxLines="1"
+                        android:textColor="@android:color/white"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        app:autoSizeMaxTextSize="22sp"
+                        app:autoSizeMinTextSize="16sp"
+                        app:autoSizeStepGranularity="1sp"
+                        app:autoSizeTextType="uniform" />
+
+                    <TextView
+                        android:id="@+id/checkoutVenue"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="@string/hold_banner_body"
-                        android:textSize="12sp" />
+                        android:ellipsize="end"
+                        android:importantForAccessibility="no"
+                        android:maxLines="1"
+                        android:textColor="@color/checkout_band_venue"
+                        android:textSize="13sp" />
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/holdClock"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:fontFeatureSettings="tnum"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_glass_card"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:id="@+id/checkoutEvent"
-                    style="@style/DetailItemTitle" />
-
-                <TextView
-                    android:id="@+id/checkoutEventMeta"
-                    style="@style/DetailItemBody" />
-
-                <View
+                <!-- One line per seat (item_checkout_seat), filled by CheckoutFragment. -->
+                <LinearLayout
+                    android:id="@+id/checkoutSeatList"
                     android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="12dp"
-                    android:background="@color/detail_glass_stroke" />
+                    android:layout_height="wrap_content"
+                    android:divider="@drawable/divider_checkout_seat"
+                    android:orientation="vertical"
+                    android:paddingStart="18dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="18dp"
+                    android:paddingBottom="2dp"
+                    android:showDividers="middle" />
+
+                <!-- Tear line: dashes + two screen-coloured notches clipped by the ticket. -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="24dp">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="4dp"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginStart="18dp"
+                        android:layout_marginEnd="18dp"
+                        android:background="@drawable/bg_pass_perforation"
+                        android:layerType="software" />
+
+                    <View
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="start|center_vertical"
+                        android:layout_marginStart="-10dp"
+                        android:background="@drawable/bg_pass_notch" />
+
+                    <View
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="end|center_vertical"
+                        android:layout_marginEnd="-10dp"
+                        android:background="@drawable/bg_pass_notch" />
+                </FrameLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:paddingBottom="14dp">
 
-                    <TextView
-                        android:id="@+id/checkoutSeats"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:lineSpacingExtra="2dp"
-                        android:textColor="@color/md_on_surface_variant"
-                        android:textSize="14sp" />
+                    <include
+                        android:id="@+id/rowSubtotal"
+                        layout="@layout/item_checkout_row" />
 
-                    <TextView
-                        android:id="@+id/checkoutCount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:textColor="@color/md_on_surface"
-                        android:textSize="14sp" />
-                </LinearLayout>
-
-                <include
-                    android:id="@+id/rowSubtotal"
-                    layout="@layout/item_checkout_row" />
-
-                <include
-                    android:id="@+id/rowFee"
-                    layout="@layout/item_checkout_row" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="12dp"
-                    android:background="@color/detail_glass_stroke" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/checkout_total"
-                        android:textColor="@color/md_on_surface"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/checkoutTotal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/md_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                    <include
+                        android:id="@+id/rowFee"
+                        layout="@layout/item_checkout_row" />
                 </LinearLayout>
             </LinearLayout>
-            <!-- Account card: opens the Account screen (M2.27). -->
+
+            <!-- Pay with <method>: opens the method screen (T2.28.2, wired in T2.28.5). -->
             <LinearLayout
-                android:id="@+id/checkoutAccountCard"
+                android:id="@+id/checkoutPayWith"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_glass_card"
-                android:foreground="?attr/selectableItemBackground"
+                android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="16dp">
+                android:minHeight="56dp"
+                android:orientation="horizontal">
 
                 <ImageView
+                    android:id="@+id/checkoutPayWithIcon"
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_verified"
-                    app:tint="@color/md_primary" />
+                    app:tint="@color/md_on_surface_variant" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="14dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
                     <TextView
-                        android:id="@+id/checkoutAccountTitle"
-                        style="@style/DetailItemTitle"
-                        android:text="@string/checkout_account_title" />
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/checkout_pay_with"
+                        android:textColor="@color/md_on_surface_variant"
+                        android:textSize="12sp" />
 
                     <TextView
-                        android:id="@+id/checkoutAccount"
-                        style="@style/DetailItemBody" />
+                        android:id="@+id/checkoutPayWithMethod"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:textColor="@color/md_on_surface"
+                        android:textSize="15sp" />
                 </LinearLayout>
 
                 <ImageView
@@ -251,99 +238,58 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/checkoutPayTitle"
-                style="@style/DetailHeading"
-                android:layout_marginTop="20dp"
-                android:text="@string/checkout_method_title" />
-
-            <RadioGroup
-                android:id="@+id/checkoutMethods"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:orientation="vertical">
-
-                <com.google.android.material.radiobutton.MaterialRadioButton
-                    android:id="@+id/methodCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawableEnd="@drawable/ic_card"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/checkout_method_card" />
-
-                <com.google.android.material.radiobutton.MaterialRadioButton
-                    android:id="@+id/methodWallet"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawableEnd="@drawable/ic_wallet"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/checkout_method_wallet" />
-
-                <com.google.android.material.radiobutton.MaterialRadioButton
-                    android:id="@+id/methodQr"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawableEnd="@drawable/ic_qr"
-                    android:drawablePadding="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/checkout_method_qr" />
-            </RadioGroup>
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/checkoutAgree"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:minHeight="48dp"
-                android:text="@string/checkout_agree" />
-
-            <TextView
-                android:id="@+id/checkoutAgreeError"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:accessibilityLiveRegion="polite"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:text="@string/checkout_error_agree"
-                android:textColor="@color/md_error"
-                android:textSize="12sp"
-                android:visibility="gone" />
+                android:layout_marginTop="8dp"
+                android:lineSpacingMultiplier="1.2"
+                android:text="@string/checkout_terms"
+                android:textColor="@color/md_on_surface_variant"
+                android:textSize="12sp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/md_outline_variant" />
 
     <LinearLayout
         android:id="@+id/checkoutBottom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/md_surface_container_low"
+        android:background="@color/md_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
+        android:paddingStart="@dimen/checkout_side_padding"
         android:paddingTop="12dp"
-        android:paddingEnd="16dp"
+        android:paddingEnd="@dimen/checkout_side_padding"
         android:paddingBottom="12dp">
 
         <LinearLayout
+            android:id="@+id/checkoutTotalBlock"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:focusable="true"
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/checkoutBottomCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:text="@string/checkout_total"
                 android:textColor="@color/md_on_surface_variant"
                 android:textSize="12sp" />
 
             <TextView
-                android:id="@+id/checkoutBottomTotal"
+                android:id="@+id/checkoutTotal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/md_on_surface"
-                android:textSize="18sp"
+                android:fontFeatureSettings="tnum"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textColor="@color/md_primary"
+                android:textSize="24sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -351,7 +297,10 @@
             android:id="@+id/checkoutPay"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/checkout_pay" />
+            android:layout_marginStart="16dp"
+            android:minWidth="120dp"
+            android:minHeight="52dp"
+            android:text="@string/checkout_pay"
+            android:textSize="16sp" />
     </LinearLayout>
 </LinearLayout>

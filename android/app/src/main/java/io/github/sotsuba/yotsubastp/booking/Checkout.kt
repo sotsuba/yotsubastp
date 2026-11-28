@@ -6,18 +6,12 @@ import kotlin.math.roundToInt
 
 enum class PayMethod { CARD, WALLET, QR }
 
-enum class FormError { NOT_AGREED }
-
 /**
- * Checkout form: payment method (sandbox) and consent to the ticket rule (no refunds, the buyer is responsible). No holder name and no email (T2.18.8):
- * tickets are not named and they live in My tickets, nothing is sent.
+ * Checkout form: the payment method (sandbox). No holder name and no email (T2.18.8): tickets are not named and they
+ * live in My tickets, nothing is sent. No consent checkbox (T2.28.3): a line above Pay says that paying accepts the
+ * ticket terms (implicit consent).
  */
-data class CheckoutForm(
-    val method: PayMethod = PayMethod.CARD,
-    val agreed: Boolean = false,
-) {
-    fun errors(): Set<FormError> = if (agreed) emptySet() else setOf(FormError.NOT_AGREED)
-}
+data class CheckoutForm(val method: PayMethod = PayMethod.CARD)
 
 /** Ticket prices + service fee (rate of the subtotal, rounded to the nearest 1,000 VND like the prototype) = total. */
 data class PriceBreakdown(val subtotalVnd: Int, val feeVnd: Int) {

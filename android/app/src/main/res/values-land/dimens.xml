@@ -9,4 +9,5 @@
     <dimen name="queue_mascot_width">60dp</dimen>
     <dimen name="queue_mascot_height">69dp</dimen>
     <dimen name="queue_mascot_out">16dp</dimen>
+    <dimen name="checkout_side_padding">96dp</dimen>
 </resources>

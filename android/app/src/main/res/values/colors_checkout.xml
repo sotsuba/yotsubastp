@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Checkout ticket (M2.28, prototype docs/mockups/m2.28-checkout.html, variant F). -->
+<resources>
+    <color name="checkout_ticket">#EB18201B</color>
+    <color name="checkout_band_end">#FF3D8A55</color> <!-- band: md_primary_container → this lighter green -->
+    <color name="checkout_band_venue">#FFD3F3DA</color>
+    <color name="checkout_seat_divider">#0FFFFFFF</color>
+    <color name="checkout_accessible_tag">#FF9DBBFF</color>
+    <color name="checkout_timer_bg">#1FF2C46B</color>
+    <color name="checkout_timer_warn_bg">#24FFB4AB</color>
+</resources>
