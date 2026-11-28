@@ -1,0 +1,140 @@
+{
+  "venue": {
+    "id": "stadium-40k",
+    "layoutVersion": 1,
+    "layoutFile": "stadium-40k.layout.json",
+    "city": "Hà Nội"
+  },
+  "pricings": {
+    "match": {
+      "categories": [
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0021",
+          "name": "VIP khán đài A",
+          "color": "#C9A227",
+          "priceVnd": 2500000,
+          "note": "Hàng 8–16 giữa khán đài chính"
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0022",
+          "name": "Lower trung tâm",
+          "color": "#1565C0",
+          "priceVnd": 800000
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0023",
+          "name": "Lower góc",
+          "color": "#42A5F5",
+          "priceVnd": 600000
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0024",
+          "name": "Lower sau cầu môn",
+          "color": "#26A69A",
+          "priceVnd": 400000
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0025",
+          "name": "Cổ động viên đội khách",
+          "color": "#E53935",
+          "priceVnd": 400000,
+          "note": "Lối vào riêng qua cổng F"
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0026",
+          "name": "Khu gia đình",
+          "color": "#FB8C00",
+          "priceVnd": 350000,
+          "note": "Không bán đồ uống có cồn"
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0027",
+          "name": "Upper trung tâm",
+          "color": "#5E35B1",
+          "priceVnd": 500000
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0028",
+          "name": "Upper góc",
+          "color": "#9575CD",
+          "priceVnd": 350000
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c0029",
+          "name": "Upper sau cầu môn",
+          "color": "#78909C",
+          "priceVnd": 250000
+        },
+        {
+          "id": "0194d000-0000-7000-8000-0000000c002a",
+          "name": "Upper hàng cao",
+          "color": "#B0BEC5",
+          "priceVnd": 150000,
+          "note": "Hàng 13–17 sau cầu môn"
+        }
+      ],
+      "rules": [
+        {
+          "category": "VIP khán đài A",
+          "sections": ["L01", "L28"],
+          "rows": [8, 16]
+        },
+        {
+          "category": "Lower trung tâm",
+          "sections": ["L01", "L02", "L03", "L12", "L13", "L14", "L15", "L16", "L17", "L26", "L27", "L28"]
+        },
+        {
+          "category": "Lower góc",
+          "sections": ["L04", "L05", "L10", "L11", "L18", "L19", "L24", "L25"]
+        },
+        {
+          "category": "Lower sau cầu môn",
+          "sections": ["L06", "L07", "L08", "L09"]
+        },
+        {
+          "category": "Cổ động viên đội khách",
+          "sections": ["L20", "L21"]
+        },
+        {
+          "category": "Khu gia đình",
+          "sections": ["L22", "L23"]
+        },
+        {
+          "category": "Upper trung tâm",
+          "sections": ["U01", "U02", "U03", "U16", "U17", "U18", "U19", "U20", "U21", "U34", "U35", "U36"]
+        },
+        {
+          "category": "Upper góc",
+          "sections": ["U04", "U05", "U06", "U13", "U14", "U15", "U22", "U23", "U24", "U31", "U32", "U33"]
+        },
+        {
+          "category": "Upper sau cầu môn",
+          "sections": ["U07", "U08", "U09", "U10", "U11", "U12", "U25", "U26", "U27", "U28", "U29", "U30"]
+        },
+        {
+          "category": "Upper hàng cao",
+          "sections": ["U07", "U08", "U09", "U10", "U11", "U12", "U25", "U26", "U27", "U28", "U29", "U30"],
+          "rows": [13, 17]
+        }
+      ],
+      "blocked": ["L14-1-13", "L14-1-14", "L14-1-15", "U01-1-1", "U01-1-2", "U01-1-3", "U01-1-4"]
+    }
+  },
+  "events": [
+    {
+      "id": "0194d000-0000-7000-8000-000000000006",
+      "title": "Chung kết Cúp Quốc gia 2026",
+      "subtitle": "Bóng đá · sân 40.000 chỗ",
+      "description": "Trận chung kết trên sân vận động quy mô lớn: dữ liệu demo cho bản đồ ~40.000 ghế.",
+      "genre": "sport",
+      "colors": ["#1B5E20", "#FFD600"],
+      "status": "ON_SALE",
+      "startDay": 35,
+      "startTime": "19:15",
+      "saleOpenDay": -2,
+      "purchaseLimit": 4,
+      "saleMode": "HIGH_DEMAND",
+      "pricing": "match"
+    }
+  ]
+}

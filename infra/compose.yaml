@@ -54,7 +54,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
-  # One-shot, dev/demo only: idempotent demo dataset (T3.1.4) as the app role.
+  # One-shot, dev/demo only: idempotent demo dataset (T3.1.4, T3.1.5) as the app role.
   seed:
     profiles: [seed]
     build:
@@ -66,8 +66,10 @@ services:
     environment:
       DATABASE_URL: postgres://ticketing_app@postgres:5432/ticketing
       DATABASE_PASSWORD_FILE: /run/secrets/ticketing_app_password
+      SEED_DIR: /seed
       SEED_FIXTURES_DIR: /fixtures
     volumes:
+      - ../backend/services/ticketing/seed:/seed:ro
       - ../contracts/fixtures:/fixtures:ro
     secrets: [ticketing_app_password]
     depends_on:
