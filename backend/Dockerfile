@@ -23,6 +23,8 @@ ARG SERVICE
 # Binary of the package to build; defaults to the service itself (`seed` for the dev seed image).
 ARG BIN=${SERVICE}
 RUN test -n "$SERVICE" || (echo "build arg SERVICE is required" && exit 1)
+# sqlx query macros check against the committed `.sqlx/` data: no database at build time.
+ENV SQLX_OFFLINE=true
 COPY --from=planner /src/recipe.json recipe.json
 # Cached layer: dependencies only.
 RUN cargo chef cook --release --locked --package "$SERVICE" --recipe-path recipe.json
