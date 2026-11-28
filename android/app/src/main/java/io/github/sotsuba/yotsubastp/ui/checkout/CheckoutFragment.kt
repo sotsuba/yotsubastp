@@ -31,6 +31,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.sotsuba.yotsubastp.R
 import io.github.sotsuba.yotsubastp.alerts.AlertKind
 import io.github.sotsuba.yotsubastp.alerts.Alerts
+import io.github.sotsuba.yotsubastp.account.Allowance
 import io.github.sotsuba.yotsubastp.booking.Booking
 import io.github.sotsuba.yotsubastp.booking.FormError
 import io.github.sotsuba.yotsubastp.booking.Hold
@@ -116,9 +117,9 @@ class CheckoutFragment : Fragment(R.layout.fragment_checkout) {
         view.findViewById<TextView>(R.id.checkoutBottomTotal).text = formatVnd(prices.totalVnd)
         view.findViewById<TextView>(R.id.checkoutBottomCount).text =
             resources.getQuantityString(R.plurals.checkout_bottom_count, seats.size, seats.size)
-        val owned = BookingRepository.bookings(requireContext()).filter { it.eventId == route.eventId }.sumOf { it.seatIds.size }
+        val allowance = Allowance.of(route.eventId, data.purchaseLimit, BookingRepository.bookings(requireContext()))
         view.findViewById<TextView>(R.id.checkoutAccount).text =
-            getString(R.string.checkout_account_body, owned + seats.size, data.purchaseLimit)
+            getString(R.string.checkout_account_body, allowance.owned + seats.size, allowance.limit)
         ViewCompat.setAccessibilityHeading(view.findViewById(R.id.checkoutPayTitle), true)
 
         bindForm(view)

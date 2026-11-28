@@ -1,5 +1,6 @@
 package io.github.sotsuba.yotsubastp.ui
 
+import io.github.sotsuba.yotsubastp.account.Allowance
 import io.github.sotsuba.yotsubastp.booking.HoldRules
 import io.github.sotsuba.yotsubastp.booking.LostSeat
 import io.github.sotsuba.yotsubastp.booking.PendingHold
@@ -43,7 +44,7 @@ data class UiState(
     val ownedTickets: Int = 0,
 ) {
     /** How many seats may be selected (and held) now: the event's limit minus tickets already bought. */
-    val seatsAllowed: Int = HoldRules.seatsAllowed(purchaseLimit, ownedTickets)
+    val seatsAllowed: Int = Allowance(purchaseLimit, ownedTickets).remaining
 
     /**
      * [lostIds] with the nearest free seat for each, offered as a choice, never selected for the user. A suggestion
