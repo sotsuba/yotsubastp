@@ -282,4 +282,9 @@
     <plurals name="account_allowance_count_desc">
         <item quantity="other">Đã mua %1$d trên %2$d vé</item>
     </plurals>
+    <string name="account_reset">Đặt lại dữ liệu demo</string>
+    <string name="account_reset_title">Đặt lại dữ liệu demo?</string>
+    <string name="account_reset_body">Vé, chỗ trong phòng chờ và cảnh báo trên máy này sẽ bị xoá, giới hạn vé trở lại như ban đầu. Không thể hoàn tác.</string>
+    <string name="account_reset_confirm">Đặt lại</string>
+    <string name="account_reset_done">Đã đặt lại dữ liệu demo</string>
 </resources>

@@ -11,6 +11,7 @@ class AlertsTest {
         override fun add(key: String) {
             keys += key
         }
+        override fun clear() = keys.clear()
     }
 
     @Test

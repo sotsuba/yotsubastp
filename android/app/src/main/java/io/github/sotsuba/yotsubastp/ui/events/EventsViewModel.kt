@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 data class EventsState(val query: String, val categoryId: String, val rows: List<HubRow>)
 
 /** Events screen: search text and category (kept in SavedStateHandle) → upcoming passes + matching event cards. */
-class EventsViewModel(private val saved: SavedStateHandle, private val data: HubData) : ViewModel() {
+class EventsViewModel(private val saved: SavedStateHandle, private var data: HubData) : ViewModel() {
     private val _state = MutableStateFlow(build(saved[KEY_QUERY] ?: "", saved[KEY_CATEGORY] ?: EventSearch.ALL))
     val state: StateFlow<EventsState> = _state
 
@@ -18,6 +18,12 @@ class EventsViewModel(private val saved: SavedStateHandle, private val data: Hub
         if (query == _state.value.query) return
         saved[KEY_QUERY] = query
         _state.value = build(query, _state.value.categoryId)
+    }
+
+    /** New bookings or a demo reset since [data] was read: rebuild the rows with the same search and category. */
+    fun refresh(data: HubData) {
+        this.data = data
+        _state.value = build(_state.value.query, _state.value.categoryId)
     }
 
     fun setCategory(categoryId: String) {
