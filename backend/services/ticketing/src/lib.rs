@@ -3,6 +3,11 @@
 use axum::{Json, Router, routing::get};
 use serde::Serialize;
 
+pub mod seed;
+
+/// Schema migrations (`migrations/`), embedded in the binary.
+pub static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!();
+
 #[derive(Serialize)]
 struct Health {
     status: &'static str,

@@ -1,6 +1,7 @@
 # Local dev/demo stack (ADR 010): start only the profiles a task needs, e.g.
-#   cp .env.example .env   # then set the passwords
-#   docker compose --profile stores --profile ticketing up --build
+#   cp .env.example .env   # optional settings; passwords are files, see .env.example
+#   docker compose --profile stores --profile ticketing up --build   # postgres, migrate, ticketing
+#   docker compose --profile stores --profile seed up --build        # postgres, migrate, seed (dev data)
 # Ports bind to 127.0.0.1 only: nothing here is exposed beyond the host (threat model B1, B8).
 
 name: yotsubastp
@@ -12,10 +13,12 @@ services:
     environment:
       POSTGRES_DB: ticketing
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}
+      # Passwords are secret files, not env values (not in `docker inspect`, not inherited).
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
       # Roles created by postgres/roles.sh (migrator and app, threat model B8).
-      TICKETING_OWNER_PASSWORD: ${TICKETING_OWNER_PASSWORD:?set TICKETING_OWNER_PASSWORD in infra/.env}
-      TICKETING_APP_PASSWORD: ${TICKETING_APP_PASSWORD:?set TICKETING_APP_PASSWORD in infra/.env}
+      TICKETING_OWNER_PASSWORD_FILE: /run/secrets/ticketing_owner_password
+      TICKETING_APP_PASSWORD_FILE: /run/secrets/ticketing_app_password
+    secrets: [postgres_password, ticketing_owner_password, ticketing_app_password]
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -28,6 +31,52 @@ services:
       timeout: 3s
       retries: 10
       start_period: 10s
+
+  # One-shot: applies migrations as the migrator role, then exits (the service never runs DDL).
+  migrate:
+    profiles: [ticketing, seed]
+    build:
+      context: ../backend
+      args:
+        SERVICE: ticketing
+    image: yotsubastp/ticketing:dev
+    command: ["migrate"]
+    environment:
+      DATABASE_URL: postgres://ticketing_owner@postgres:5432/ticketing
+      DATABASE_PASSWORD_FILE: /run/secrets/ticketing_owner_password
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+    secrets: [ticketing_owner_password]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # One-shot, dev/demo only: idempotent demo dataset (T3.1.4) as the app role.
+  seed:
+    profiles: [seed]
+    build:
+      context: ../backend
+      args:
+        SERVICE: ticketing
+        BIN: seed
+    image: yotsubastp/ticketing-seed:dev
+    environment:
+      DATABASE_URL: postgres://ticketing_app@postgres:5432/ticketing
+      DATABASE_PASSWORD_FILE: /run/secrets/ticketing_app_password
+      SEED_FIXTURES_DIR: /fixtures
+    volumes:
+      - ../contracts/fixtures:/fixtures:ro
+    secrets: [ticketing_app_password]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   ticketing:
     profiles: [ticketing]
@@ -54,3 +103,13 @@ services:
 
 volumes:
   pgdata:
+
+# Files under infra/secrets/ (gitignored), mounted read-only at /run/secrets; Compose stops if one is missing.
+# Create them once (see .env.example). They must be readable by the container users (postgres, nonroot).
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password
+  ticketing_owner_password:
+    file: ./secrets/ticketing_owner_password
+  ticketing_app_password:
+    file: ./secrets/ticketing_app_password

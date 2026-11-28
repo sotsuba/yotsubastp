@@ -1,6 +1,6 @@
 //! Migration V1 on a fresh database per test (`#[sqlx::test]`). Needs `DATABASE_URL` of a role that may
 //! create databases and the roles from infra/postgres/roles.sh; locally, with the Compose `stores` profile up:
-//!   DATABASE_URL=postgres://postgres:$POSTGRES_PASSWORD@127.0.0.1:5432/ticketing cargo test
+//!   DATABASE_URL=postgres://postgres:$(cat ../infra/secrets/postgres_password)@127.0.0.1:5432/ticketing cargo test
 //! Each test acts as `ticketing_app`.
 
 use serde_json::{Value, json};
