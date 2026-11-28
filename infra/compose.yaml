@@ -13,11 +13,15 @@ services:
       POSTGRES_DB: ticketing
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}
+      # Roles created by postgres/roles.sh (migrator and app, threat model B8).
+      TICKETING_OWNER_PASSWORD: ${TICKETING_OWNER_PASSWORD:?set TICKETING_OWNER_PASSWORD in infra/.env}
+      TICKETING_APP_PASSWORD: ${TICKETING_APP_PASSWORD:?set TICKETING_APP_PASSWORD in infra/.env}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       # PostgreSQL 18+ images keep data under /var/lib/postgresql/<major>/docker.
       - pgdata:/var/lib/postgresql
+      - ./postgres/roles.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d ticketing"]
       interval: 5s
