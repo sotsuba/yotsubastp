@@ -33,6 +33,27 @@ pub async fn app_pool(pool: &PgPool) -> PgPool {
         .unwrap()
 }
 
+/// [`app_pool`] with the Sky Arena seed (4 visible events, 1 DRAFT).
+pub async fn seeded(pool: &PgPool) -> PgPool {
+    seeded_venue(pool, "sky-arena").await
+}
+
+/// [`app_pool`] with the seed dataset of one venue.
+pub async fn seeded_venue(pool: &PgPool, venue: &str) -> PgPool {
+    let app = app_pool(pool).await;
+    let mut seeds = ticketing::seed::load(
+        &repo("backend/services/ticketing/seed"),
+        &repo("contracts/fixtures"),
+    )
+    .unwrap();
+    seeds.retain(|s| s.dataset.venue.id == venue);
+    assert_eq!(seeds.len(), 1, "no seed dataset for {venue}");
+    let mut conn = app.acquire().await.unwrap();
+    ticketing::seed::run(&mut conn, &seeds).await.unwrap();
+    drop(conn);
+    app
+}
+
 /// Validator for one schema of the contract (`#/components/schemas/{name}`), formats checked.
 pub fn contract(name: &str) -> jsonschema::Validator {
     let text = std::fs::read_to_string(repo("contracts/openapi.yaml")).unwrap();

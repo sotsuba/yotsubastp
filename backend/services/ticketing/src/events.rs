@@ -7,8 +7,7 @@ use axum::response::IntoResponse;
 use platform::http::ApiError;
 use serde::Deserialize;
 use sqlx::PgPool;
-use ticketing_catalog::events::{self, Cursor, EVENT_PREFIX};
-use uuid::Uuid;
+use ticketing_catalog::events::{self, Cursor};
 
 /// Catalog data changes rarely and is not inventory: a short shared cache is fine.
 const CACHE_SHORT: &str = "public, max-age=5";
@@ -58,13 +57,8 @@ pub async fn get(
     State(pool): State<PgPool>,
     Path(event_id): Path<String>,
 ) -> Result<impl IntoResponse, ApiError> {
-    let id = platform::id::parse_typeid(EVENT_PREFIX, &event_id).ok_or_else(|| {
-        ApiError::invalid_field(
-            "eventId",
-            "must be an event id (evt_ + 26 base32 characters)",
-        )
-    })?;
-    let event = events::get(&pool, Uuid::from_u128(id))
+    let id = crate::params::event_id(&event_id)?;
+    let event = events::get(&pool, id)
         .await?
         .ok_or_else(ApiError::not_found)?;
     Ok(([(header::CACHE_CONTROL, CACHE_SHORT)], Json(event)))

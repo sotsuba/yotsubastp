@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT array_agg(id ORDER BY ord) AS \"ids!\" FROM seat WHERE venue_id = $1 AND layout_version = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ids!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "8c06354750bd1ea06f3df6e2ee8201fc6c046b1d491714996a4837e2013c5f6c"
+}
