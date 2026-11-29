@@ -111,11 +111,13 @@ pub(crate) async fn exchange(
         }
     };
     // Exclusive account lock: same order as sign-out-all, so a new session cannot slip past it.
-    let status: String = sqlx::query_scalar("SELECT status FROM account WHERE id=$1 FOR UPDATE")
+    // A pending deletion may sign in during its 14-day grace to restore the account (ADR 051); the
+    // session cannot write (writes need ACTIVE) until POST /me/restore.
+    let usable: bool = sqlx::query_scalar("SELECT COALESCE(status='ACTIVE' OR (status='DELETION_PENDING' AND deletion_requested_at>clock_timestamp()-interval '14 days'),false) FROM account WHERE id=$1 FOR UPDATE")
         .bind(account)
         .fetch_one(&mut *tx)
         .await?;
-    if status != "ACTIVE" {
+    if !usable {
         return Err(ApiError::new(ErrorCode::AccountInactive));
     }
     if mapped.is_some() && owner.is_none() {

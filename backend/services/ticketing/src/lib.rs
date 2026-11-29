@@ -12,6 +12,8 @@ mod allowlist;
 pub mod auth;
 mod availability;
 pub mod booking;
+mod deletion;
+mod devices;
 mod events;
 pub mod expiry;
 pub mod firebase;

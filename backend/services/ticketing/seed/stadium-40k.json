@@ -131,6 +131,7 @@
       "status": "ON_SALE",
       "startDay": 35,
       "startTime": "19:15",
+      "durationMinutes": 180,
       "saleOpenDay": -2,
       "purchaseLimit": 4,
       "saleMode": "HIGH_DEMAND",

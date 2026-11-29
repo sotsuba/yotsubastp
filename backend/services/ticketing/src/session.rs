@@ -194,7 +194,19 @@ pub(crate) fn routes(pool: PgPool, auth: SessionAuth) -> Router<(PgPool, Session
     let mut router = Router::new()
         .route("/api/v1/auth/refresh", post(refresh))
         .route("/api/v1/auth/signout", post(signout))
-        .route("/api/v1/me", axum::routing::get(crate::me::get));
+        .route(
+            "/api/v1/me",
+            axum::routing::get(crate::me::get).delete(crate::deletion::request),
+        )
+        .route("/api/v1/me/restore", post(crate::deletion::restore))
+        .route(
+            "/api/v1/me/sessions",
+            axum::routing::get(crate::devices::list),
+        )
+        .route(
+            "/api/v1/me/sessions/{session_id}",
+            axum::routing::delete(crate::devices::revoke),
+        );
     if auth.firebase().is_some() {
         router = router.route("/api/v1/auth/session", post(crate::identity::exchange));
     }

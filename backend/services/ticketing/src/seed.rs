@@ -82,6 +82,8 @@ pub struct Event {
     /// Show starts this many days after the first seed run, at `start_time` (`HH:MM`) venue time.
     pub start_day: i32,
     pub start_time: String,
+    /// The show ends this long after it starts; account deletion is blocked until then (ADR 051).
+    pub duration_minutes: i32,
     /// Sale opens this many days from the first run (negative: already open).
     pub sale_open_day: i32,
     pub purchase_limit: i16,
@@ -228,15 +230,16 @@ async fn insert_layout(tx: &mut PgConnection, venue: &Venue, layout: &Value) -> 
     Ok(inserted)
 }
 
-/// Inserts, prices and opens `e`; returns false (and changes nothing) if it already exists.
-async fn insert_event(
-    tx: &mut PgConnection,
-    venue: &Venue,
-    e: &Event,
-    pricing: Option<&Pricing>,
-) -> Result<bool, Error> {
-    let inserted = sqlx::query(
-        "INSERT INTO event (id, venue_id, layout_version, title, subtitle, description, genre, colors, status,
+const INSERT_EVENT: &str = "INSERT INTO event (id, venue_id, layout_version, title, subtitle, description, genre, colors, status,
+                            starts_at, ends_at, doors_open_at, sale_opens_at, sale_closes_at, purchase_limit, sale_mode)
+         SELECT $1::uuid, v.id, $3, $4, $5, $6, $7, $8, 'DRAFT', s.at, s.at + make_interval(mins => $15),
+                s.at - $12::interval, now() + make_interval(days => $11), s.at - $12::interval, $13, $14
+         FROM venue v
+         CROSS JOIN LATERAL (SELECT (date_trunc('day', now() AT TIME ZONE v.timezone)
+                                     + make_interval(days => $9) + $10::time) AT TIME ZONE v.timezone AS at) s
+         WHERE v.id = $2
+         ON CONFLICT (id) DO NOTHING";
+const INSERT_EVENT_LEGACY: &str = "INSERT INTO event (id, venue_id, layout_version, title, subtitle, description, genre, colors, status,
                             starts_at, doors_open_at, sale_opens_at, sale_closes_at, purchase_limit, sale_mode)
          SELECT $1::uuid, v.id, $3, $4, $5, $6, $7, $8, 'DRAFT', s.at, s.at - $12::interval,
                 now() + make_interval(days => $11), s.at - $12::interval, $13, $14
@@ -244,25 +247,45 @@ async fn insert_event(
          CROSS JOIN LATERAL (SELECT (date_trunc('day', now() AT TIME ZONE v.timezone)
                                      + make_interval(days => $9) + $10::time) AT TIME ZONE v.timezone AS at) s
          WHERE v.id = $2
-         ON CONFLICT (id) DO NOTHING",
+         ON CONFLICT (id) DO NOTHING";
+
+/// Inserts, prices and opens `e`; returns false (and changes nothing) if it already exists.
+async fn insert_event(
+    tx: &mut PgConnection,
+    venue: &Venue,
+    e: &Event,
+    pricing: Option<&Pricing>,
+) -> Result<bool, Error> {
+    // Before migration 0010 there is no `ends_at`; the P03 upgrade test seeds that older schema.
+    let has_end: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'event' AND column_name = 'ends_at')",
     )
-    .bind(&e.id)
-    .bind(&venue.id)
-    .bind(venue.layout_version)
-    .bind(&e.title)
-    .bind(&e.subtitle)
-    .bind(&e.description)
-    .bind(&e.genre)
-    .bind(&e.colors)
-    .bind(e.start_day)
-    .bind(&e.start_time)
-    .bind(e.sale_open_day)
-    .bind(DOORS_BEFORE_START)
-    .bind(e.purchase_limit)
-    .bind(&e.sale_mode)
-    .execute(&mut *tx)
-    .await?
-    .rows_affected();
+    .fetch_one(&mut *tx)
+    .await?;
+    let sql = if has_end {
+        INSERT_EVENT
+    } else {
+        INSERT_EVENT_LEGACY
+    };
+    let mut insert = sqlx::query(sql)
+        .bind(&e.id)
+        .bind(&venue.id)
+        .bind(venue.layout_version)
+        .bind(&e.title)
+        .bind(&e.subtitle)
+        .bind(&e.description)
+        .bind(&e.genre)
+        .bind(&e.colors)
+        .bind(e.start_day)
+        .bind(&e.start_time)
+        .bind(e.sale_open_day)
+        .bind(DOORS_BEFORE_START)
+        .bind(e.purchase_limit)
+        .bind(&e.sale_mode);
+    if has_end {
+        insert = insert.bind(e.duration_minutes);
+    }
+    let inserted = insert.execute(&mut *tx).await?.rows_affected();
     if inserted == 0 {
         return Ok(false);
     }

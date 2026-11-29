@@ -221,6 +221,94 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '500': { $ref: '#/components/responses/Internal' }
+    delete:
+      operationId: requestAccountDeletion
+      tags: [sessions]
+      summary: Request deletion of the caller's account
+      description: >-
+        ADR 051. Needs a session created in the last 10 minutes (otherwise 403
+        `RECENT_SIGN_IN_REQUIRED`: sign in again). Refused with 409 `DELETION_BLOCKED` while the
+        account owns SOLD seats for events that have not ended; `details.blockedUntil` is when the
+        last of them ends. Otherwise, in one transaction, open holds are released, every session
+        (including this one) is revoked and the account becomes DELETION_PENDING. Signing in within
+        14 days offers `POST /me/restore`; after that identities and the phone are erased.
+      security: [{ localSession: [] }]
+      responses:
+        '202':
+          description: Deletion scheduled.
+          headers:
+            Cache-Control:
+              schema: { const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeletionRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/SessionForbidden' }
+        '409':
+          description: DELETION_BLOCKED, or QUOTA_BUSY (transient; retry).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { code: DELETION_BLOCKED, message: Account has tickets for upcoming events., requestId: req_session_1, details: { blockedUntil: '2026-12-20T14:00:00Z' } }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Internal' }
+  /me/restore:
+    post:
+      operationId: restoreAccount
+      tags: [sessions]
+      summary: Cancel a pending deletion
+      description: >-
+        For a session obtained by signing in during the 14-day grace. No-op (204) on an ACTIVE
+        account; 403 `ACCOUNT_INACTIVE` after the grace. Holds released by the request stay released.
+      security: [{ localSession: [] }]
+      responses:
+        '204': { description: The account is ACTIVE. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/SessionForbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Internal' }
+  /me/sessions:
+    get:
+      operationId: listMySessions
+      tags: [sessions]
+      summary: List the account's signed-in devices
+      description: Live sessions only, most recently used first; `current` marks the caller's own. No credentials are returned.
+      security: [{ localSession: [] }]
+      responses:
+        '200':
+          description: Live sessions.
+          headers:
+            Cache-Control:
+              schema: { const: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Device' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Internal' }
+  /me/sessions/{sessionId}:
+    delete:
+      operationId: revokeMySession
+      tags: [sessions]
+      summary: Sign one device out
+      description: Idempotent for the caller's own sessions (including the current one). A session of another account is 404.
+      security: [{ localSession: [] }]
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string, pattern: '^ses_[0-7][0-9a-hjkmnp-tv-z]{25}$' }
+      responses:
+        '204': { description: The session is revoked. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Internal' }
   /events:
     get:
       operationId: listEvents
@@ -778,6 +866,24 @@ components:
         deletionRequestedAt: { type: [string, 'null'], format: date-time }
       examples:
         - { id: acc_01jdx8w3k2e5r9t0b6n4c7m1qa, status: ACTIVE, phoneVerified: true, phoneMasked: '+••••••••678', methods: [{ kind: phone }], deletionRequestedAt: null }
+    DeletionRequest:
+      type: object
+      additionalProperties: false
+      required: [status, deletionRequestedAt, eraseAfter]
+      properties:
+        status: { const: DELETION_PENDING }
+        deletionRequestedAt: { type: string, format: date-time }
+        eraseAfter: { type: string, format: date-time }
+    Device:
+      type: object
+      additionalProperties: false
+      required: [id, deviceLabel, createdAt, lastUsedAt, current]
+      properties:
+        id: { type: string, pattern: '^ses_[0-7][0-9a-hjkmnp-tv-z]{25}$' }
+        deviceLabel: { type: string, minLength: 1, maxLength: 64 }
+        createdAt: { type: string, format: date-time }
+        lastUsedAt: { type: string, format: date-time }
+        current: { type: boolean }
     SessionTokens:
       type: object
       additionalProperties: false
@@ -833,7 +939,7 @@ components:
             Stable machine-readable code. Clients branch on `code`, never on `message`.
             `UNAUTHENTICATED` (401); phase 03: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405),
             `PAYLOAD_TOO_LARGE` (413), `RATE_LIMITED` (429), `INTERNAL` (500), `TIMEOUT` (503). Sessions add
-            `ACCOUNT_NOT_ALLOWED`, `ACCOUNT_INACTIVE` (403), `IDENTITY_CONFLICT` (409) and `UNAVAILABLE` (503). Later
+            `ACCOUNT_NOT_ALLOWED`, `ACCOUNT_INACTIVE`, `RECENT_SIGN_IN_REQUIRED` (403), `IDENTITY_CONFLICT`, `DELETION_BLOCKED` (409) and `UNAVAILABLE` (503). Later
             phases add codes; booking codes and details are specified in the Booking response components above.
             Clients treat an unknown code like its HTTP status.
           type: string

@@ -139,9 +139,9 @@ async fn small_event(conn: &mut Conn) -> String {
     });
     insert_layout(conn, &spec).await;
     let event: String = sqlx::query_scalar(
-        "INSERT INTO event (venue_id, layout_version, title, starts_at, sale_opens_at, sale_closes_at,
+        "INSERT INTO event (venue_id, layout_version, title, starts_at, ends_at, sale_opens_at, sale_closes_at,
                             purchase_limit)
-         VALUES ('t', 1, 'Test', now() + interval '30 days', now(), now() + interval '29 days', 4)
+         VALUES ('t', 1, 'Test', now() + interval '30 days', now() + interval '30 days 3 hours', now(), now() + interval '29 days', 4)
          RETURNING id::text",
     )
     .fetch_one(&mut **conn)
