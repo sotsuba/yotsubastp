@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "38287675203",
+    "project_id": "yotsubastp",
+    "storage_bucket": "yotsubastp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:38287675203:android:d7630ba479df0b108029f6",
+        "android_client_info": {
+          "package_name": "io.github.sotsuba.yotsubastp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTDUDk9epJVTSReH_SWAedV0URbfgFYiM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
