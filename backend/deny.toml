@@ -24,6 +24,8 @@ allow = [
 ]
 confidence-threshold = 0.9
 unused-allowed-license = "allow"
+# Mozilla CA root data used by reqwest's rustls verifier to reach Google's public JWKS (T4.1b.1a).
+exceptions = [{ crate = "webpki-root-certs", allow = ["CDLA-Permissive-2.0"] }]
 
 [licenses.private]
 # Workspace crates are `publish = false` and carry no license field.

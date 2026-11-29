@@ -11,6 +11,7 @@ pub mod auth;
 mod availability;
 pub mod booking;
 mod events;
+pub mod firebase;
 mod layouts;
 mod params;
 mod pricing;
