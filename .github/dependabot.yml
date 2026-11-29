@@ -1,0 +1,82 @@
+# Dependency updates (T3.6.3, ADR 050): GitHub's own Dependabot, no third-party app (ADR 043).
+# Weekly; minor/patch grouped per component, majors one PR each.
+# Not covered, bump by hand: Rust version (backend/rust-toolchain.toml + Dockerfile ARG RUST_VERSION),
+# cargo-chef/cargo-auditable (Dockerfile), sqlx-cli and the postgres service image (backend.yml; keep it equal to infra/compose.yaml).
+version: 2
+
+updates:
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Ho_Chi_Minh
+    cooldown:
+      default-days: 3 # a hijacked release is usually caught within days
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build(android)
+    groups:
+      android:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Ho_Chi_Minh
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build(backend)
+    groups:
+      backend:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # Base images of backend/Dockerfile (the rust image tag uses RUST_VERSION, so only distroless is tracked).
+  - package-ecosystem: docker
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Ho_Chi_Minh
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: build(backend)
+
+  # PostgreSQL image of infra/compose.yaml.
+  - package-ecosystem: docker-compose
+    directory: /infra
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Ho_Chi_Minh
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: build(backend)
+
+  # Keeps the SHA pins from T3.6.1 and their version comments.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Ho_Chi_Minh
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: ci(ci)
+    groups:
+      actions:
+        patterns: ["*"]
