@@ -12,8 +12,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Top overlay. filterBar (price filter) is the map's top inset and takes the status-bar inset as padding.
-         The legend/reset row floats over the map corners and is not part of the inset, so collapsing the legend never re-fits the map. -->
+    <!-- Top overlay, floating over the map like the Events header: the header pill and the chip row (filterBar) are the
+         map's top inset; filterBar takes the status-bar inset as padding, and its scrim keeps the status bar readable over
+         the map. The legend card and the map controls float over the map corners and are not part of the inset, so
+         opening the legend never re-fits the map. -->
     <LinearLayout
         android:id="@+id/topOverlay"
         android:layout_width="match_parent"
@@ -26,30 +28,48 @@
             tools:ignore="InconsistentLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_filter_bar"
-            android:orientation="vertical"
-            android:paddingBottom="8dp">
+            android:background="@drawable/bg_map_top_scrim"
+            android:orientation="vertical">
 
-            <include
-                layout="@layout/view_map_top_bar"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_search">
 
-            <!-- Price filter as a chip (T2.22.8): the slider opens in a bottom sheet. Clear (all filters) shows while
-                 any filter is on; INVISIBLE keeps the row height. -->
+                <include
+                    layout="@layout/view_map_top_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </FrameLayout>
+
+            <!-- Price (T2.22.8: the slider opens in a bottom sheet) and Legend (opens the legend card below) as filled
+                 chips. Clear (all filters) shows while any filter is on; INVISIBLE keeps the row height. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="12dp">
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/priceChip"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/MapChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:checkedIconVisible="false"
+                    app:closeIconVisible="true" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/legendChip"
+                    style="@style/MapChip"
+                    tools:ignore="InconsistentLayout"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/legend_title"
+                    app:closeIcon="@drawable/ic_expand"
                     app:closeIconVisible="true" />
 
                 <Space
@@ -68,7 +88,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Legend at the start corner, reset button at the end corner (clear of the bottom sheet). -->
+        <!-- Legend card under the chips at the start corner (shown while open), map controls at the end corner. -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
@@ -77,14 +97,16 @@
                 layout="@layout/view_legend"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_margin="8dp" />
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="4dp" />
 
             <include
                 layout="@layout/view_map_controls"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|end"
-                android:layout_margin="8dp" />
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="12dp" />
         </FrameLayout>
     </LinearLayout>
 

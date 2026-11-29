@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Map controls card: zoom in, zoom out, reset. Buttons are 48dp. Zoom steps animate around the center of the visible map. -->
+<!-- Map controls: zoom in, zoom out, reset in one filled pill (bg_map_controls). Buttons are 48dp. Zoom steps animate
+     around the center of the visible map. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/mapControls"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_overlay_card"
-    android:divider="@drawable/bg_controls_divider"
-    android:orientation="vertical"
-    android:showDividers="middle">
+    android:background="@drawable/bg_map_controls"
+    android:orientation="vertical">
 
     <ImageButton
         android:id="@+id/zoomIn"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="?attr/selectableItemBackground"
+        android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/zoom_in"
         android:src="@drawable/ic_zoom_in" />
 
@@ -21,7 +20,7 @@
         android:id="@+id/zoomOut"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="?attr/selectableItemBackground"
+        android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/zoom_out"
         android:src="@drawable/ic_zoom_out" />
 
@@ -29,7 +28,7 @@
         android:id="@+id/resetView"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="?attr/selectableItemBackground"
+        android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/reset_view"
         android:src="@drawable/ic_reset_view" />
 </LinearLayout>

@@ -1,14 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Seat map top bar: event title + date (tap → Events), event info, My tickets. -->
+<!-- Seat map header: back, the event (date badge as on the Events cards, title, time · venue; tap → event detail),
+     My tickets. Portrait puts it in the floating pill (bg_search, like the Events search bar); landscape at the top of
+     the side panel. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:minHeight="56dp"
     android:orientation="horizontal"
-    android:paddingStart="8dp"
+    android:paddingStart="4dp"
     android:paddingEnd="4dp">
+
+    <ImageButton
+        android:id="@+id/mapBack"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/back"
+        android:src="@drawable/ic_arrow_back" />
 
     <LinearLayout
         android:id="@+id/eventTitleBlock"
@@ -16,40 +26,70 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:background="?attr/selectableItemBackground"
+        android:baselineAligned="false"
         android:gravity="center_vertical"
         android:minHeight="48dp"
-        android:orientation="vertical"
-        android:paddingHorizontal="8dp">
+        android:orientation="horizontal"
+        android:paddingStart="2dp"
+        android:paddingEnd="8dp">
 
-        <TextView
-            android:id="@+id/eventTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:drawablePadding="2dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/md_on_surface"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:drawableEndCompat="@drawable/ic_dropdown" />
+        <LinearLayout
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_date_badge"
+            android:gravity="center"
+            android:importantForAccessibility="noHideDescendants"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/eventDate"
-            android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/eventBadgeDay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:textColor="@color/md_on_surface"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/eventBadgeMonth"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:textColor="@color/md_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- One header, measured once per layout: the nested weight costs nothing here. -->
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/md_on_surface_variant"
-            android:textSize="12sp" />
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:importantForAccessibility="noHideDescendants"
+            android:orientation="vertical"
+            tools:ignore="NestedWeights">
+
+            <TextView
+                android:id="@+id/eventTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/md_on_surface"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/eventDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/md_on_surface_variant"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
-
-    <ImageButton
-        android:id="@+id/eventInfo"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/event_info"
-        android:src="@drawable/ic_info" />
 
     <ImageButton
         android:id="@+id/myTickets"

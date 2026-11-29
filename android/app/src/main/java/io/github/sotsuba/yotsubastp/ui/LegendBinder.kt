@@ -5,16 +5,19 @@ import android.view.View
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
+import com.google.android.material.chip.Chip
 import io.github.sotsuba.yotsubastp.R
 import io.github.sotsuba.yotsubastp.model.TicketType
 
 /**
- * Binds the legend card (view_legend.xml): the header collapses/expands it; ticket-type items call [onToggleType]
- * (the ViewModel decides); hidden types render struck through and faded. Status items (selected, booked, locked) are
- * explanation only: the map already shows what is not bookable. Decides nothing itself.
+ * Binds the legend card (view_legend.xml): the card's header collapses/expands it, or, when a [toggle] chip is given
+ * (portrait, chip row over the map), the chip opens and closes the whole card and the header is hidden. Ticket-type
+ * items call [onToggleType] (the ViewModel decides); hidden types render struck through and faded. Status items
+ * (selected, booked, locked) are explanation only: the map already shows what is not bookable. Decides nothing itself.
  */
 class LegendBinder(
-    root: View,
+    private val root: View,
+    private val toggle: Chip?,
     expanded: Boolean,
     private val onToggleType: (TicketType) -> Unit,
 ) {
@@ -33,7 +36,14 @@ class LegendBinder(
         private set
 
     init {
-        header.setOnClickListener { setExpanded(!this.expanded) }
+        if (toggle == null) {
+            header.setOnClickListener { setExpanded(!this.expanded) }
+        } else {
+            header.isVisible = false
+            toggle.closeIconContentDescription = toggle.text
+            toggle.setOnClickListener { setExpanded(!this.expanded) }
+            toggle.setOnCloseIconClickListener { setExpanded(!this.expanded) }
+        }
         for ((type, view) in typeViews) {
             view.contentDescription = view.context.getString(typeDescriptions.getValue(type))
             view.setOnClickListener { onToggleType(type) }
@@ -56,10 +66,17 @@ class LegendBinder(
     private fun setExpanded(value: Boolean) {
         expanded = value
         items.isVisible = value
-        ViewCompat.setStateDescription(
-            header, header.context.getString(if (value) R.string.legend_expanded else R.string.legend_collapsed),
-        )
-        header.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, if (value) R.drawable.ic_collapse else R.drawable.ic_expand, 0)
+        val state = root.context.getString(if (value) R.string.legend_expanded else R.string.legend_collapsed)
+        val arrow = if (value) R.drawable.ic_collapse else R.drawable.ic_expand
+        if (toggle != null) {
+            root.isVisible = value
+            toggle.isChecked = value // a filter chip toggles itself on click: always put it back to the state
+            toggle.setCloseIconResource(arrow)
+            ViewCompat.setStateDescription(toggle, state)
+        } else {
+            ViewCompat.setStateDescription(header, state)
+            header.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, arrow, 0)
+        }
     }
 
     private companion object {

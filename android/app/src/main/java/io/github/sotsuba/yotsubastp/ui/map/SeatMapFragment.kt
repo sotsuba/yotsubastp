@@ -13,6 +13,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.view.doOnAttach
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
@@ -39,6 +40,7 @@ import io.github.sotsuba.yotsubastp.data.BookingRepository
 import io.github.sotsuba.yotsubastp.data.CatalogRepository
 import io.github.sotsuba.yotsubastp.data.EventData
 import io.github.sotsuba.yotsubastp.data.LiveInventory
+import io.github.sotsuba.yotsubastp.format.CatalogDates
 import io.github.sotsuba.yotsubastp.format.EventDateFormat
 import io.github.sotsuba.yotsubastp.model.SeatStatus
 import io.github.sotsuba.yotsubastp.nav.MapBack
@@ -133,8 +135,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         totalBar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updatePeek() }
         view.doOnAttach { it.requestApplyInsets() } // a view re-created on back from another screen needs insets again
 
-        bindTopBar(view)
-        bindBack(sheetBehavior)
+        bindTopBar(view, bindBack(sheetBehavior))
 
         mapView.onSeatTap = { id ->
             val rejection = viewModel.toggle(id)
@@ -213,6 +214,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         }
         val legend = LegendBinder(
             root = view.findViewById(R.id.legend),
+            toggle = view.findViewById(R.id.legendChip), // portrait only
             expanded = legendExpanded ?: resources.getBoolean(R.bool.legend_expanded_default),
             onToggleType = viewModel::toggleType,
         ).also { legend = it }
@@ -415,20 +417,32 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
     }
 
 
-    private fun bindTopBar(view: View) {
+    /**
+     * Header: back, the event (date badge, title, time · venue; tap → event detail, like the checkout's ticket band),
+     * My tickets. The arrow leaves the map even while the sheet is open: only system back collapses the sheet first.
+     */
+    private fun bindTopBar(view: View, sheetBack: OnBackPressedCallback) {
         val event = CatalogRepository.get(requireContext()).event(eventId)
-        view.findViewById<TextView>(R.id.eventTitle).text = event.title
-        view.findViewById<TextView>(R.id.eventDate).text = EventDateFormat.format(event.date, event.time, locale())
-        view.findViewById<View>(R.id.eventTitleBlock).apply {
-            contentDescription = getString(R.string.event_switch_desc, event.title)
-            setOnClickListener { navigation().navigate(Route.Events) }
+        CatalogDates.dayAndMonth(event.date, locale())?.let { (day, month) ->
+            view.findViewById<TextView>(R.id.eventBadgeDay).text = day
+            view.findViewById<TextView>(R.id.eventBadgeMonth).text = month
         }
-        view.findViewById<View>(R.id.eventInfo).setOnClickListener { navigation().navigate(Route.EventDetail(eventId)) }
+        view.findViewById<TextView>(R.id.eventTitle).text = event.title
+        view.findViewById<TextView>(R.id.eventDate).text = getString(R.string.map_header_meta, event.time, event.venueName)
+        view.findViewById<View>(R.id.eventTitleBlock).apply {
+            contentDescription = listOf(event.title, EventDateFormat.format(event.date, event.time, locale()), event.venueName).joinToString(", ")
+            setOnClickListener { navigation().navigate(Route.EventDetail(eventId)) }
+            ViewCompat.replaceAccessibilityAction(this, AccessibilityActionCompat.ACTION_CLICK, getString(R.string.event_info), null)
+        }
+        view.findViewById<View>(R.id.mapBack).setOnClickListener {
+            sheetBack.isEnabled = false
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
         view.findViewById<View>(R.id.myTickets).setOnClickListener { navigation().navigate(Route.Tickets) }
     }
 
     /** Back collapses an expanded sheet first (NavRules.backOnMap); otherwise the callback is off and back leaves the map (to the detail or Events under it). */
-    private fun bindBack(sheetBehavior: BottomSheetBehavior<View>) {
+    private fun bindBack(sheetBehavior: BottomSheetBehavior<View>): OnBackPressedCallback {
         val callback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
                 sheetBehavior.state = BottomSheetBehavior.STATE_COLLAPSED
@@ -444,6 +458,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         })
         update(sheetBehavior.state)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
+        return callback
     }
 
     private fun toast(text: String) = Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show()
