@@ -10,7 +10,7 @@ use uuid::Uuid;
 pub struct Hold {
     pub reservation_id: String,
     pub event_id: String,
-    pub status: &'static str,
+    pub status: String,
     pub expires_at: String,
     pub total_vnd: i64,
     pub items: Vec<Item>,
@@ -162,7 +162,7 @@ pub async fn reserve(
     Ok(Hold {
         reservation_id: typeid("res", id.as_u128()),
         event_id: typeid("evt", event.as_u128()),
-        status: "HELD",
+        status: "HELD".into(),
         expires_at: expires,
         total_vnd,
         items,
