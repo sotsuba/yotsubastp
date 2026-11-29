@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Total bar fixed under the selection sheet (T2.22.7): visible whether the sheet is collapsed or expanded, and the
-     Hold button never moves. Tear line on top, then "x/limit seats · fees included" over the all-in total. Drawn above
-     the sheet (higher elevation, no shadow) and not clickable, so a drag that starts on it moves the sheet behind it.
-     SeatMapFragment pads it with the navigation-bar inset. -->
+     Hold button never moves. Same as the checkout's bottom bar: hairline on top, "x/limit seats · fees included" over
+     the all-in total in the primary colour, then the button. Drawn above the sheet (higher elevation, no shadow) and
+     not clickable, so a drag that starts on it moves the sheet behind it. SeatMapFragment pads it with the
+     navigation-bar inset. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/totalBar"
@@ -15,37 +16,15 @@
     android:outlineProvider="none"
     tools:ignore="Overdraw">
 
-    <FrameLayout
+    <View
         android:layout_width="match_parent"
-        android:layout_height="14dp"
-        android:importantForAccessibility="noHideDescendants">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="4dp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginHorizontal="18dp"
-            android:background="@drawable/bg_tear_line"
-            android:layerType="software" />
-
-        <View
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_gravity="start|center_vertical"
-            android:background="@drawable/bg_notch"
-            android:translationX="-8dp" />
-
-        <View
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_gravity="end|center_vertical"
-            android:background="@drawable/bg_notch"
-            android:translationX="8dp" />
-    </FrameLayout>
+        android:layout_height="1dp"
+        android:background="@color/md_outline_variant"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="72dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="20dp"
@@ -62,12 +41,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:letterSpacing="0.08"
                 android:maxLines="1"
-                android:textAllCaps="true"
                 android:textColor="@color/md_on_surface_variant"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/totalAmount"
@@ -76,8 +52,8 @@
                 android:ellipsize="end"
                 android:fontFeatureSettings="tnum"
                 android:maxLines="1"
-                android:textColor="@color/md_on_surface"
-                android:textSize="22sp"
+                android:textColor="@color/md_primary"
+                android:textSize="24sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -86,7 +62,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:minHeight="48dp"
-            android:text="@string/hold_seats" />
+            android:minWidth="120dp"
+            android:minHeight="52dp"
+            android:text="@string/hold_seats"
+            android:textSize="16sp" />
     </LinearLayout>
 </LinearLayout>

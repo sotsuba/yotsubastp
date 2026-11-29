@@ -268,6 +268,8 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
             }
             amount.text = if (count > 0) formatVnd(prices.totalVnd) else getString(R.string.total_amount_empty)
             amount.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (count > 0) TOTAL_SP else TOTAL_EMPTY_SP)
+            // The amount in the primary colour, like the checkout's total; the empty prompt stays neutral.
+            amount.setTextColor(requireContext().getColor(if (count > 0) R.color.md_primary else R.color.md_on_surface))
             badge.text = getString(R.string.sheet_count_badge, count, state.seatsAllowed)
             empty.isVisible = count == 0
             breakdown.isVisible = count > 0
@@ -499,7 +501,7 @@ class SeatMapFragment : Fragment(R.layout.fragment_seat_map) {
         private const val ARG_EVENT_ID = "event_id"
         private const val KEY_LEGEND_EXPANDED = "legend_expanded"
         private const val SHEET_MAX_FRACTION = 0.6f
-        private const val TOTAL_SP = 22f
+        private const val TOTAL_SP = 24f
         private const val TOTAL_EMPTY_SP = 18f
         private const val ZOOM_STEP = 1.5f
         private const val CONTROLS_MARGIN_DP = 8f

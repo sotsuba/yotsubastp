@@ -60,6 +60,12 @@
     <color name="map_seat_label">#FFF0F5EF</color>
     <color name="map_seat_label_on_selected">#FF3F2E00</color>
     <color name="map_highlight">#FFFFC107</color>
+    <!-- Stub of a selected ticket in the selection sheet: the ticket type's container colour (standard = the app green,
+         like the checkout band; accessible = the blue of its seats, darkened) and the text on it. -->
+    <color name="ticket_stub_standard">@color/md_primary_container</color>
+    <color name="ticket_on_stub_standard">@color/md_on_primary_container</color>
+    <color name="ticket_stub_accessible">#FF1A3A66</color>
+    <color name="ticket_on_stub_accessible">#FFD6E3FF</color>
     <!-- Tier colors from the prototype (TIER): gate pill on passes. -->
     <color name="tier_floor">#E8501F</color>
     <color name="tier_lower">#4F63F0</color>

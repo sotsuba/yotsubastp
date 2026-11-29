@@ -1,21 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One selected seat as a ticket in the expanded selection sheet (T2.22.7, option A): ticket-type colour edge,
-     Section / Row / Seat, tear line, price and ticket type. Tapping the ticket shows the seat on the map; the button
-     removes it. -->
+<!-- One selected seat as a ticket in the expanded selection sheet, drawn like the mini pass on Events (item_mini_pass):
+     a stub in the ticket type's container colour with the section, notches where it tears off, row and seat with the
+     pass's keys, price and ticket type, remove. Tapping the ticket shows the seat on the map; the button removes it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="60dp"
+    android:layout_height="64dp"
     android:layout_marginHorizontal="16dp"
     android:layout_marginBottom="8dp"
     android:background="@drawable/bg_ticket_card"
     android:orientation="horizontal">
-
-    <View
-        android:id="@+id/ticketEdge"
-        android:layout_width="5dp"
-        android:layout_height="match_parent" />
 
     <LinearLayout
         android:id="@+id/ticketBody"
@@ -25,75 +20,42 @@
         android:background="?attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="13dp"
-        android:paddingEnd="12dp">
+        android:paddingStart="0dp"
+        android:paddingEnd="8dp">
 
+        <!-- Stub: background and text colours per ticket type (TicketCardAdapter). -->
         <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="46dp"
-            android:orientation="vertical">
+            android:id="@+id/ticketStub"
+            android:layout_width="68dp"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="6dp">
 
             <TextView
+                android:id="@+id/ticketSectionKey"
                 style="@style/TicketFieldLabel"
-                android:text="@string/ticket_section" />
+                android:text="@string/pass_section" />
 
             <TextView
                 android:id="@+id/ticketSection"
-                style="@style/TicketFieldValue" />
+                style="@style/TicketFieldValue"
+                android:layout_width="match_parent"
+                android:layout_height="26dp"
+                android:textSize="20sp"
+                app:autoSizeMaxTextSize="20sp"
+                app:autoSizeMinTextSize="14sp"
+                app:autoSizeStepGranularity="1sp"
+                app:autoSizeTextType="uniform" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:minWidth="34dp"
-            android:orientation="vertical">
-
-            <TextView
-                style="@style/TicketFieldLabel"
-                android:text="@string/ticket_row" />
-
-            <TextView
-                android:id="@+id/ticketRow"
-                style="@style/TicketFieldValue" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:minWidth="26dp"
-            android:orientation="vertical">
-
-            <TextView
-                style="@style/TicketFieldLabel"
-                android:text="@string/ticket_seat" />
-
-            <TextView
-                android:id="@+id/ticketSeat"
-                style="@style/TicketFieldValue" />
-        </LinearLayout>
-
-        <!-- A few tickets at most: the double measure of nested weights costs nothing here. -->
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            tools:ignore="NestedWeights" />
-
-        <!-- Tear line with a notch at each end (half hidden by the ticket's rounded outline). -->
+        <!-- Notches where the stub tears off, centred on its edge (half hidden by the ticket's rounded outline). -->
         <FrameLayout
             android:layout_width="12dp"
             android:layout_height="match_parent"
-            android:importantForAccessibility="noHideDescendants">
-
-            <View
-                android:layout_width="1.5dp"
-                android:layout_height="match_parent"
-                android:layout_gravity="center_horizontal"
-                android:background="@drawable/bg_ticket_tear"
-                android:layerType="software" />
+            android:importantForAccessibility="noHideDescendants"
+            android:translationX="-6dp">
 
             <View
                 android:layout_width="12dp"
@@ -113,9 +75,47 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="2dp"
+            android:minWidth="34dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/TicketFieldLabel"
+                android:text="@string/pass_row" />
+
+            <TextView
+                android:id="@+id/ticketRow"
+                style="@style/TicketFieldValue" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:minWidth="30dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/TicketFieldLabel"
+                android:text="@string/pass_seat" />
+
+            <TextView
+                android:id="@+id/ticketSeat"
+                style="@style/TicketFieldValue" />
+        </LinearLayout>
+
+        <!-- A few tickets at most: the double measure of nested weights costs nothing here. -->
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            tools:ignore="NestedWeights" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:gravity="end"
-            android:minWidth="92dp"
             android:orientation="vertical">
 
             <TextView
