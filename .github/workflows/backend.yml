@@ -70,6 +70,16 @@ jobs:
       - name: Format
         run: cargo fmt --all --check
 
+      # Policy in deny.toml: RustSec advisories (vulnerable, unmaintained, yanked), permissive licenses,
+      # crates.io only. A new advisory fails unrelated PRs too: fix it, or ignore it in deny.toml with a reason.
+      # rust-cache keeps ~/.cargo/bin, so the install runs only on a version change.
+      - name: cargo-deny
+        run: |
+          if ! cargo deny --version 2>/dev/null | grep -q ' 0\.22\.2$'; then
+            cargo install cargo-deny --version 0.22.2 --locked
+          fi
+          cargo deny --locked check
+
       # Compile-time checked queries come from the committed `.sqlx/` data, not from a database.
       - name: Clippy (offline queries)
         env:
