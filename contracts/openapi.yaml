@@ -30,7 +30,7 @@ servers:
     description: Local Compose backend (debug builds reach it through `adb reverse`)
 tags:
   - name: reservations
-    description: Owner-only atomic holds and mock confirmation (P04; owner reads/transitions follow T4.2.5)
+    description: Owner-only atomic holds, release and mock confirmation (P04)
   - name: sessions
     description: Local session credentials and public signing keys
   - name: events

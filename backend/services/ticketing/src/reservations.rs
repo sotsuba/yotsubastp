@@ -1,15 +1,16 @@
-//! Buyer create-hold HTTP boundary. Other owner operations follow T4.2.5.
+//! Buyer reservation HTTP boundary: create, owner read/release and mock confirmation.
 use crate::{
     auth::{AccessSession, SessionAuth},
     booking, params, session,
 };
 use axum::{
     Json, Router,
-    extract::{State, rejection::JsonRejection},
+    body::Bytes,
+    extract::{Path, State, rejection::JsonRejection},
     http::{HeaderMap, StatusCode, header},
     middleware,
     response::{IntoResponse, Response},
-    routing::post,
+    routing::{get, post},
 };
 use platform::{error::ErrorCode, http::ApiError, id::parse_typeid};
 use serde::Deserialize;
@@ -37,12 +38,7 @@ async fn create(
             }
         })?
         .0;
-    let mut keys = headers.get_all("Idempotency-Key").iter();
-    let key = keys
-        .next()
-        .and_then(|v| v.to_str().ok())
-        .filter(|_| keys.next().is_none())
-        .ok_or_else(|| ApiError::invalid_field("Idempotency-Key", "exactly one key is required"))?;
+    let key = key(&headers)?;
     let account = Uuid::from_u128(
         parse_typeid("acc", &access.0.sub)
             .ok_or_else(|| ApiError::new(ErrorCode::Unauthenticated))?,
@@ -63,9 +59,71 @@ async fn create(
     )
         .into_response())
 }
+fn key(headers: &HeaderMap) -> Result<&str, ApiError> {
+    let mut keys = headers.get_all("Idempotency-Key").iter();
+    keys.next()
+        .and_then(|v| v.to_str().ok())
+        .filter(|_| keys.next().is_none())
+        .ok_or_else(|| ApiError::invalid_field("Idempotency-Key", "exactly one key is required"))
+}
+fn reservation_id(raw: &str) -> Result<Uuid, ApiError> {
+    parse_typeid("res", raw)
+        .map(Uuid::from_u128)
+        .ok_or_else(|| ApiError::invalid_field("reservationId", "must be a reservation TypeID"))
+}
+async fn budget(pool: &PgPool, access: &AccessSession) -> Result<(), ApiError> {
+    let account = Uuid::from_u128(
+        parse_typeid("acc", &access.0.sub)
+            .ok_or_else(|| ApiError::new(ErrorCode::Unauthenticated))?,
+    );
+    session::limit(pool, &format!("account:{account}"), 30).await
+}
+async fn read(
+    State((pool, _)): State<(PgPool, SessionAuth)>,
+    Path(raw): Path<String>,
+    access: AccessSession,
+) -> Result<Json<ticketing_inventory::hold::Hold>, ApiError> {
+    budget(&pool, &access).await?;
+    Ok(Json(
+        booking::read_owned(&pool, &access, reservation_id(&raw)?).await?,
+    ))
+}
+async fn release(
+    State((pool, _)): State<(PgPool, SessionAuth)>,
+    Path(raw): Path<String>,
+    access: AccessSession,
+) -> Result<Json<ticketing_inventory::hold::Hold>, ApiError> {
+    budget(&pool, &access).await?;
+    Ok(Json(
+        booking::release(&pool, &access, reservation_id(&raw)?).await?,
+    ))
+}
+async fn confirm(
+    State((pool, _)): State<(PgPool, SessionAuth)>,
+    Path(raw): Path<String>,
+    access: AccessSession,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    if !body.is_empty() {
+        return Err(ApiError::invalid_field("body", "must be empty"));
+    }
+    budget(&pool, &access).await?;
+    Ok(Json(
+        booking::confirm(&pool, &access, reservation_id(&raw)?, key(&headers)?).await?,
+    ))
+}
 pub(crate) fn routes(pool: PgPool, auth: SessionAuth) -> Router<(PgPool, SessionAuth)> {
     Router::new()
         .route("/api/v1/reservations", post(create))
+        .route(
+            "/api/v1/reservations/{reservation_id}",
+            get(read).delete(release),
+        )
+        .route(
+            "/api/v1/reservations/{reservation_id}/confirm",
+            post(confirm),
+        )
         .route_layer(middleware::from_fn_with_state(
             (pool, auth),
             session::ip_limit,

@@ -20,6 +20,8 @@ pub enum ErrorCode {
     QuotaBusy,
     IdempotencyConflict,
     RequestInProgress,
+    ReservationState,
+    ReservationExpired,
     MethodNotAllowed,
     PayloadTooLarge,
     RateLimited,
@@ -41,6 +43,8 @@ impl ErrorCode {
             | Self::QuotaBusy
             | Self::IdempotencyConflict
             | Self::RequestInProgress => 409,
+            Self::ReservationState => 409,
+            Self::ReservationExpired => 410,
             Self::MethodNotAllowed => 405,
             Self::PayloadTooLarge => 413,
             Self::RateLimited => 429,
@@ -62,6 +66,8 @@ impl ErrorCode {
             Self::QuotaBusy => "Account quota is busy. Retry this action.",
             Self::IdempotencyConflict => "Key already used for a different action.",
             Self::RequestInProgress => "Retry this action with the same key.",
+            Self::ReservationState => "Reservation state does not allow this action.",
+            Self::ReservationExpired => "Reservation expired.",
             Self::MethodNotAllowed => "Method not allowed.",
             Self::PayloadTooLarge => "Request body too large.",
             Self::RateLimited => "Too many requests.",
