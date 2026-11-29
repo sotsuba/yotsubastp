@@ -43,7 +43,7 @@ pub enum Action {
     Release,
     Confirm,
 }
-fn busy(error: sqlx::Error, code: ErrorCode) -> ApiError {
+pub(crate) fn busy(error: sqlx::Error, code: ErrorCode) -> ApiError {
     if error.as_database_error().and_then(|e| e.code()).as_deref() == Some("55P03") {
         ApiError::new(code)
     } else {
@@ -114,23 +114,53 @@ pub async fn transition(
     if expired {
         return Err(ApiError::new(ErrorCode::ReservationExpired));
     }
-    let confirm = matches!(action, Action::Confirm);
+    let outcome = match action {
+        Action::Confirm => Outcome::Sold,
+        Action::Release => Outcome::Released,
+    };
+    settle(tx, id, event, account, seats.len(), outcome).await?;
+    read(tx, account, id).await
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum Outcome {
+    Sold,
+    Released,
+    Expired,
+}
+/// Shared end of confirm, release and expiry. The caller holds the quota, reservation and seat locks
+/// and has checked that the hold is HELD; `seats` is its item count.
+pub(crate) async fn settle(
+    tx: &mut Transaction<'_, Postgres>,
+    id: Uuid,
+    event: Uuid,
+    account: Uuid,
+    seats: usize,
+    outcome: Outcome,
+) -> Result<(), ApiError> {
+    let sold = matches!(outcome, Outcome::Sold);
     let changed=sqlx::query("UPDATE event_seat SET status=CASE WHEN $2 THEN 'SOLD' ELSE 'AVAILABLE' END,hold_id=CASE WHEN $2 THEN hold_id ELSE NULL END,expires_at=NULL,version=version+1 WHERE hold_id=$1 AND status='HELD'")
-        .bind(id).bind(confirm).execute(&mut **tx).await?;
-    if seats.is_empty() || changed.rows_affected() != seats.len() as u64 {
+        .bind(id).bind(sold).execute(&mut **tx).await?;
+    if seats == 0 || changed.rows_affected() != seats as u64 {
         return Err(ApiError::internal(
             "reservation inventory ownership mismatch",
         ));
     }
+    // `held>=n` makes a second settlement of the same hold fail loudly instead of restoring quota twice.
     let quota=sqlx::query("UPDATE event_account SET held=held-$3,confirmed=confirmed+CASE WHEN $4 THEN $3 ELSE 0 END WHERE event_id=$1 AND account_id=$2 AND held>=$3")
-        .bind(event).bind(account).bind(seats.len() as i16).bind(confirm).execute(&mut **tx).await?;
+        .bind(event).bind(account).bind(seats as i16).bind(sold).execute(&mut **tx).await?;
     if quota.rows_affected() != 1 {
         return Err(ApiError::internal("reservation quota mismatch"));
     }
-    sqlx::query("UPDATE reservation SET status=$2 WHERE id=$1")
+    let status = match outcome {
+        Outcome::Sold => "CONFIRMED",
+        Outcome::Released => "RELEASED",
+        Outcome::Expired => "EXPIRED",
+    };
+    sqlx::query("UPDATE reservation SET status=$2 WHERE id=$1 AND status='HELD'")
         .bind(id)
-        .bind(if confirm { "CONFIRMED" } else { "RELEASED" })
+        .bind(status)
         .execute(&mut **tx)
         .await?;
-    read(tx, account, id).await
+    Ok(())
 }
