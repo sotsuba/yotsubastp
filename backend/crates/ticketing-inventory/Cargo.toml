@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 base64.workspace = true
 platform.workspace = true
+rug = { version = "1.30.0", default-features = false }
 serde.workspace = true
 sqlx.workspace = true
 ticketing-catalog.workspace = true
