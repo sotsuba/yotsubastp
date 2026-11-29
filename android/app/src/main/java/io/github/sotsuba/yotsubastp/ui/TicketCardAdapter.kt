@@ -8,6 +8,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.recyclerview.widget.DiffUtil
@@ -20,8 +21,9 @@ import io.github.sotsuba.yotsubastp.model.TicketType
 import java.util.Locale
 
 /**
- * Expanded selection sheet: one ticket per selected seat (T2.22.7). A tap on the ticket goes to [onLocate] (the map),
- * the button to [onRemove] (the ViewModel); the adapter decides nothing.
+ * Expanded selection sheet: one ticket per selected seat (T2.22.7), drawn like the mini pass: a stub in the ticket
+ * type's colour with the section. A tap on the ticket goes to [onLocate] (the map), the button to [onRemove] (the
+ * ViewModel); the adapter decides nothing.
  */
 class TicketCardAdapter(
     private val onRemove: (SeatId) -> Unit,
@@ -30,8 +32,9 @@ class TicketCardAdapter(
 ) : ListAdapter<SelectedSeat, TicketCardAdapter.Holder>(Diff) {
 
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
-        val edge: View = view.findViewById(R.id.ticketEdge)
         val body: View = view.findViewById(R.id.ticketBody)
+        val stub: View = view.findViewById(R.id.ticketStub)
+        val sectionKey: TextView = view.findViewById(R.id.ticketSectionKey)
         val section: TextView = view.findViewById(R.id.ticketSection)
         val row: TextView = view.findViewById(R.id.ticketRow)
         val seat: TextView = view.findViewById(R.id.ticketSeat)
@@ -42,7 +45,7 @@ class TicketCardAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
         val holder = Holder(LayoutInflater.from(parent.context).inflate(R.layout.item_ticket_card, parent, false))
-        holder.itemView.clipToOutline = true // rounded ticket clips its edge and the tear-line notches (XML attr is API 31+)
+        holder.itemView.clipToOutline = true // rounded ticket clips its stub and the notches (XML attr is API 31+)
         // TalkBack: "double tap to show on map" instead of a bare "double tap to activate".
         ViewCompat.replaceAccessibilityAction(
             holder.body, AccessibilityActionCompat.ACTION_CLICK, parent.context.getString(R.string.sheet_locate_action), null,
@@ -61,7 +64,10 @@ class TicketCardAdapter(
         holder.price.text = formatVnd(seat.priceVnd)
         val look = LOOKS.getValue(seat.type ?: TicketType.STANDARD)
         val typeName = context.getString(look.name)
-        holder.edge.setBackgroundColor(context.getColor(look.color))
+        val onStub = context.getColor(look.onStub)
+        holder.stub.setBackgroundColor(context.getColor(look.stub))
+        holder.section.setTextColor(onStub)
+        holder.sectionKey.setTextColor(ColorUtils.setAlphaComponent(onStub, KEY_ALPHA))
         holder.type.text = typeName
         val icon = AppCompatResources.getDrawable(context, look.icon)?.apply {
             val size = (ICON_DP * context.resources.displayMetrics.density).toInt()
@@ -75,17 +81,22 @@ class TicketCardAdapter(
         holder.remove.setOnClickListener { onRemove(seat.id) }
     }
 
-    /** Ticket type as the legend and the map show it: name, colour, glyph. */
-    private class Look(@StringRes val name: Int, @ColorRes val color: Int, @DrawableRes val icon: Int)
+    /** Ticket type: name and glyph as the legend and the map show them, stub colour and the text colour on it. */
+    private class Look(@StringRes val name: Int, @DrawableRes val icon: Int, @ColorRes val stub: Int, @ColorRes val onStub: Int)
 
     private companion object {
         const val ICON_DP = 12
+        const val KEY_ALPHA = 0xB3 // "SEC" above the section: 70 % of the stub's text colour
 
         /** Zone ids built by VenueLayoutBuilder (tier names); unknown ids read the layout's own name. */
         val ZONE_NAMES = mapOf("floor" to R.string.zone_floor, "lower" to R.string.zone_lower, "upper" to R.string.zone_upper)
         val LOOKS = mapOf(
-            TicketType.STANDARD to Look(R.string.ticket_type_standard, R.color.map_seat_standard, R.drawable.ic_type_standard),
-            TicketType.ACCESSIBLE to Look(R.string.ticket_type_accessible, R.color.map_seat_accessible, R.drawable.ic_type_accessible),
+            TicketType.STANDARD to Look(
+                R.string.ticket_type_standard, R.drawable.ic_type_standard, R.color.ticket_stub_standard, R.color.ticket_on_stub_standard,
+            ),
+            TicketType.ACCESSIBLE to Look(
+                R.string.ticket_type_accessible, R.drawable.ic_type_accessible, R.color.ticket_stub_accessible, R.color.ticket_on_stub_accessible,
+            ),
         )
     }
 

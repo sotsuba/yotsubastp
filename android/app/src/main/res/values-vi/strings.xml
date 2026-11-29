@@ -42,9 +42,6 @@
     <string name="sheet_empty">Chạm ghế trên sơ đồ để chọn</string>
     <string name="sheet_remove_desc">Bỏ chọn %1$s</string>
     <string name="sheet_locate_action">Xem trên sơ đồ</string>
-    <string name="ticket_section">Khu</string>
-    <string name="ticket_row">Hàng</string>
-    <string name="ticket_seat">Ghế</string>
     <string name="ticket_type_standard">Vé thường</string>
     <string name="ticket_type_accessible">Chỗ khuyết tật</string>
     <string name="ticket_desc">%1$s, %2$s, %3$s, %4$s</string>
