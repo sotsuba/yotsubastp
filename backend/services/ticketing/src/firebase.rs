@@ -273,4 +273,4 @@ fn cache_ttl(headers: &header::HeaderMap) -> Option<Duration> {
 
 #[cfg(test)]
 #[path = "firebase_tests.rs"]
-mod tests;
+pub(crate) mod tests;

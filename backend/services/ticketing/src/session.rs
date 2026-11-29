@@ -191,8 +191,11 @@ async fn signout(
     Ok(StatusCode::NO_CONTENT)
 }
 pub(crate) fn routes(pool: PgPool, auth: SessionAuth) -> Router<(PgPool, SessionAuth)> {
-    Router::new()
+    let mut router = Router::new()
         .route("/api/v1/auth/refresh", post(refresh))
-        .route("/api/v1/auth/signout", post(signout))
-        .route_layer(middleware::from_fn_with_state((pool, auth), ip_limit))
+        .route("/api/v1/auth/signout", post(signout));
+    if auth.firebase().is_some() {
+        router = router.route("/api/v1/auth/session", post(crate::identity::exchange));
+    }
+    router.route_layer(middleware::from_fn_with_state((pool, auth), ip_limit))
 }

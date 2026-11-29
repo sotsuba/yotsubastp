@@ -97,6 +97,8 @@ services:
       APP_ENV: development
       TUNNEL_PEER_IP: ${TUNNEL_PEER_IP:-}
       DEV_IDENTITY_ENABLED: ${DEV_IDENTITY_ENABLED:-false}
+      # Public Firebase project ID; empty leaves POST /api/v1/auth/session absent.
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
       # Public fixture for local smoke tests only; production requires SESSION_KEY_FILE.
     secrets: [ticketing_app_password]
     depends_on:
