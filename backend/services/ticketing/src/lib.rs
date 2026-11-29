@@ -126,6 +126,9 @@ pub async fn shutdown_signal() {
 }
 
 #[cfg(test)]
+mod boundary_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use axum::body::Body;
