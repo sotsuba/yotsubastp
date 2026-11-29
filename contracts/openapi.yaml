@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: yotsubastp ticketing read API
+  title: yotsubastp ticketing API
   version: 0.1.0
-  summary: Public read endpoints of the ticketing service (phase 03).
+  summary: Public reads, local sessions and the phase 04 booking contract.
   description: |
     Designed for the server; the Android PoC catalog (`data.json`) is not the source (ADR 044).
 
@@ -21,6 +21,7 @@ info:
       Events are `public, max-age=5`; the availability snapshot is `public, max-age=1`.
       An unversioned URL is never `immutable`.
     - Only visible events exist for buyers: a DRAFT event is 404, not 403.
+    - All reservation responses, including validation errors, carry `Cache-Control: no-store`.
   contact:
     name: yotsubastp
     url: https://github.com/sotsuba/yotsubastp
@@ -28,6 +29,8 @@ servers:
   - url: http://localhost:8080/api/v1
     description: Local Compose backend (debug builds reach it through `adb reverse`)
 tags:
+  - name: reservations
+    description: Owner-only atomic holds and mock confirmation (P04 contract; implementation follows)
   - name: sessions
     description: Local session credentials and public signing keys
   - name: events
@@ -237,8 +240,154 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
         '500': { $ref: '#/components/responses/Internal' }
+  /reservations:
+    post:
+      operationId: createReservation
+      tags: [reservations]
+      summary: Hold all requested seats atomically
+      description: |
+        P04 contract; not implemented yet. Requires a live session, ACTIVE account and currently
+        verified phone, checked in the write transaction. HIGH_DEMAND also requires a live admission
+        for this account and event. The event must be ON_SALE and inside its sale window.
+        Either all seats and quota are reserved, or nothing changes. Contended seats fail fast.
+        Purchase limit counts active held PLUS confirmed seats for the account/event. With limit 1,
+        confirming seat A then holding B returns 409 LIMIT. Release/expiry frees held quota once;
+        confirmation transfers held quota to confirmed quota without freeing capacity.
+        The server snapshots prices and sets expiresAt from the DB clock (five minutes, no extension).
+        No client price, account id or expiry is accepted. See IdempotencyKey for retry semantics.
+      security: [{ LocalSession: [] }]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [eventId, seatIds]
+              properties:
+                eventId: { $ref: '#/components/schemas/EventId' }
+                seatIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  uniqueItems: true
+                  items: { $ref: '#/components/schemas/NaturalId' }
+            example: { eventId: evt_01jdx8w3k2e5r9t0b6n4c7m1qa, seatIds: [A-1-1] }
+      responses:
+        '201': { $ref: '#/components/responses/ReservationHeld' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/BookingUnauthenticated' }
+        '403': { $ref: '#/components/responses/BookingForbidden' }
+        '404': { $ref: '#/components/responses/BookingNotFound' }
+        '409': { $ref: '#/components/responses/BookingConflict' }
+        '429': { $ref: '#/components/responses/BookingRateLimited' }
+        '503': { $ref: '#/components/responses/BookingUnavailable' }
+  /reservations/{reservationId}:
+    parameters:
+      - $ref: '#/components/parameters/ReservationId'
+    get:
+      operationId: getReservation
+      tags: [reservations]
+      summary: Read an owned reservation and reconcile its state
+      description: |
+        Owner only, including terminal states; another account gets the same 404 as an unknown id.
+        Reports EXPIRED for a HELD reservation when DB time reaches expiresAt, even before sweeping.
+        Confirmed reservations remain readable after the original hold expiry. Never cached.
+      security: [{ LocalSession: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/ReservationHeld' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/BookingUnauthenticated' }
+        '404': { $ref: '#/components/responses/BookingNotFound' }
+        '429': { $ref: '#/components/responses/BookingRateLimited' }
+        '503': { $ref: '#/components/responses/BookingUnavailable' }
+    delete:
+      operationId: releaseReservation
+      tags: [reservations]
+      summary: Release an owned hold
+      description: |
+        Rechecks live session, ownership, state and DB time in the transaction. Phone verification
+        is not required to release. HELD becomes RELEASED and frees seats/quota exactly once.
+        Repeated release returns 200 RELEASED; EXPIRED returns 410; CONFIRMED returns 409
+        RESERVATION_STATE. DELETE is intrinsically idempotent and needs no Idempotency-Key.
+      security: [{ LocalSession: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/ReservationReleased' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/BookingUnauthenticated' }
+        '404': { $ref: '#/components/responses/BookingNotFound' }
+        '409': { $ref: '#/components/responses/BookingConflict' }
+        '410': { $ref: '#/components/responses/ReservationExpired' }
+        '429': { $ref: '#/components/responses/BookingRateLimited' }
+        '503': { $ref: '#/components/responses/BookingUnavailable' }
+  /reservations/{reservationId}/confirm:
+    post:
+      operationId: confirmReservation
+      tags: [reservations]
+      summary: Mock-confirm an owned hold at its held prices
+      description: |
+        P04 mock purchase only; no payment is charged. No request body. Rechecks live session,
+        ACTIVE account, current phone verification, ownership and state in the write transaction.
+        The DB clock at the decision AFTER acquiring locks must be strictly before expiresAt.
+        HELD becomes CONFIRMED and all its seats become SOLD at the snapshot prices atomically.
+        RELEASED or already CONFIRMED with a new key returns 409 RESERVATION_STATE;
+        EXPIRED returns 410. Same-key success replay returns the original confirmation even after
+        hold expiry, subject to current authentication, ownership and account/phone checks.
+        Retire this buyer operation when the verified payment workflow is enabled in P11.
+      security: [{ LocalSession: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ReservationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { $ref: '#/components/responses/ReservationConfirmed' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/BookingUnauthenticated' }
+        '403': { $ref: '#/components/responses/BookingForbidden' }
+        '404': { $ref: '#/components/responses/BookingNotFound' }
+        '409': { $ref: '#/components/responses/BookingConflict' }
+        '410': { $ref: '#/components/responses/ReservationExpired' }
+        '429': { $ref: '#/components/responses/BookingRateLimited' }
+        '503': { $ref: '#/components/responses/BookingUnavailable' }
 components:
+  securitySchemes:
+    LocalSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: ticketing ES256 access token; never a Firebase/provider ID token.
   parameters:
+    ReservationId:
+      name: reservationId
+      in: path
+      required: true
+      description: Opaque reservation TypeID; ownership is always checked.
+      schema: { $ref: '#/components/schemas/ReservationId' }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        Client-generated random key, persisted across retries/recreation of this action. Scope is
+        (authenticated account, operationId, key), across sessions. Fingerprint includes the target
+        reservation id for confirm, or eventId and lexicographically sorted distinct seatIds for
+        create; JSON whitespace/property order and seat ordering do not change the fingerprint.
+        Reject duplicate seats/unknown fields before claiming a key; confirm has an empty body.
+        Changed fingerprint returns 409 IDEMPOTENCY_CONFLICT. Concurrent identical requests
+        serialize and replay the winner; a bounded wait may return 409 REQUEST_IN_PROGRESS
+        with Retry-After. Retry that response with the SAME key.
+        Persist successful status and body atomically with the mutation for at least 24 hours
+        from commit. Replays return that original status/body and expiry, never a new hold;
+        X-Request-Id describes the current request. A replayed HELD body can be stale: GET the
+        reservation to reconcile. Check current session, ownership, ACTIVE account and phone before
+        POST replay; revocation still applies. Replay does not recheck sale/admission windows,
+        seat availability or prices, since the original mutation has already committed.
+        Do not store 4xx/5xx outcomes: retry may be reevaluated. A lost response after commit is
+        replayable. After retention/cleanup the key may be treated as new: do not blindly retry
+        after 24 hours; reconcile first. Use a new key when changing the intended action.
+      schema: { type: string, pattern: '^[A-Za-z0-9_-]{16,128}$' }
+      example: booking_01jdx9q5m0f7c2k8r3t6v4w1yz
     EventId:
       name: eventId
       in: path
@@ -261,6 +410,126 @@ components:
       description: '`public, max-age=1`'
       schema: { type: string, const: 'public, max-age=1' }
   responses:
+    ReservationHeld:
+      description: Reservation snapshot; create/replay returns HELD. Owner GET may return any status.
+      headers: &bookingHeaders
+        Cache-Control:
+          description: Private reservation data must never be cached, including errors.
+          schema: { type: string, const: no-store }
+        X-Request-Id: { $ref: '#/components/headers/RequestId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Reservation' }
+          example:
+            reservationId: res_01jdx8w3k2e5r9t0b6n4c7m1qd
+            eventId: evt_01jdx8w3k2e5r9t0b6n4c7m1qa
+            status: HELD
+            expiresAt: '2030-01-01T00:05:00Z'
+            totalVnd: 1000000
+            items: [{ seatId: A-1-1, priceVnd: 1000000 }]
+    ReservationReleased:
+      description: Released hold; repeated DELETE returns the same state.
+      headers: *bookingHeaders
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Reservation' }
+          example:
+            reservationId: res_01jdx8w3k2e5r9t0b6n4c7m1qd
+            eventId: evt_01jdx8w3k2e5r9t0b6n4c7m1qa
+            status: RELEASED
+            expiresAt: '2030-01-01T00:05:00Z'
+            totalVnd: 1000000
+            items: [{ seatId: A-1-1, priceVnd: 1000000 }]
+    ReservationConfirmed:
+      description: Mock-confirmed purchase at the held prices.
+      headers: *bookingHeaders
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Reservation' }
+          example:
+            reservationId: res_01jdx8w3k2e5r9t0b6n4c7m1qd
+            eventId: evt_01jdx8w3k2e5r9t0b6n4c7m1qa
+            status: CONFIRMED
+            expiresAt: '2030-01-01T00:05:00Z'
+            totalVnd: 1000000
+            items: [{ seatId: A-1-1, priceVnd: 1000000 }]
+    BookingUnauthenticated:
+      description: Missing, invalid or expired access token, or revoked session on a write.
+      headers: *bookingHeaders
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: UNAUTHENTICATED, message: Request could not be completed., requestId: req_booking_1 }
+    BookingForbidden:
+      description: PHONE_VERIFICATION_REQUIRED or ACCOUNT_INACTIVE; create also ADMISSION_REQUIRED. Check current DB state.
+      headers: *bookingHeaders
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: PHONE_VERIFICATION_REQUIRED, message: Request could not be completed., requestId: req_booking_1 }
+    BookingNotFound:
+      description: Unknown/invisible event or seat, unknown reservation, or reservation owned by another account. Never disclose its owner.
+      headers: *bookingHeaders
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: NOT_FOUND, message: Request could not be completed., requestId: req_booking_1 }
+    BookingConflict:
+      description: |
+        Atomic rejection; no partial seats or quota. SEAT_UNAVAILABLE details.seatIds lists
+        requested conflicting seats only (including NOWAIT contention); no ownership data.
+        LIMIT details = {purchaseLimit: 1, held: 0, confirmed: 1, requested: 1} for holding B
+        after confirming A. QUOTA_BUSY is transient account quota-row contention, not LIMIT.
+        SALE_NOT_OPEN covers lifecycle/window rejection. IDEMPOTENCY_CONFLICT means changed
+        fingerprint; REQUEST_IN_PROGRESS means retry the same key after Retry-After.
+        RESERVATION_STATE details.status is RELEASED or CONFIRMED.
+      headers:
+        <<: *bookingHeaders
+        Retry-After:
+          description: Delay in seconds; required for 429, REQUEST_IN_PROGRESS and QUOTA_BUSY, optional for 503.
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            occupiedSeat:
+              value: { code: SEAT_UNAVAILABLE, message: Seat unavailable., requestId: req_booking_1, details: { seatIds: [A-1-1] } }
+            confirmedSeatUsesQuota:
+              summary: Limit 1; confirmed A, then requested B
+              value: { code: LIMIT, message: Purchase limit reached., requestId: req_booking_2, details: { purchaseLimit: 1, held: 0, confirmed: 1, requested: 1 } }
+            changedPayload:
+              value: { code: IDEMPOTENCY_CONFLICT, message: Key already used for a different action., requestId: req_booking_3 }
+            concurrentRetry:
+              value: { code: REQUEST_IN_PROGRESS, message: Retry this action with the same key., requestId: req_booking_4 }
+    ReservationExpired:
+      description: DB time reached hold expiry; no confirmation or double quota release.
+      headers: *bookingHeaders
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: RESERVATION_EXPIRED, message: Request could not be completed., requestId: req_booking_1 }
+    BookingRateLimited:
+      description: Per-account or trusted client-IP limit; retry with the same action key after Retry-After seconds.
+      headers:
+        <<: *bookingHeaders
+        Retry-After:
+          description: Delay in seconds; required for 429, REQUEST_IN_PROGRESS and QUOTA_BUSY, optional for 503.
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: RATE_LIMITED, message: Request could not be completed., requestId: req_booking_1 }
+    BookingUnavailable:
+      description: Retryable database/dependency outage (UNAVAILABLE) or request timeout (TIMEOUT); keep the pending action and key.
+      headers:
+        <<: *bookingHeaders
+        Retry-After:
+          description: Delay in seconds; required for 429, REQUEST_IN_PROGRESS and QUOTA_BUSY, optional for 503.
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: UNAVAILABLE, message: Request could not be completed., requestId: req_booking_1 }
     BadRequest:
       description: Invalid parameter. `details` names the fields.
       headers:
@@ -305,6 +574,34 @@ components:
                 message: Internal error.
                 requestId: 01jdx9q5m0f7c2k8r3t6v4w1yz
   schemas:
+    ReservationId:
+      type: string
+      pattern: '^res_[0-7][0-9a-hjkmnp-tv-z]{25}$'
+    Reservation:
+      description: |
+        Owner snapshot. expiresAt is the original hold deadline even after a terminal transition;
+        terminal status takes precedence. totalVnd equals the sum of items.priceVnd, not live prices.
+        Items retain the original price snapshots and are sorted lexicographically by seatId.
+      type: object
+      additionalProperties: false
+      required: [reservationId, eventId, status, expiresAt, totalVnd, items]
+      properties:
+        reservationId: { $ref: '#/components/schemas/ReservationId' }
+        eventId: { $ref: '#/components/schemas/EventId' }
+        status: { type: string, enum: [HELD, RELEASED, EXPIRED, CONFIRMED] }
+        expiresAt: { type: string, format: date-time }
+        totalVnd: { type: integer, minimum: 0, maximum: 20000000000 }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            additionalProperties: false
+            required: [seatId, priceVnd]
+            properties:
+              seatId: { $ref: '#/components/schemas/NaturalId' }
+              priceVnd: { type: integer, minimum: 0, maximum: 1000000000 }
     SessionTokens:
       type: object
       additionalProperties: false
@@ -360,7 +657,8 @@ components:
             Stable machine-readable code. Clients branch on `code`, never on `message`.
             `UNAUTHENTICATED` (401); phase 03: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405),
             `PAYLOAD_TOO_LARGE` (413), `RATE_LIMITED` (429), `INTERNAL` (500), `TIMEOUT` (503). Later phases add
-            codes (e.g. `SEAT_UNAVAILABLE`, `LIMIT`); clients treat an unknown code like its HTTP status.
+            codes; booking codes and details are specified in the Booking response components above.
+            Clients treat an unknown code like its HTTP status.
           type: string
           pattern: '^[A-Z][A-Z0-9_]*$'
         message:
