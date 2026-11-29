@@ -136,7 +136,9 @@ pub(crate) async fn no_store(
     next: axum::middleware::Next,
 ) -> Response {
     let path = request.uri().path();
-    let private = path == "/api/v1/reservations" || path.starts_with("/api/v1/reservations/");
+    let private = path == "/api/v1/reservations"
+        || path.starts_with("/api/v1/reservations/")
+        || path.starts_with("/admin/");
     let mut response = next.run(request).await;
     if private {
         response.headers_mut().insert(

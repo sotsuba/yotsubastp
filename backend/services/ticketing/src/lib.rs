@@ -7,6 +7,7 @@ use platform::metrics::Metrics;
 use serde::Serialize;
 use sqlx::PgPool;
 
+pub mod admin;
 pub mod auth;
 mod availability;
 pub mod booking;

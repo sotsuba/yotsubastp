@@ -276,6 +276,7 @@ pub fn routes(pool: PgPool, auth: SessionAuth) -> Router {
     };
     let mut router = super::session::routes(pool.clone(), auth.clone())
         .merge(super::reservations::routes(pool.clone(), auth.clone()))
+        .merge(super::admin::routes(pool.clone(), auth.clone()))
         .route(
             "/.well-known/jwks.json",
             get(move || async move { Json(keys) }),
