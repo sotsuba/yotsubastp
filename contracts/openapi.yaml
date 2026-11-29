@@ -70,7 +70,7 @@ paths:
                 lastPage: { $ref: '#/components/examples/EventPage' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '500': { $ref: '#/components/responses/Internal' }
-  /events/{eventId}:
+  /event/{eventId}:
     get:
       operationId: getEvent
       tags: [events]
