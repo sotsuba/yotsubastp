@@ -1,4 +1,4 @@
-# cargo-deny policy (threat model B11). Run: `cargo deny check` in backend/ (CI: T3.3.4).
+# cargo-deny policy (threat model B11). Run: `cargo deny check` in backend/ (CI: backend.yml `check` job, T3.3.4).
 
 [graph]
 all-features = true

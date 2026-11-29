@@ -1,7 +1,7 @@
 # Dependency updates (T3.6.3, ADR 050): GitHub's own Dependabot, no third-party app (ADR 043).
 # Weekly; minor/patch grouped per component, majors one PR each.
 # Not covered, bump by hand: Rust version (backend/rust-toolchain.toml + Dockerfile ARG RUST_VERSION),
-# cargo-chef/cargo-auditable (Dockerfile), sqlx-cli and the postgres service image (backend.yml; keep it equal to infra/compose.yaml).
+# cargo-chef/cargo-auditable (Dockerfile), sqlx-cli, cargo-deny and the postgres service image (backend.yml; keep it equal to infra/compose.yaml).
 version: 2
 
 updates:
