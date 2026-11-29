@@ -9,6 +9,7 @@ use sqlx::PgPool;
 
 pub mod auth;
 mod availability;
+pub mod booking;
 mod events;
 mod layouts;
 mod params;

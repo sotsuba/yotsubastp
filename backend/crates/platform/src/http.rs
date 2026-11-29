@@ -88,6 +88,11 @@ impl ApiError {
         }
     }
 
+    pub fn with_details(mut self, details: Map<String, Value>) -> Self {
+        self.details = Some(details);
+        self
+    }
+
     pub fn code(&self) -> ErrorCode {
         self.code
     }
