@@ -1,0 +1,97 @@
+// Dependency updates (T3.6.3, ADR 031/047). Weekly, grouped per component; majors stay separate.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    // Base images by digest: OS fixes arrive as digest bumps (ADR 047, no Trivy).
+    'docker:pinDigests',
+    // Keeps the SHA pins from T3.6.1 with the exact tag as a comment (ADR 043).
+    'helpers:pinGitHubActionDigestsToSemver',
+  ],
+  timezone: 'Asia/Ho_Chi_Minh',
+  schedule: ['before 6am on monday'],
+  // A hijacked release is usually caught within days; wait before proposing it.
+  minimumReleaseAge: '3 days',
+  prConcurrentLimit: 5,
+  semanticCommits: 'enabled',
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['before 6am on the first day of the month'],
+  },
+  packageRules: [
+    // Commit scopes follow the repo convention: android / backend / ci.
+    {
+      matchManagers: ['gradle', 'gradle-wrapper'],
+      semanticCommitType: 'build',
+      semanticCommitScope: 'android',
+    },
+    {
+      matchManagers: ['cargo', 'dockerfile', 'docker-compose', 'custom.regex'],
+      semanticCommitType: 'build',
+      semanticCommitScope: 'backend',
+    },
+    {
+      matchManagers: ['github-actions'],
+      semanticCommitType: 'ci',
+      semanticCommitScope: 'ci',
+    },
+    {
+      matchManagers: ['gradle', 'gradle-wrapper'],
+      matchUpdateTypes: ['minor', 'patch', 'digest'],
+      groupName: 'android dependencies',
+    },
+    {
+      matchManagers: ['cargo'],
+      matchUpdateTypes: ['minor', 'patch'],
+      groupName: 'backend crates',
+    },
+    {
+      matchManagers: ['dockerfile', 'docker-compose'],
+      matchUpdateTypes: ['minor', 'patch', 'digest', 'pinDigest'],
+      groupName: 'docker images',
+    },
+    {
+      matchManagers: ['github-actions'],
+      groupName: 'github actions',
+    },
+    // rust-toolchain.toml and the Dockerfile's RUST_VERSION move together.
+    {
+      matchDepNames: ['rust'],
+      groupName: 'rust toolchain',
+    },
+    // Compose and the CI service container use the same PostgreSQL image (backend.yml comment).
+    {
+      matchDepNames: ['postgres'],
+      groupName: 'postgres image',
+    },
+    // Images built from this repo (Compose dev tags), nothing to look up.
+    {
+      matchPackageNames: ['yotsubastp/**'],
+      enabled: false,
+    },
+  ],
+  customManagers: [
+    {
+      customType: 'regex',
+      description: 'Rust toolchain: rust-toolchain.toml channel and Dockerfile ARG',
+      managerFilePatterns: ['/(^|/)rust-toolchain\\.toml$/', '/(^|/)Dockerfile$/'],
+      matchStrings: [
+        'channel = "(?<currentValue>\\d+\\.\\d+\\.\\d+)"',
+        'ARG RUST_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)',
+      ],
+      depNameTemplate: 'rust',
+      datasourceTemplate: 'docker',
+      versioningTemplate: 'semver',
+    },
+    {
+      customType: 'regex',
+      description: 'Pinned cargo install tools (Dockerfile: name@version; workflow: name --version x)',
+      managerFilePatterns: ['/(^|/)Dockerfile$/', '/^\\.github/workflows/.+\\.ya?ml$/'],
+      matchStrings: [
+        '(?<depName>cargo-[a-z-]+)@(?<currentValue>\\d+\\.\\d+\\.\\d+)',
+        'cargo install (?<depName>[a-z-]+) --version (?<currentValue>\\d+\\.\\d+\\.\\d+)',
+      ],
+      datasourceTemplate: 'crate',
+    },
+  ],
+}
