@@ -447,6 +447,13 @@ mod tests {
                 "missing `{line}` in\n{text}"
             );
         }
-        assert!(!text.contains("limit=") && !text.contains("123"), "{text}");
+        // Labels only: sample values are timings and may contain any digits (a sum of 0.0512303 once did).
+        let labels = text
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .filter_map(|l| l.rsplit_once(' ').map(|(labels, _)| labels));
+        for l in labels {
+            assert!(!l.contains("limit=") && !l.contains("123"), "{l}");
+        }
     }
 }
