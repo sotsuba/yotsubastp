@@ -10,7 +10,7 @@ activityKtx = "1.13.0"
 constraintlayout = "2.1.4"
 lifecycle = "2.9.4"
 fragmentKtx = "1.9.1"
-orgJson = "20240303"
+orgJson = "20260814"
 zxing = "3.5.4"
 
 [libraries]
