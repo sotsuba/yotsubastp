@@ -138,6 +138,7 @@ pub(crate) async fn no_store(
     let path = request.uri().path();
     let private = path == "/api/v1/reservations"
         || path.starts_with("/api/v1/reservations/")
+        || path == "/api/v1/me"
         || path.starts_with("/admin/");
     let mut response = next.run(request).await;
     if private {
