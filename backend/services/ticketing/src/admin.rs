@@ -1,7 +1,7 @@
 //! Control plane `/admin/v1` (T4.4.1). Every write opens [`begin`], which checks the session and the ADMIN
 //! role inside the transaction, and records its change with [`audit`] before the same commit, so a
 //! rolled-back change leaves no entry. Later admin writes (events, seats, prices, config) reuse both.
-use crate::{auth::AccessSession, auth::SessionAuth, session};
+use crate::{allowlist, auth::AccessSession, auth::SessionAuth, session};
 use axum::{
     Extension, Json, Router,
     extract::{Path, Query, State},
@@ -267,6 +267,10 @@ pub(crate) fn routes(pool: PgPool, auth: SessionAuth) -> Router<(PgPool, Session
             put(grant).delete(revoke),
         )
         .route("/admin/v1/audit", get(query))
+        .route(
+            "/admin/v1/pilot-allowlist",
+            get(allowlist::read).patch(allowlist::update),
+        )
         .route_layer(middleware::from_fn_with_state(
             (pool, auth),
             session::ip_limit,

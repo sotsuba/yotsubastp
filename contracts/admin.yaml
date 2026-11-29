@@ -16,7 +16,7 @@ info:
     **Audit:** every change commits exactly one audit entry in the same transaction: actor, action,
     target, `before`, `after`, request id and database time. A request that changes nothing
     succeeds without an entry; a rolled-back change leaves none. Actions: `role.grant`,
-    `role.revoke`, `event.create`, `event.lifecycle`.
+    `role.revoke`, `event.create`, `event.lifecycle`, `allowlist.update`.
 
     All responses, including errors, carry `Cache-Control: no-store`.
   contact:
@@ -31,6 +31,8 @@ tags:
     description: Roles and the audit log
   - name: events
     description: Event creation and sale lifecycle
+  - name: config
+    description: Versioned configuration (pilot allowlist)
 paths:
   /accounts/{accountId}/roles/{role}:
     parameters:
@@ -198,6 +200,63 @@ paths:
                 requestId: 01jdx9q5m0f7c2k8r3t6v4w1yz
                 details: { reason: TRANSITION, from: CLOSED, to: ON_SALE }
         '429': { $ref: '#/components/responses/RateLimited' }
+  /pilot-allowlist:
+    get:
+      tags: [config]
+      operationId: getPilotAllowlist
+      summary: Phones admitted to sign in during the pilot, masked.
+      description: |
+        `POST /auth/session` accepts a phone only if it is listed here; an empty list is closed (the
+        default). The `ETag` is the list version, the value `PATCH` must send in `If-Match`.
+      responses:
+        '200': { $ref: '#/components/responses/Allowlist' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    patch:
+      tags: [config]
+      operationId: updatePilotAllowlist
+      summary: Add and remove phones.
+      description: |
+        Needs `If-Match` with the version last read. Full numbers (E.164) are accepted in the request only;
+        responses and audit entries carry masked numbers. A request that changes nothing keeps the version
+        and writes no audit entry; an effective change bumps the version by one and commits one
+        `allowlist.update` entry. Of concurrent writers holding the same version exactly one succeeds.
+        Removing a number stops new sign-ins; it does not end existing sessions.
+      parameters:
+        - name: If-Match
+          in: header
+          required: true
+          schema: { type: string, pattern: '^"[0-9]+"$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                add: { $ref: '#/components/schemas/PhoneList' }
+                remove: { $ref: '#/components/schemas/PhoneList' }
+            example: { add: ['+84912345678'] }
+      responses:
+        '200': { $ref: '#/components/responses/Allowlist' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '412':
+          description: '`PRECONDITION_FAILED`: the version is stale; `details.currentVersion` names the current one. Re-read and retry.'
+          headers: *adminHeaders
+          content:
+            application/json:
+              schema: { $ref: 'openapi.yaml#/components/schemas/Error' }
+        '428':
+          description: '`PRECONDITION_REQUIRED`: `If-Match` is missing.'
+          headers: *adminHeaders
+          content:
+            application/json:
+              schema: { $ref: 'openapi.yaml#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
 components:
   securitySchemes:
     localSession:
@@ -219,6 +278,24 @@ components:
               accountId: { $ref: '#/components/schemas/AccountId' }
               roles: { type: array, items: { $ref: '#/components/schemas/Role' }, uniqueItems: true }
           example: { accountId: acc_01jdx8w3k2e5r9t0b6n4c7m1qa, roles: [ADMIN] }
+    Allowlist:
+      description: The allowlist after the request.
+      headers:
+        <<: *adminHeaders
+        ETag:
+          description: The version, quoted.
+          schema: { type: string, pattern: '^"[0-9]+"$' }
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [version, count, phonesMasked]
+            properties:
+              version: { type: integer, minimum: 0 }
+              count: { type: integer, minimum: 0 }
+              phonesMasked: { type: array, items: { type: string, maxLength: 17 } }
+          example: { version: 1, count: 1, phonesMasked: ['+••••••••678'] }
     BadRequest:
       description: '`VALIDATION_FAILED` with `details.fields`.'
       headers: *adminHeaders
@@ -251,6 +328,10 @@ components:
         application/json:
           schema: { $ref: 'openapi.yaml#/components/schemas/Error' }
   schemas:
+    PhoneList:
+      type: array
+      maxItems: 50
+      items: { type: string, pattern: '^\+[1-9][0-9]{7,14}$' }
     AccountId:
       type: string
       pattern: '^acc_[0-7][0-9a-hjkmnp-tv-z]{25}$'

@@ -22,6 +22,10 @@ pub enum ErrorCode {
     IdentityConflict,
     /// Authenticated, but the account lacks the role this resource requires.
     Forbidden,
+    /// `If-Match` names a version that is no longer current (re-read, then retry).
+    PreconditionFailed,
+    /// A versioned write arrived without `If-Match`.
+    PreconditionRequired,
     SaleNotOpen,
     SeatUnavailable,
     Limit,
@@ -46,6 +50,8 @@ impl ErrorCode {
             Self::ValidationFailed => 400,
             Self::Unauthenticated => 401,
             Self::NotFound => 404,
+            Self::PreconditionFailed => 412,
+            Self::PreconditionRequired => 428,
             Self::PhoneVerificationRequired
             | Self::AdmissionRequired
             | Self::AccountNotAllowed
@@ -78,6 +84,8 @@ impl ErrorCode {
             Self::AccountInactive => "Account is not active.",
             Self::IdentityConflict => "This phone number belongs to another account.",
             Self::Forbidden => "Not allowed for this account.",
+            Self::PreconditionFailed => "The resource changed. Reload it and retry.",
+            Self::PreconditionRequired => "Send If-Match with the version you read.",
             Self::SaleNotOpen => "Sale is not open.",
             Self::SeatUnavailable => "Seat unavailable.",
             Self::Limit => "Purchase limit reached.",

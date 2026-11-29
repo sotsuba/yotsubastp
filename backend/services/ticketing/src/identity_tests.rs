@@ -13,10 +13,10 @@ use serde_json::{Value, json};
 use sqlx::{Executor, PgPool, postgres::PgPoolOptions};
 use tower::ServiceExt;
 
-const PHONE: &str = "+16505550123";
+pub(crate) const PHONE: &str = "+16505550123";
 
 /// The service runs as `ticketing_app`; the allowlist is written by the owner (tests: superuser).
-async fn setup(pool: &PgPool, allow: &[&str]) -> (Router, Fixture, PgPool) {
+pub(crate) async fn setup(pool: &PgPool, allow: &[&str]) -> (Router, Fixture, PgPool) {
     for phone in allow {
         sqlx::query("INSERT INTO pilot_phone_allowlist(phone) VALUES($1)")
             .bind(phone)
@@ -69,14 +69,14 @@ async fn exchange(app: &Router, body: Value) -> (StatusCode, Value) {
         serde_json::from_slice(&bytes).unwrap_or(Value::Null),
     )
 }
-async fn sign_in(app: &Router, sub: &str, phone: &str) -> (StatusCode, Value) {
+pub(crate) async fn sign_in(app: &Router, sub: &str, phone: &str) -> (StatusCode, Value) {
     exchange(
         app,
         json!({"idToken": identity(sub, phone), "deviceLabel": "Pixel"}),
     )
     .await
 }
-async fn counts(pool: &PgPool) -> (i64, i64, i64) {
+pub(crate) async fn counts(pool: &PgPool) -> (i64, i64, i64) {
     sqlx::query_as("SELECT (SELECT count(*) FROM account),(SELECT count(*) FROM account_identity),(SELECT count(*) FROM session)")
         .fetch_one(pool)
         .await
@@ -104,7 +104,7 @@ async fn closed_by_default_and_outside_allowlist(pool: PgPool) {
 }
 
 #[sqlx::test(migrator = "crate::MIGRATOR")]
-async fn creates_then_reuses_account_and_the_service_cannot_open_the_allowlist(pool: PgPool) {
+async fn creates_then_reuses_account_and_the_service_cannot_edit_the_allowlist(pool: PgPool) {
     let (app, _f, app_pool) = setup(&pool, &[PHONE]).await;
     let (status, first) = sign_in(&app, "user-1", PHONE).await;
     assert_eq!(status, StatusCode::CREATED, "{first}");
@@ -125,8 +125,8 @@ async fn creates_then_reuses_account_and_the_service_cannot_open_the_allowlist(p
     .await
     .unwrap();
     assert_eq!((phone.as_str(), label.as_str()), (PHONE, "Pixel"));
-    // Least privilege: the service role can read the allowlist but never widen it.
-    let denied = sqlx::query("INSERT INTO pilot_phone_allowlist(phone) VALUES('+16505550100')")
+    // Least privilege: only the admin path (T4.1b.1d) may add or remove entries; no in-place edits.
+    let denied = sqlx::query("UPDATE pilot_phone_allowlist SET phone='+16505550100'")
         .execute(&app_pool)
         .await;
     assert!(denied.is_err());
@@ -266,7 +266,7 @@ async fn route_is_absent_without_a_firebase_project() {
     );
 }
 
-fn spawn_sign_in(
+pub(crate) fn spawn_sign_in(
     app: &Router,
     sub: &'static str,
     phone: &'static str,
@@ -274,7 +274,9 @@ fn spawn_sign_in(
     let app = app.clone();
     async move { sign_in(&app, sub, phone).await }
 }
-async fn futures_join<F: std::future::Future<Output = (StatusCode, Value)> + Send + 'static>(
+pub(crate) async fn futures_join<
+    F: std::future::Future<Output = (StatusCode, Value)> + Send + 'static,
+>(
     futures: Vec<F>,
 ) -> Vec<(StatusCode, Value)> {
     let tasks: Vec<_> = futures.into_iter().map(tokio::spawn).collect();

@@ -154,4 +154,4 @@ pub(crate) async fn exchange(
 
 #[cfg(test)]
 #[path = "identity_tests.rs"]
-mod tests;
+pub(crate) mod tests;

@@ -8,6 +8,7 @@ use serde::Serialize;
 use sqlx::PgPool;
 
 pub mod admin;
+mod allowlist;
 pub mod auth;
 mod availability;
 pub mod booking;
