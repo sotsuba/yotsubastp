@@ -10,6 +10,7 @@ use serde_json::{Map, Value};
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ErrorCode {
     ValidationFailed,
+    Unauthenticated,
     NotFound,
     MethodNotAllowed,
     PayloadTooLarge,
@@ -23,6 +24,7 @@ impl ErrorCode {
     pub fn http_status(self) -> u16 {
         match self {
             Self::ValidationFailed => 400,
+            Self::Unauthenticated => 401,
             Self::NotFound => 404,
             Self::MethodNotAllowed => 405,
             Self::PayloadTooLarge => 413,
@@ -35,6 +37,7 @@ impl ErrorCode {
     pub fn message(self) -> &'static str {
         match self {
             Self::ValidationFailed => "Invalid request parameters.",
+            Self::Unauthenticated => "Authentication required.",
             Self::NotFound => "Resource not found.",
             Self::MethodNotAllowed => "Method not allowed.",
             Self::PayloadTooLarge => "Request body too large.",

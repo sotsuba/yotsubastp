@@ -28,6 +28,8 @@ servers:
   - url: http://localhost:8080/api/v1
     description: Local Compose backend (debug builds reach it through `adb reverse`)
 tags:
+  - name: sessions
+    description: Local session credentials and public signing keys
   - name: events
     description: Event catalog
   - name: venues
@@ -35,6 +37,63 @@ tags:
   - name: inventory
     description: Pricing and seat availability of an event
 paths:
+  /.well-known/jwks.json:
+    servers: [{ url: http://localhost:8080 }]
+    get:
+      operationId: getSessionKeys
+      tags: [sessions]
+      summary: Public ES256 access-token verification keys
+      description: Contains public keys only. Access tokens carry kid, sub, sid, ver, iss, aud, iat and exp; no personal data.
+      responses:
+        '200':
+          description: Public JSON Web Key Set.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [keys]
+                properties:
+                  keys:
+                    type: array
+                    items:
+                      type: object
+                      required: [kty, crv, x, y, alg, kid]
+                      properties:
+                        kty: { const: EC }
+                        crv: { const: P-256 }
+                        x: { type: string }
+                        y: { type: string }
+                        alg: { const: ES256 }
+                        kid: { type: string }
+  /dev/session:
+    servers: [{ url: http://localhost:8080 }]
+    post:
+      operationId: createDevSession
+      tags: [sessions]
+      summary: Issue a synthetic local session (development only)
+      description: Absent unless explicitly enabled. Never route this path through the public tunnel. Same subject reuses its synthetic phone-verified account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [subject]
+              properties:
+                subject: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' }
+      responses:
+        '201':
+          description: A new session; refresh is stored only as a SHA-256 hash. Rotation follows in T4.1a.2.
+          headers:
+            Cache-Control:
+              description: Credentials must never be cached.
+              schema: { const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionTokens' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/Internal' }
   /events:
     get:
       operationId: listEvents
@@ -246,6 +305,15 @@ components:
                 message: Internal error.
                 requestId: 01jdx9q5m0f7c2k8r3t6v4w1yz
   schemas:
+    SessionTokens:
+      type: object
+      additionalProperties: false
+      required: [accessToken, refreshToken, tokenType, expiresIn]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        tokenType: { const: Bearer }
+        expiresIn: { const: 900 }
     EventId:
       description: '`evt_` + 26 lowercase Crockford base32 chars (TypeID of a UUIDv7). Opaque to clients.'
       type: string
@@ -290,7 +358,7 @@ components:
         code:
           description: |
             Stable machine-readable code. Clients branch on `code`, never on `message`.
-            Phase 03: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405),
+            `UNAUTHENTICATED` (401); phase 03: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405),
             `PAYLOAD_TOO_LARGE` (413), `RATE_LIMITED` (429), `INTERNAL` (500), `TIMEOUT` (503). Later phases add
             codes (e.g. `SEAT_UNAVAILABLE`, `LIMIT`); clients treat an unknown code like its HTTP status.
           type: string

@@ -115,6 +115,7 @@ fn status(code: ErrorCode) -> StatusCode {
 /// Code for an error response that did not come from an [`ApiError`].
 fn code_for(status: StatusCode) -> ErrorCode {
     match status {
+        StatusCode::UNAUTHORIZED => ErrorCode::Unauthenticated,
         StatusCode::NOT_FOUND => ErrorCode::NotFound,
         StatusCode::METHOD_NOT_ALLOWED => ErrorCode::MethodNotAllowed,
         StatusCode::PAYLOAD_TOO_LARGE => ErrorCode::PayloadTooLarge,
