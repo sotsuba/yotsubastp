@@ -15,7 +15,7 @@ lifecycle = "2.9.4"
 fragmentKtx = "1.9.1"
 orgJson = "20260814"
 zxing = "3.5.4"
-okhttp = "4.12.0"
+okhttp = "5.5.1"
 
 [libraries]
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
