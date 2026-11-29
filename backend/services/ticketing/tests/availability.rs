@@ -101,15 +101,41 @@ async fn status_changes_show_at_their_seat(pool: PgPool) {
         (available[1], "SOLD"),
         (*available.last().unwrap(), "HELD"),
     ];
+    // Ownership is mandatory since T4.2.2; synthetic history for this read-path test.
+    let account: Uuid =
+        sqlx::query_scalar("INSERT INTO account (id) VALUES (uuidv7()) RETURNING id")
+            .fetch_one(&app)
+            .await
+            .unwrap();
     for (ord, status) in changes {
+        let reservation: Uuid = sqlx::query_scalar(
+            "INSERT INTO reservation (event_id, account_id, status, expires_at, total_vnd)
+             VALUES ($1, $2, $3, clock_timestamp() + interval '5 minutes', 0) RETURNING id",
+        )
+        .bind(event)
+        .bind(account)
+        .bind(if status == "SOLD" {
+            "CONFIRMED"
+        } else {
+            "HELD"
+        })
+        .fetch_one(&app)
+        .await
+        .unwrap();
+        sqlx::query("INSERT INTO reservation_item (reservation_id, event_id, seat_id, price_vnd)
+            SELECT $1, $2, id, 0 FROM seat WHERE venue_id = (SELECT venue_id FROM event WHERE id = $2)
+            AND layout_version = (SELECT layout_version FROM event WHERE id = $2) AND ord = $3")
+            .bind(reservation).bind(event).bind(i32::try_from(ord).unwrap()).execute(&app).await.unwrap();
         sqlx::query(
-            "UPDATE event_seat es SET status = $3 FROM seat s
+            "UPDATE event_seat es SET status = $3, hold_id = $4,
+             expires_at = CASE WHEN $3 = 'HELD' THEN r.expires_at ELSE NULL END FROM seat s, reservation r
              WHERE es.event_id = $1 AND s.venue_id = es.venue_id AND s.layout_version = es.layout_version
-               AND s.id = es.seat_id AND s.ord = $2",
+               AND s.id = es.seat_id AND s.ord = $2 AND r.id = $4",
         )
         .bind(event)
         .bind(i32::try_from(ord).unwrap())
         .bind(status)
+        .bind(reservation)
         .execute(&app)
         .await
         .unwrap();
