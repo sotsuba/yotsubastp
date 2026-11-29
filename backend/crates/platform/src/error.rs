@@ -20,6 +20,10 @@ pub enum ErrorCode {
     AccountInactive,
     /// The verified phone already belongs to another account; never auto-linked.
     IdentityConflict,
+    /// Deletion refused: SOLD seats for events that have not ended (`details.blockedUntil`).
+    DeletionBlocked,
+    /// A sensitive action needs a recent sign-in on this session.
+    RecentSignInRequired,
     /// Authenticated, but the account lacks the role this resource requires.
     Forbidden,
     SaleNotOpen,
@@ -50,6 +54,7 @@ impl ErrorCode {
             | Self::AdmissionRequired
             | Self::AccountNotAllowed
             | Self::AccountInactive
+            | Self::RecentSignInRequired
             | Self::Forbidden => 403,
             Self::SaleNotOpen
             | Self::SeatUnavailable
@@ -57,7 +62,7 @@ impl ErrorCode {
             | Self::QuotaBusy
             | Self::IdempotencyConflict
             | Self::RequestInProgress => 409,
-            Self::ReservationState | Self::IdentityConflict => 409,
+            Self::ReservationState | Self::IdentityConflict | Self::DeletionBlocked => 409,
             Self::ReservationExpired => 410,
             Self::MethodNotAllowed => 405,
             Self::PayloadTooLarge => 413,
@@ -77,6 +82,8 @@ impl ErrorCode {
             Self::AccountNotAllowed => "This phone number is not enabled yet.",
             Self::AccountInactive => "Account is not active.",
             Self::IdentityConflict => "This phone number belongs to another account.",
+            Self::RecentSignInRequired => "Sign in again to confirm this action.",
+            Self::DeletionBlocked => "Account has tickets for upcoming events.",
             Self::Forbidden => "Not allowed for this account.",
             Self::SaleNotOpen => "Sale is not open.",
             Self::SeatUnavailable => "Seat unavailable.",

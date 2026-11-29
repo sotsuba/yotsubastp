@@ -203,6 +203,24 @@ async fn parallel_exchanges_create_one_account(pool: PgPool) {
     assert_eq!(counts(&pool).await.0, 2);
 }
 
+/// ADR 051: a pending deletion can sign in during its 14-day grace (to restore), not after it.
+#[sqlx::test(migrator = "crate::MIGRATOR")]
+async fn pending_deletion_signs_in_only_within_the_grace(pool: PgPool) {
+    let (app, _f, _) = setup(&pool, &[PHONE]).await;
+    assert_eq!(sign_in(&app, "u", PHONE).await.0, StatusCode::CREATED);
+    for (age, expected) in [
+        ("13 days", StatusCode::CREATED),
+        ("15 days", StatusCode::FORBIDDEN),
+    ] {
+        sqlx::query("UPDATE account SET status='DELETION_PENDING', deletion_requested_at=clock_timestamp()-$1::interval")
+            .bind(age)
+            .execute(&pool)
+            .await
+            .unwrap();
+        assert_eq!(sign_in(&app, "u", PHONE).await.0, expected, "{age}");
+    }
+}
+
 #[sqlx::test(migrator = "crate::MIGRATOR")]
 async fn rejects_bad_tokens_inactive_accounts_and_provider_outage(pool: PgPool) {
     let (app, f, _) = setup(&pool, &[PHONE]).await;
