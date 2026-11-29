@@ -87,7 +87,7 @@ paths:
                 subject: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' }
       responses:
         '201':
-          description: A new session; refresh is stored only as a SHA-256 hash. Rotation follows in T4.1a.2.
+          description: A new session; refresh is stored only as a SHA-256 hash. Refresh rotates through /auth/refresh.
           headers:
             Cache-Control:
               description: Credentials must never be cached.
@@ -96,6 +96,67 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SessionTokens' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Internal' }
+  /auth/refresh:
+    post:
+      operationId: refreshSession
+      tags: [sessions]
+      summary: Rotate a local refresh token
+      description: >-
+        Tokens expire 30 days after session creation. A spent token returns the same
+        successor for 30 seconds, including after a restart; later replay revokes
+        that session. Access tokens last 900 seconds. Session endpoints share a
+        60-per-IP and 30-per-account one-minute window; rejected attempts count.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+      responses:
+        '200':
+          description: Rotated credentials; the refresh successor is identical for grace retries.
+          headers:
+            Cache-Control:
+              description: Credentials must never be cached.
+              schema: { const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionTokens' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Internal' }
+  /auth/signout:
+    post:
+      operationId: signoutSession
+      tags: [sessions]
+      summary: Revoke one session or all devices
+      description: >-
+        Requires a live session. Revocation is immediate for protected writes,
+        which check liveness inside their transaction. Read-only JWT verification
+        can continue until access expiry. Shares the session rate limits.
+      security: [{ localSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                all: { type: boolean, default: false }
+      responses:
+        '204':
+          description: Sessions revoked.
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/RateLimited' }
         '500': { $ref: '#/components/responses/Internal' }
   /events:
     get:
@@ -255,7 +316,7 @@ paths:
         confirmation transfers held quota to confirmed quota without freeing capacity.
         The server snapshots prices and sets expiresAt from the DB clock (five minutes, no extension).
         No client price, account id or expiry is accepted. See IdempotencyKey for retry semantics.
-      security: [{ LocalSession: [] }]
+      security: [{ localSession: [] }]
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -295,7 +356,7 @@ paths:
         Owner only, including terminal states; another account gets the same 404 as an unknown id.
         Reports EXPIRED for a HELD reservation when DB time reaches expiresAt, even before sweeping.
         Confirmed reservations remain readable after the original hold expiry. Never cached.
-      security: [{ LocalSession: [] }]
+      security: [{ localSession: [] }]
       responses:
         '200': { $ref: '#/components/responses/ReservationHeld' }
         '400': { $ref: '#/components/responses/BadRequest' }
@@ -312,7 +373,7 @@ paths:
         is not required to release. HELD becomes RELEASED and frees seats/quota exactly once.
         Repeated release returns 200 RELEASED; EXPIRED returns 410; CONFIRMED returns 409
         RESERVATION_STATE. DELETE is intrinsically idempotent and needs no Idempotency-Key.
-      security: [{ LocalSession: [] }]
+      security: [{ localSession: [] }]
       responses:
         '200': { $ref: '#/components/responses/ReservationReleased' }
         '400': { $ref: '#/components/responses/BadRequest' }
@@ -336,7 +397,7 @@ paths:
         EXPIRED returns 410. Same-key success replay returns the original confirmation even after
         hold expiry, subject to current authentication, ownership and account/phone checks.
         Retire this buyer operation when the verified payment workflow is enabled in P11.
-      security: [{ LocalSession: [] }]
+      security: [{ localSession: [] }]
       parameters:
         - $ref: '#/components/parameters/ReservationId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -352,7 +413,7 @@ paths:
         '503': { $ref: '#/components/responses/BookingUnavailable' }
 components:
   securitySchemes:
-    LocalSession:
+    localSession:
       type: http
       scheme: bearer
       bearerFormat: JWT
@@ -530,6 +591,16 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
           example: { code: UNAVAILABLE, message: Request could not be completed., requestId: req_booking_1 }
+    Unauthenticated:
+      description: Missing, expired, revoked or replayed credentials.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: Session request budget exhausted; retry after the one-minute window.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     BadRequest:
       description: Invalid parameter. `details` names the fields.
       headers:

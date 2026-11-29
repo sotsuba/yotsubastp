@@ -14,6 +14,7 @@ mod layouts;
 mod params;
 mod pricing;
 pub mod seed;
+pub mod session;
 
 /// Schema migrations (`migrations/`), embedded in the binary.
 pub static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!();

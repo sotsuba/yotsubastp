@@ -1,5 +1,5 @@
 //! Local access tokens. Extractor checks signatures; writes must also check the session inside their
-//! transaction (T4.1a.2). No provider or personal claims cross this boundary.
+//! transaction. No provider or personal claims cross this boundary.
 use axum::{
     Json, Router,
     extract::{FromRequestParts, State},
@@ -36,6 +36,8 @@ struct Keys {
     verifier: DecodingKey,
     jwk: Jwk,
     dev: bool,
+    refresh_key: Vec<u8>,
+    tunnel_peer: Option<std::net::IpAddr>,
 }
 
 impl SessionAuth {
@@ -63,6 +65,8 @@ impl SessionAuth {
             verifier,
             jwk,
             dev,
+            refresh_key: Sha256::digest(pem).to_vec(),
+            tunnel_peer: None,
         })))
     }
 
@@ -88,7 +92,12 @@ impl SessionAuth {
             None if !production => TEST_KEY.as_bytes().to_vec(),
             None => return Err("SESSION_KEY_FILE is required in production".into()),
         };
-        Self::new(&pem, dev, production)
+        let mut auth = Self::new(&pem, dev, production)?;
+        Arc::get_mut(&mut auth.0).expect("new keys").tunnel_peer = get("TUNNEL_PEER_IP")
+            .filter(|ip| !ip.is_empty())
+            .map(|ip| ip.parse())
+            .transpose()?;
+        Ok(auth)
     }
 
     pub fn sign(&self, claims: &Claims) -> Result<String, ApiError> {
@@ -187,11 +196,11 @@ struct DevIdentity {
 }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Tokens {
-    access_token: String,
-    refresh_token: String,
-    token_type: &'static str,
-    expires_in: u64,
+pub(super) struct Tokens {
+    pub(super) access_token: String,
+    pub(super) refresh_token: String,
+    pub(super) token_type: &'static str,
+    pub(super) expires_in: u64,
 }
 
 async fn issue(
@@ -210,6 +219,7 @@ async fn issue(
             "use 1–64 ASCII letters, digits, - or _ (synthetic only)",
         ));
     }
+    super::session::limit(&pool, &format!("dev:{}", input.subject), 30).await?;
     let mut random = [0u8; 32];
     getrandom::fill(&mut random).map_err(|_| ApiError::internal("session entropy unavailable"))?;
     let refresh_token = URL_SAFE_NO_PAD.encode(random);
@@ -258,14 +268,35 @@ pub fn routes(pool: PgPool, auth: SessionAuth) -> Router {
     let keys = JwkSet {
         keys: vec![auth.0.jwk.clone()],
     };
-    let mut router = Router::new().route(
+    let mut router = super::session::routes(pool.clone(), auth.clone()).route(
         "/.well-known/jwks.json",
         get(move || async move { Json(keys) }),
     );
     if auth.0.dev {
-        router = router.route("/dev/session", post(issue));
+        router = router.merge(
+            Router::new()
+                .route("/dev/session", post(issue))
+                .route_layer(axum::middleware::from_fn_with_state(
+                    (pool.clone(), auth.clone()),
+                    super::session::ip_limit,
+                )),
+        );
     }
     router
         .with_state((pool, auth.clone()))
         .layer(axum::Extension(auth))
+}
+
+// Only session code receives the secret; it never appears in JWKS or claims.
+impl SessionAuth {
+    pub(super) fn successor(&self, token: &str) -> String {
+        use hmac::{Hmac, KeyInit, Mac};
+        let mut mac = Hmac::<Sha256>::new_from_slice(&self.0.refresh_key).expect("HMAC key");
+        mac.update(b"session-refresh-v1:");
+        mac.update(token.as_bytes());
+        URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes())
+    }
+    pub(super) fn tunnel_peer(&self) -> Option<std::net::IpAddr> {
+        self.0.tunnel_peer
+    }
 }

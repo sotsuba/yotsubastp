@@ -31,10 +31,29 @@ fn auth() -> SessionAuth {
 }
 fn app(pool: PgPool, auth: SessionAuth) -> Router {
     // Exercise the production extractor through a test-only protected route; /me belongs to T4.1b.1.
+    let write_pool = pool.clone();
     let protected = Router::new()
         .route(
             "/protected",
             get(|AccessSession(c): AccessSession| async move { Json(c) }),
+        )
+        .route(
+            "/protected-write",
+            axum::routing::post(move |AccessSession(c): AccessSession| {
+                let pool = write_pool.clone();
+                async move {
+                    let mut tx = pool.begin().await?;
+                    ticketing::session::check(&mut tx, &c).await?;
+                    sqlx::query("UPDATE session SET device_label='write-checked' WHERE id=$1")
+                        .bind(Uuid::from_u128(
+                            platform::id::parse_typeid("ses", &c.sid).unwrap(),
+                        ))
+                        .execute(&mut *tx)
+                        .await?;
+                    tx.commit().await?;
+                    Ok::<_, platform::http::ApiError>(StatusCode::NO_CONTENT)
+                }
+            }),
         )
         .layer(axum::Extension(auth.clone()));
     platform::http::layers(
@@ -55,6 +74,9 @@ async fn request(
     body: Value,
 ) -> (StatusCode, Value, axum::http::HeaderMap) {
     let mut req = Request::builder()
+        .extension(axum::extract::ConnectInfo(
+            "127.0.0.2:1234".parse::<std::net::SocketAddr>().unwrap(),
+        ))
         .method(method)
         .uri(path)
         .header(header::CONTENT_TYPE, "application/json");
@@ -68,7 +90,15 @@ async fn request(
     let status = reply.status();
     let headers = reply.headers().clone();
     let body = reply.into_body().collect().await.unwrap().to_bytes();
-    (status, serde_json::from_slice(&body).unwrap(), headers)
+    (
+        status,
+        if body.is_empty() {
+            Value::Null
+        } else {
+            serde_json::from_slice(&body).unwrap()
+        },
+        headers,
+    )
 }
 fn lazy_pool() -> PgPool {
     sqlx::postgres::PgPoolOptions::new()
@@ -253,4 +283,239 @@ async fn dev_sessions_persist_as_app_role(pool: PgPool) {
     )
     .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+async fn issue_for(router: &Router, subject: &str) -> Value {
+    let (status, body, _) = request(
+        router.clone(),
+        "POST",
+        "/dev/session",
+        None,
+        json!({"subject":subject}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+    body
+}
+async fn rotate(router: &Router, tokens: &Value) -> (StatusCode, Value, axum::http::HeaderMap) {
+    request(
+        router.clone(),
+        "POST",
+        "/api/v1/auth/refresh",
+        None,
+        json!({"refreshToken":tokens["refreshToken"]}),
+    )
+    .await
+}
+#[sqlx::test(migrator = "ticketing::MIGRATOR")]
+async fn rotation_grace_replay_and_revoked_write(pool: PgPool) {
+    let pool = common::app_pool(&pool).await;
+    let auth = auth();
+    let router = app(pool.clone(), auth.clone());
+    let original = issue_for(&router, "rotation").await;
+    let (a, b) = tokio::join!(rotate(&router, &original), rotate(&router, &original));
+    assert_eq!(a.0, StatusCode::OK, "{}", a.1);
+    assert_eq!(b.0, StatusCode::OK, "{}", b.1);
+    assert_eq!(a.1["refreshToken"], b.1["refreshToken"]);
+    assert_ne!(original["refreshToken"], a.1["refreshToken"]);
+    assert_eq!(a.2[header::CACHE_CONTROL], "no-store");
+    common::assert_valid("SessionTokens", &a.1);
+    // Grace must survive fresh key loading and another rotation of the successor.
+    let router = app(
+        pool.clone(),
+        SessionAuth::new(TEST_KEY.as_bytes(), true, false).unwrap(),
+    );
+    assert_eq!(rotate(&router, &a.1).await.0, StatusCode::OK);
+    assert_eq!(
+        rotate(&router, &original).await.1["refreshToken"],
+        a.1["refreshToken"]
+    );
+    sqlx::query("UPDATE session_refresh SET rotated_at=clock_timestamp()-interval '31 seconds'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let replay = rotate(&router, &original).await;
+    assert_eq!(replay.0, StatusCode::UNAUTHORIZED);
+    common::assert_valid("Error", &replay.1);
+    assert_eq!(rotate(&router, &a.1).await.0, StatusCode::UNAUTHORIZED);
+    let c = auth
+        .verify(original["accessToken"].as_str().unwrap())
+        .unwrap();
+    let mut tx = pool.begin().await.unwrap();
+    assert!(ticketing::session::check(&mut tx, &c).await.is_err());
+}
+#[sqlx::test(migrator = "ticketing::MIGRATOR")]
+async fn signout_one_all_and_transaction_order(pool: PgPool) {
+    let pool = common::app_pool(&pool).await;
+    let auth = auth();
+    let router = app(pool.clone(), auth.clone());
+    let a = issue_for(&router, "devices").await;
+    let b = issue_for(&router, "devices").await;
+    let c = auth.verify(a["accessToken"].as_str().unwrap()).unwrap();
+    // An in-flight write holds its liveness locks until commit; sign-out waits for it.
+    let mut tx = pool.begin().await.unwrap();
+    assert!(ticketing::session::check(&mut tx, &c).await.unwrap());
+    let r = router.clone();
+    let token = a["accessToken"].as_str().unwrap().to_owned();
+    let mut signout = tokio::spawn(async move {
+        request(r, "POST", "/api/v1/auth/signout", Some(&token), json!({})).await
+    });
+    assert!(
+        tokio::time::timeout(std::time::Duration::from_millis(100), &mut signout)
+            .await
+            .is_err()
+    );
+    tx.commit().await.unwrap();
+    assert_eq!(signout.await.unwrap().0, StatusCode::NO_CONTENT);
+    // A write started after sign-out commits must fail even though the JWT still verifies.
+    let mut tx = pool.begin().await.unwrap();
+    assert!(ticketing::session::check(&mut tx, &c).await.is_err());
+    tx.rollback().await.unwrap();
+    assert_eq!(
+        request(
+            router.clone(),
+            "POST",
+            "/protected-write",
+            a["accessToken"].as_str(),
+            Value::Null
+        )
+        .await
+        .0,
+        StatusCode::UNAUTHORIZED
+    );
+    assert_eq!(
+        request(
+            router.clone(),
+            "POST",
+            "/protected-write",
+            b["accessToken"].as_str(),
+            Value::Null
+        )
+        .await
+        .0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(rotate(&router, &a).await.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(rotate(&router, &b).await.0, StatusCode::OK);
+    let other = issue_for(&router, "other-account").await;
+    assert_eq!(
+        request(
+            router.clone(),
+            "POST",
+            "/api/v1/auth/signout",
+            b["accessToken"].as_str(),
+            json!({"all":true})
+        )
+        .await
+        .0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(rotate(&router, &b).await.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(rotate(&router, &other).await.0, StatusCode::OK);
+}
+#[sqlx::test(migrator = "ticketing::MIGRATOR")]
+async fn limits_and_ip_trust(pool: PgPool) {
+    let pool = common::app_pool(&pool).await;
+    let router = app(pool.clone(), auth());
+    let tokens = issue_for(&router, "limited").await;
+    for _ in 0..30 {
+        assert_eq!(rotate(&router, &tokens).await.0, StatusCode::OK);
+    }
+    let (status, body, _) = rotate(&router, &tokens).await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+    common::assert_valid("Error", &body);
+    // Invalid tokens still consume the IP budget; spoofed headers cannot create new buckets.
+    for i in 0..30 {
+        let reply = router
+            .clone()
+            .oneshot(
+                Request::post("/api/v1/auth/refresh")
+                    .extension(axum::extract::ConnectInfo(
+                        "127.0.0.2:1234".parse::<std::net::SocketAddr>().unwrap(),
+                    ))
+                    .header("cf-connecting-ip", format!("192.0.2.{i}"))
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(json!({"refreshToken":"invalid"}).to_string()))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            reply.status(),
+            if i < 28 {
+                StatusCode::UNAUTHORIZED
+            } else {
+                StatusCode::TOO_MANY_REQUESTS
+            }
+        );
+    }
+    let tunnel = SessionAuth::from_lookup(|key| match key {
+        "APP_ENV" => Some("development".into()),
+        "TUNNEL_PEER_IP" => Some("127.0.0.2".into()),
+        _ => None,
+    })
+    .unwrap();
+    let trusted = app(pool.clone(), tunnel);
+    let reply = trusted
+        .clone()
+        .oneshot(
+            Request::post("/api/v1/auth/refresh")
+                .extension(axum::extract::ConnectInfo(
+                    "127.0.0.2:1234".parse::<std::net::SocketAddr>().unwrap(),
+                ))
+                .header("cf-connecting-ip", "203.0.113.4")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(json!({"refreshToken":"invalid"}).to_string()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(reply.status(), StatusCode::UNAUTHORIZED); // separate client IP, not exhausted peer
+    assert_eq!(
+        request(
+            trusted,
+            "POST",
+            "/api/v1/auth/refresh",
+            None,
+            json!({"refreshToken":"invalid"})
+        )
+        .await
+        .0,
+        StatusCode::BAD_REQUEST
+    );
+    sqlx::query("UPDATE auth_rate SET until_at=clock_timestamp()-interval '1 second'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert_eq!(rotate(&router, &tokens).await.0, StatusCode::OK);
+}
+
+#[sqlx::test(migrator = "ticketing::MIGRATOR")]
+async fn expired_sessions_and_inactive_accounts_cannot_refresh_or_write(pool: PgPool) {
+    let pool = common::app_pool(&pool).await;
+    let auth = auth();
+    let router = app(pool.clone(), auth.clone());
+    for (subject, sql) in [
+        (
+            "expired",
+            "UPDATE session SET expires_at=clock_timestamp()-interval '1 second'",
+        ),
+        ("inactive", "UPDATE account SET status='DELETION_PENDING'"),
+    ] {
+        let tokens = issue_for(&router, subject).await;
+        sqlx::query(sql).execute(&pool).await.unwrap();
+        assert_eq!(rotate(&router, &tokens).await.0, StatusCode::UNAUTHORIZED);
+        assert_eq!(
+            request(
+                router.clone(),
+                "POST",
+                "/protected-write",
+                tokens["accessToken"].as_str(),
+                Value::Null
+            )
+            .await
+            .0,
+            StatusCode::UNAUTHORIZED
+        );
+    }
 }
