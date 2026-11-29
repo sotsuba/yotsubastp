@@ -120,6 +120,51 @@ jobs:
           cargo sqlx prepare --workspace --check
 
   # One image per deployable: every folder under backend/services/ (today only `ticketing`).
+  # Contract checks (T3.3.5): Spectral lint on every run; oasdiff breaking-change check against the PR base.
+  # Tools are release binaries checked against pinned SHA-256 sums (no npm/Go resolution at run time, ADR 043).
+  openapi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SPECTRAL_VERSION: 6.17.1
+      SPECTRAL_SHA256: 0196c72234478e4e23df28b662afa7c9f80a47cfd31dc697e674151ad060bb35
+      OASDIFF_VERSION: 1.41.0
+      OASDIFF_SHA256: 96365453163118e6503eb71742643d9ee67f91aedbaadd1a1ce9c6213e3b71c7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: contracts
+
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.base_ref }}
+          path: base
+          sparse-checkout: contracts
+
+      - name: Install Spectral and oasdiff
+        run: |
+          bin="$RUNNER_TEMP/bin"; mkdir -p "$bin"; cd "$bin"
+          curl -fsSL -o spectral "https://github.com/stoplightio/spectral/releases/download/v${SPECTRAL_VERSION}/spectral-linux-x64"
+          echo "$SPECTRAL_SHA256  spectral" | sha256sum -c -
+          tgz="oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/$tgz"
+          echo "$OASDIFF_SHA256  $tgz" | sha256sum -c -
+          tar xzf "$tgz" oasdiff
+          chmod +x spectral oasdiff
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Spectral lint
+        run: spectral lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml --fail-severity warn
+
+      - name: Breaking changes against the base branch
+        if: github.event_name == 'pull_request'
+        run: |
+          if [ ! -f base/contracts/openapi.yaml ]; then echo "No contract on the base branch"; exit 0; fi
+          oasdiff breaking base/contracts/openapi.yaml contracts/openapi.yaml --fail-on ERR
+
   services:
     runs-on: ubuntu-latest
     timeout-minutes: 5
