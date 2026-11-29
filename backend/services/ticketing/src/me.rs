@@ -24,7 +24,7 @@ pub(crate) struct Method {
 }
 
 /// `+84912345678` → `+••••••••678`: enough to recognise one's own number on a shared screen.
-fn mask(phone: &str) -> String {
+pub(crate) fn mask(phone: &str) -> String {
     let digits = phone.len() - 1;
     format!("+{}{}", "•".repeat(digits - 3), &phone[phone.len() - 3..])
 }
