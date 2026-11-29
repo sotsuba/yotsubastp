@@ -29,6 +29,7 @@ import io.github.sotsuba.yotsubastp.ui.queue.WaitingRoomFragment
 class MainActivity : AppCompatActivity(), Navigation {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        throw IllegalStateException("planted crash for the T3.6.7 smoke test")
         // Dark-only app: light system-bar icons regardless of the system light/dark setting.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
