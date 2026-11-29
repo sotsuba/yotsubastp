@@ -14,6 +14,7 @@ mod events;
 mod layouts;
 mod params;
 mod pricing;
+mod reservations;
 pub mod seed;
 pub mod session;
 
@@ -69,6 +70,7 @@ pub fn router_with_auth(pool: PgPool, metrics: Metrics, auth: Option<auth::Sessi
         app
     };
     platform::http::layers(app, platform::http::Limits::default(), metrics)
+        .layer(axum::middleware::from_fn(reservations::no_store))
 }
 
 /// `/metrics` for the Prometheus scraper, served on its own listener (`METRICS_ADDR`), never on the public

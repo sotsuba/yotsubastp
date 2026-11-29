@@ -30,7 +30,7 @@ servers:
     description: Local Compose backend (debug builds reach it through `adb reverse`)
 tags:
   - name: reservations
-    description: Owner-only atomic holds and mock confirmation (P04 contract; implementation follows)
+    description: Owner-only atomic holds and mock confirmation (P04; owner reads/transitions follow T4.2.5)
   - name: sessions
     description: Local session credentials and public signing keys
   - name: events
@@ -307,7 +307,7 @@ paths:
       tags: [reservations]
       summary: Hold all requested seats atomically
       description: |
-        P04 contract; not implemented yet. Requires a live session, ACTIVE account and currently
+        Durable create-hold with successful-response replay. Requires a live session, ACTIVE account and currently
         verified phone, checked in the write transaction. HIGH_DEMAND also requires a live admission
         for this account and event. The event must be ON_SALE and inside its sale window.
         Either all seats and quota are reserved, or nothing changes. Contended seats fail fast.

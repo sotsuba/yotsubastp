@@ -268,10 +268,12 @@ pub fn routes(pool: PgPool, auth: SessionAuth) -> Router {
     let keys = JwkSet {
         keys: vec![auth.0.jwk.clone()],
     };
-    let mut router = super::session::routes(pool.clone(), auth.clone()).route(
-        "/.well-known/jwks.json",
-        get(move || async move { Json(keys) }),
-    );
+    let mut router = super::session::routes(pool.clone(), auth.clone())
+        .merge(super::reservations::routes(pool.clone(), auth.clone()))
+        .route(
+            "/.well-known/jwks.json",
+            get(move || async move { Json(keys) }),
+        );
     if auth.0.dev {
         router = router.merge(
             Router::new()
