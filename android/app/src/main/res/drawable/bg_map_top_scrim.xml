@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind the status bar, the header pill and the chip row (portrait): the map shows through, darkened towards the top
+     so the status-bar icons stay readable over seats. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:centerColor="#990F1511"
+        android:endColor="#000F1511"
+        android:startColor="#E60F1511" />
+</shape>

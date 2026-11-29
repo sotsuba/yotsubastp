@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Selection sheet: opaque, so the map and the legend card never show through the tickets. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/surface_sheet" />
-    <corners android:topLeftRadius="20dp" android:topRightRadius="20dp" />
+    <solid android:color="@color/surface_sheet_solid" />
+    <corners android:topLeftRadius="28dp" android:topRightRadius="28dp" />
 </shape>

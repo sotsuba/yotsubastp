@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Legend: collapsible card with two groups drawn with the map's shapes (M2.22). "Bookable now": ticket types (toggle
+<!-- Legend: card with two groups drawn with the map's shapes (M2.22). "Bookable now": ticket types (toggle
      FilterState.hiddenTypes), selected and out-of-filter (explanation). "Not bookable": booked, locked (explanation).
      The card is clickable so taps on explanation rows stop here instead of reaching the map below (T2.22.1); it is
-     not an accessibility node itself, so TalkBack still reads each row; it has no action, so it needs no keyboard focus. -->
+     not an accessibility node itself, so TalkBack still reads each row; it has no action, so it needs no keyboard focus.
+     Landscape: its header collapses it. Portrait: the Legend chip above the map opens and closes it (header hidden). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -39,7 +40,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="2dp">
+        android:paddingHorizontal="2dp"
+        android:paddingTop="4dp">
 
         <TextView style="@style/LegendGroup" android:text="@string/legend_group_type" />
 

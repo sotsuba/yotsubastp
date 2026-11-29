@@ -64,7 +64,7 @@
     <string name="zone_floor">Floor</string>
     <string name="zone_lower">Lower tier</string>
     <string name="zone_upper">Upper tier</string>
-    <string name="event_switch_desc">%1$s. Change event</string>
+    <string name="map_header_meta" translatable="false">%1$s · %2$s</string> <!-- time · venue -->
     <string name="event_info">Event details</string>
     <string name="my_tickets">My tickets</string>
     <string name="events_title">Events</string>

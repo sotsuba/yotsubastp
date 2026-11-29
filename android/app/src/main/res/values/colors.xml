@@ -29,10 +29,8 @@
     <color name="md_inverse_on_surface">#FF2C322D</color>
     <color name="md_inverse_primary">#FF1D6B37</color>
 
-    <!-- Translucent surfaces over the map (no backdrop blur at minSdk 24). -->
-    <color name="surface_overlay">#E61A211C</color>
-    <color name="surface_sheet">#F51A211C</color>
-    <color name="surface_sheet_solid">#FF1A211C</color> <!-- total bar under the sheet: nothing shows through -->
+    <!-- Selection sheet and the total bar under it: opaque, nothing shows through. -->
+    <color name="surface_sheet_solid">#FF1A211C</color>
     <color name="system_bar_scrim">#B30F1511</color>
 
     <!-- Map palette (dark). Seat colors are shared with the legend drawables. -->

@@ -163,6 +163,12 @@
         <item name="android:textColor">@color/md_on_surface</item>
         <item name="android:textSize">13sp</item>
     </style>
+    <!-- Filter chip over the seat map (price, legend): filled instead of outlined, see color/map_chip_background. -->
+    <style name="MapChip" parent="Widget.Material3.Chip.Filter">
+        <item name="checkedIconVisible">false</item>
+        <item name="chipBackgroundColor">@color/map_chip_background</item>
+        <item name="chipStrokeWidth">0dp</item>
+    </style>
     <!-- Ticket pass seat band (prototype .seatband): small spaced label over a large number. -->
     <style name="PassBandCell">
         <item name="android:layout_width">0dp</item>

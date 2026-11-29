@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chips over the seat map: filled with the header's surface (the map behind them is not the page colour, so the
+     Events chips' outline would get lost); checked = secondary container, as on the Events category chips. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/md_secondary_container" android:state_checked="true" />
+    <item android:color="@color/md_surface_container_high" />
+</selector>
