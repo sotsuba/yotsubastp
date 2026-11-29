@@ -235,7 +235,7 @@ async fn expiry_is_a_db_predicate_and_confirm_keys_include_target(pool: PgPool) 
         assert_eq!(r.0, StatusCode::GONE);
         assert_eq!(r.1["code"], "RESERVATION_EXPIRED");
     }
-    assert_eq!(quota(&app).await, (2, 0)); // expiry worker is T4.3.1
+    assert_eq!(quota(&app).await, (2, 0)); // a 410 rolls back; the sweeper (not run here) reclaims
     let confirm = format!("/api/v1/reservations/{live}/confirm");
     let saved = owner.send("POST", &confirm, Some(KEY)).await;
     assert_eq!(saved.0, StatusCode::OK);

@@ -1,4 +1,5 @@
 //! Reserve quota before seats; the caller must roll back the transaction on any error.
+use crate::expiry;
 use platform::{error::ErrorCode, http::ApiError, id::typeid};
 use serde::Serialize;
 use serde_json::json;
@@ -107,8 +108,23 @@ pub async fn reserve(
     .execute(&mut **tx)
     .await
     .map_err(|e| locked(e, ErrorCode::QuotaBusy))?;
-    let (held,confirmed): (i16,i16) = sqlx::query_as("SELECT held,confirmed FROM event_account WHERE event_id=$1 AND account_id=$2 FOR UPDATE NOWAIT")
-        .bind(event).bind(account).fetch_one(&mut **tx).await.map_err(|e| locked(e,ErrorCode::QuotaBusy))?;
+    sqlx::query(
+        "SELECT held FROM event_account WHERE event_id=$1 AND account_id=$2 FOR UPDATE NOWAIT",
+    )
+    .bind(event)
+    .bind(account)
+    .fetch_one(&mut **tx)
+    .await
+    .map_err(|e| locked(e, ErrorCode::QuotaBusy))?;
+    // An overdue hold must not count against the limit, even before the sweeper reaches it.
+    expiry::expire_own(tx, account, event).await?;
+    let (held, confirmed): (i16, i16) = sqlx::query_as(
+        "SELECT held,confirmed FROM event_account WHERE event_id=$1 AND account_id=$2",
+    )
+    .bind(event)
+    .bind(account)
+    .fetch_one(&mut **tx)
+    .await?;
     let count = seats.len() as i16; // validated <=20
     let charged = sqlx::query("UPDATE event_account SET held=held+$3 WHERE event_id=$1 AND account_id=$2 AND held+confirmed+$3<=$4")
         .bind(event).bind(account).bind(count).bind(limit).execute(&mut **tx).await?;
@@ -123,14 +139,25 @@ pub async fn reserve(
     // Lock individually in canonical byte order so a NOWAIT error can name only its actual seat.
     let mut rows: Vec<(String, String, Option<i64>)> = Vec::with_capacity(seats.len());
     for seat in &seats {
-        let row = sqlx::query_as("SELECT es.seat_id,es.status,p.price_vnd FROM event_seat es LEFT JOIN price_category p ON (p.event_id,p.price_version,p.id)=(es.event_id,es.price_version,es.category_id) WHERE es.event_id=$1 AND es.seat_id=$2 FOR UPDATE OF es NOWAIT")
-            .bind(event).bind(seat).fetch_optional(&mut **tx).await.map_err(|e| {
-                let error = locked(e, ErrorCode::SeatUnavailable);
-                if error.code() == ErrorCode::SeatUnavailable {
-                    error.with_details(json!({"seatIds":[seat]}).as_object().unwrap().clone())
-                } else { error }
-            })?.ok_or_else(ApiError::not_found)?;
-        rows.push(row);
+        let named = |e: ApiError| {
+            if e.code() == ErrorCode::SeatUnavailable {
+                e.with_details(json!({"seatIds":[seat]}).as_object().unwrap().clone())
+            } else {
+                e
+            }
+        };
+        let (seat_id, mut status, price, hold, due): (String, String, Option<i64>, Option<Uuid>, bool) = sqlx::query_as("SELECT es.seat_id,es.status,p.price_vnd,es.hold_id,coalesce((SELECT r.status='HELD' AND r.expires_at<=clock_timestamp() FROM reservation r WHERE r.id=es.hold_id),false) FROM event_seat es LEFT JOIN price_category p ON (p.event_id,p.price_version,p.id)=(es.event_id,es.price_version,es.category_id) WHERE es.event_id=$1 AND es.seat_id=$2 FOR UPDATE OF es NOWAIT")
+            .bind(event).bind(seat).fetch_optional(&mut **tx).await
+            .map_err(|e| named(locked(e, ErrorCode::SeatUnavailable)))?.ok_or_else(ApiError::not_found)?;
+        // Reclaim the whole overdue hold (all its seats and its owner's quota) in this transaction.
+        if let (true, Some(hold)) = (due && status == "HELD", hold)
+            && expiry::expire(tx, hold, ErrorCode::SeatUnavailable)
+                .await
+                .map_err(named)?
+        {
+            status = "AVAILABLE".into();
+        }
+        rows.push((seat_id, status, price));
     }
     let unavailable: Vec<&str> = rows
         .iter()

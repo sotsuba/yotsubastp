@@ -88,6 +88,9 @@ async fn main() -> ExitCode {
         }
     });
 
+    // Dropped with the runtime at exit: an interrupted expiry transaction rolls back.
+    tokio::spawn(ticketing::expiry::run(pool.clone()));
+
     if let Err(e) = axum::serve(
         listener,
         ticketing::router_with_auth(pool, metrics, Some(auth))

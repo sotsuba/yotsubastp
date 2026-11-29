@@ -3,6 +3,8 @@
 
 pub mod availability;
 
+pub mod expiry;
+
 pub mod hold;
 
 pub mod reservation;
