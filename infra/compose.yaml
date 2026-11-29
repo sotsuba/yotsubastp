@@ -95,6 +95,7 @@ services:
       LOG_FORMAT: ${LOG_FORMAT:-json}
       RUST_LOG: ${RUST_LOG:-info}
       APP_ENV: development
+      TUNNEL_PEER_IP: ${TUNNEL_PEER_IP:-}
       DEV_IDENTITY_ENABLED: ${DEV_IDENTITY_ENABLED:-false}
       # Public fixture for local smoke tests only; production requires SESSION_KEY_FILE.
     secrets: [ticketing_app_password]

@@ -90,7 +90,8 @@ async fn main() -> ExitCode {
 
     if let Err(e) = axum::serve(
         listener,
-        ticketing::router_with_auth(pool, metrics, Some(auth)),
+        ticketing::router_with_auth(pool, metrics, Some(auth))
+            .into_make_service_with_connect_info::<std::net::SocketAddr>(),
     )
     .with_graceful_shutdown(ticketing::shutdown_signal())
     .await
