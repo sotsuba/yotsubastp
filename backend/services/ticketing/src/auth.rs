@@ -38,6 +38,7 @@ struct Keys {
     dev: bool,
     refresh_key: Vec<u8>,
     tunnel_peer: Option<std::net::IpAddr>,
+    firebase: Option<crate::firebase::FirebaseVerifier>,
 }
 
 impl SessionAuth {
@@ -67,6 +68,7 @@ impl SessionAuth {
             dev,
             refresh_key: Sha256::digest(pem).to_vec(),
             tunnel_peer: None,
+            firebase: None,
         })))
     }
 
@@ -97,6 +99,10 @@ impl SessionAuth {
             .filter(|ip| !ip.is_empty())
             .map(|ip| ip.parse())
             .transpose()?;
+        // Phone sign-in exists only when a Firebase project is configured; the project ID is public.
+        if let Some(project) = get("FIREBASE_PROJECT_ID").filter(|p| !p.is_empty()) {
+            auth = auth.with_firebase(crate::firebase::FirebaseVerifier::new(&project)?);
+        }
         Ok(auth)
     }
 
@@ -300,5 +306,15 @@ impl SessionAuth {
     }
     pub(super) fn tunnel_peer(&self) -> Option<std::net::IpAddr> {
         self.0.tunnel_peer
+    }
+    pub(super) fn firebase(&self) -> Option<&crate::firebase::FirebaseVerifier> {
+        self.0.firebase.as_ref()
+    }
+    /// Enables `POST /api/v1/auth/session`. Call before the auth is shared.
+    pub fn with_firebase(mut self, verifier: crate::firebase::FirebaseVerifier) -> Self {
+        Arc::get_mut(&mut self.0)
+            .expect("configure before sharing")
+            .firebase = Some(verifier);
+        self
     }
 }

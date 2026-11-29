@@ -14,6 +14,12 @@ pub enum ErrorCode {
     NotFound,
     PhoneVerificationRequired,
     AdmissionRequired,
+    /// Phone sign-in outside the pilot allowlist (closed by default).
+    AccountNotAllowed,
+    /// Account is not ACTIVE (deletion pending).
+    AccountInactive,
+    /// The verified phone already belongs to another account; never auto-linked.
+    IdentityConflict,
     SaleNotOpen,
     SeatUnavailable,
     Limit,
@@ -26,6 +32,8 @@ pub enum ErrorCode {
     PayloadTooLarge,
     RateLimited,
     Internal,
+    /// A dependency (database or identity provider keys) is temporarily unavailable.
+    Unavailable,
     /// The request did not finish within the server's time limit.
     Timeout,
 }
@@ -36,20 +44,23 @@ impl ErrorCode {
             Self::ValidationFailed => 400,
             Self::Unauthenticated => 401,
             Self::NotFound => 404,
-            Self::PhoneVerificationRequired | Self::AdmissionRequired => 403,
+            Self::PhoneVerificationRequired
+            | Self::AdmissionRequired
+            | Self::AccountNotAllowed
+            | Self::AccountInactive => 403,
             Self::SaleNotOpen
             | Self::SeatUnavailable
             | Self::Limit
             | Self::QuotaBusy
             | Self::IdempotencyConflict
             | Self::RequestInProgress => 409,
-            Self::ReservationState => 409,
+            Self::ReservationState | Self::IdentityConflict => 409,
             Self::ReservationExpired => 410,
             Self::MethodNotAllowed => 405,
             Self::PayloadTooLarge => 413,
             Self::RateLimited => 429,
             Self::Internal => 500,
-            Self::Timeout => 503,
+            Self::Unavailable | Self::Timeout => 503,
         }
     }
 
@@ -60,6 +71,9 @@ impl ErrorCode {
             Self::NotFound => "Resource not found.",
             Self::PhoneVerificationRequired => "Phone verification required.",
             Self::AdmissionRequired => "Live admission required.",
+            Self::AccountNotAllowed => "This phone number is not enabled yet.",
+            Self::AccountInactive => "Account is not active.",
+            Self::IdentityConflict => "This phone number belongs to another account.",
             Self::SaleNotOpen => "Sale is not open.",
             Self::SeatUnavailable => "Seat unavailable.",
             Self::Limit => "Purchase limit reached.",
@@ -72,6 +86,7 @@ impl ErrorCode {
             Self::PayloadTooLarge => "Request body too large.",
             Self::RateLimited => "Too many requests.",
             Self::Internal => "Internal error.",
+            Self::Unavailable => "Service temporarily unavailable. Retry shortly.",
             Self::Timeout => "Request timed out.",
         }
     }
@@ -140,5 +155,8 @@ mod tests {
         assert_eq!(ErrorCode::RateLimited.http_status(), 429);
         assert_eq!(ErrorCode::Internal.http_status(), 500);
         assert_eq!(ErrorCode::Timeout.http_status(), 503);
+        assert_eq!(ErrorCode::Unavailable.http_status(), 503);
+        assert_eq!(ErrorCode::AccountNotAllowed.http_status(), 403);
+        assert_eq!(ErrorCode::IdentityConflict.http_status(), 409);
     }
 }

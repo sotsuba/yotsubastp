@@ -7,17 +7,17 @@ use std::sync::{
     atomic::{AtomicUsize, Ordering},
 };
 
-const PROJECT: &str = "fixture-project";
-const A: &[u8] = include_bytes!("../tests/fixtures/firebase-test.pem");
-const B: &[u8] = include_bytes!("../tests/fixtures/firebase-other-test.pem");
-fn keys(pem: &[u8], kid: &str) -> Value {
+pub(crate) const PROJECT: &str = "fixture-project";
+pub(crate) const A: &[u8] = include_bytes!("../tests/fixtures/firebase-test.pem");
+pub(crate) const B: &[u8] = include_bytes!("../tests/fixtures/firebase-other-test.pem");
+pub(crate) fn keys(pem: &[u8], kid: &str) -> Value {
     let mut key =
         Jwk::from_encoding_key(&EncodingKey::from_rsa_pem(pem).unwrap(), Algorithm::RS256).unwrap();
     key.common.key_id = Some(kid.into());
     key.common.public_key_use = Some(PublicKeyUse::Signature);
     json!({"keys":[key]})
 }
-fn claims() -> Value {
+pub(crate) fn claims() -> Value {
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
@@ -27,13 +27,13 @@ fn claims() -> Value {
         "phone_number":"+16505550123","firebase":{"sign_in_provider":"phone","identities":{"phone":["+16505550123"]}},
         "email":"synthetic@example.invalid","name":"ignored synthetic claim"})
 }
-fn token(c: &Value, pem: &[u8], kid: &str) -> String {
+pub(crate) fn token(c: &Value, pem: &[u8], kid: &str) -> String {
     let mut header = Header::new(Algorithm::RS256);
     header.kid = Some(kid.into());
     encode(&header, c, &EncodingKey::from_rsa_pem(pem).unwrap()).unwrap()
 }
-struct Fixture {
-    verifier: FirebaseVerifier,
+pub(crate) struct Fixture {
+    pub(crate) verifier: FirebaseVerifier,
     hits: Arc<AtomicUsize>,
     reply: Arc<StdMutex<(u16, String, Vec<u8>)>>,
     server: tokio::task::JoinHandle<()>,
@@ -44,7 +44,7 @@ impl Drop for Fixture {
     }
 }
 impl Fixture {
-    async fn new() -> Self {
+    pub(crate) async fn new() -> Self {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}/keys", listener.local_addr().unwrap());
         let hits = Arc::new(AtomicUsize::new(0));
@@ -87,10 +87,10 @@ impl Fixture {
             server,
         }
     }
-    fn respond(&self, status: u16, policy: &str, body: Vec<u8>) {
+    pub(crate) fn respond(&self, status: u16, policy: &str, body: Vec<u8>) {
         *self.reply.lock().unwrap() = (status, policy.into(), body);
     }
-    async fn expire(&self) {
+    pub(crate) async fn expire(&self) {
         let mut cache = self.verifier.cache.lock().await;
         cache.expires = Instant::now();
         cache.next_fetch = Instant::now();

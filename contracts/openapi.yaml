@@ -98,6 +98,45 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '500': { $ref: '#/components/responses/Internal' }
+  /auth/session:
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Exchange a Firebase phone ID token for a local session
+      description: >-
+        Present only when a Firebase project is configured. The account is found by
+        token issuer and subject, never by phone number; the first sign-in creates it
+        with a verified phone. A phone outside the pilot allowlist is refused (closed
+        by default). Shares the session rate limits; each phone also has a
+        30-per-minute budget.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [idToken]
+              properties:
+                idToken: { type: string, maxLength: 16384, description: Firebase Authentication ID token from phone sign-in. }
+                deviceLabel: { type: string, minLength: 1, maxLength: 64, description: 'Shown in the device list; defaults to "Unnamed device".' }
+      responses:
+        '201':
+          description: A new session for a phone-verified account.
+          headers:
+            Cache-Control:
+              description: Credentials must never be cached.
+              schema: { const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionTokens' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/SessionForbidden' }
+        '409': { $ref: '#/components/responses/SessionConflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Internal' }
+        '503': { $ref: '#/components/responses/SessionUnavailable' }
   /auth/refresh:
     post:
       operationId: refreshSession
@@ -596,6 +635,24 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+    SessionForbidden:
+      description: ACCOUNT_NOT_ALLOWED (phone outside the pilot allowlist) or ACCOUNT_INACTIVE (deletion pending).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: ACCOUNT_NOT_ALLOWED, message: This phone number is not enabled yet., requestId: req_session_1 }
+    SessionConflict:
+      description: IDENTITY_CONFLICT; the verified phone belongs to another account. Never linked automatically.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: IDENTITY_CONFLICT, message: This phone number belongs to another account., requestId: req_session_1 }
+    SessionUnavailable:
+      description: UNAVAILABLE; the identity provider's signing keys cannot be fetched. Retry shortly; nothing was created.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: UNAVAILABLE, message: Service temporarily unavailable. Retry shortly., requestId: req_session_1 }
     RateLimited:
       description: Session request budget exhausted; retry after the one-minute window.
       content:
@@ -727,8 +784,9 @@ components:
           description: |
             Stable machine-readable code. Clients branch on `code`, never on `message`.
             `UNAUTHENTICATED` (401); phase 03: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405),
-            `PAYLOAD_TOO_LARGE` (413), `RATE_LIMITED` (429), `INTERNAL` (500), `TIMEOUT` (503). Later phases add
-            codes; booking codes and details are specified in the Booking response components above.
+            `PAYLOAD_TOO_LARGE` (413), `RATE_LIMITED` (429), `INTERNAL` (500), `TIMEOUT` (503). Sessions add
+            `ACCOUNT_NOT_ALLOWED`, `ACCOUNT_INACTIVE` (403), `IDENTITY_CONFLICT` (409) and `UNAVAILABLE` (503). Later
+            phases add codes; booking codes and details are specified in the Booking response components above.
             Clients treat an unknown code like its HTTP status.
           type: string
           pattern: '^[A-Z][A-Z0-9_]*$'
