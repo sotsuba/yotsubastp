@@ -20,6 +20,8 @@ pub enum ErrorCode {
     AccountInactive,
     /// The verified phone already belongs to another account; never auto-linked.
     IdentityConflict,
+    /// Authenticated, but the account lacks the role this resource requires.
+    Forbidden,
     SaleNotOpen,
     SeatUnavailable,
     Limit,
@@ -47,7 +49,8 @@ impl ErrorCode {
             Self::PhoneVerificationRequired
             | Self::AdmissionRequired
             | Self::AccountNotAllowed
-            | Self::AccountInactive => 403,
+            | Self::AccountInactive
+            | Self::Forbidden => 403,
             Self::SaleNotOpen
             | Self::SeatUnavailable
             | Self::Limit
@@ -74,6 +77,7 @@ impl ErrorCode {
             Self::AccountNotAllowed => "This phone number is not enabled yet.",
             Self::AccountInactive => "Account is not active.",
             Self::IdentityConflict => "This phone number belongs to another account.",
+            Self::Forbidden => "Not allowed for this account.",
             Self::SaleNotOpen => "Sale is not open.",
             Self::SeatUnavailable => "Seat unavailable.",
             Self::Limit => "Purchase limit reached.",
@@ -150,6 +154,7 @@ mod tests {
     fn statuses() {
         assert_eq!(ErrorCode::ValidationFailed.http_status(), 400);
         assert_eq!(ErrorCode::NotFound.http_status(), 404);
+        assert_eq!(ErrorCode::Forbidden.http_status(), 403);
         assert_eq!(ErrorCode::MethodNotAllowed.http_status(), 405);
         assert_eq!(ErrorCode::PayloadTooLarge.http_status(), 413);
         assert_eq!(ErrorCode::RateLimited.http_status(), 429);
