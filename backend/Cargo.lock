@@ -2218,6 +2218,7 @@ dependencies = [
  "base64 0.23.1",
  "platform",
  "serde",
+ "serde_json",
  "sqlx",
  "ticketing-catalog",
  "uuid",
