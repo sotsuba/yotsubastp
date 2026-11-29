@@ -18,6 +18,8 @@ pub enum ErrorCode {
     SeatUnavailable,
     Limit,
     QuotaBusy,
+    IdempotencyConflict,
+    RequestInProgress,
     MethodNotAllowed,
     PayloadTooLarge,
     RateLimited,
@@ -33,7 +35,12 @@ impl ErrorCode {
             Self::Unauthenticated => 401,
             Self::NotFound => 404,
             Self::PhoneVerificationRequired | Self::AdmissionRequired => 403,
-            Self::SaleNotOpen | Self::SeatUnavailable | Self::Limit | Self::QuotaBusy => 409,
+            Self::SaleNotOpen
+            | Self::SeatUnavailable
+            | Self::Limit
+            | Self::QuotaBusy
+            | Self::IdempotencyConflict
+            | Self::RequestInProgress => 409,
             Self::MethodNotAllowed => 405,
             Self::PayloadTooLarge => 413,
             Self::RateLimited => 429,
@@ -53,6 +60,8 @@ impl ErrorCode {
             Self::SeatUnavailable => "Seat unavailable.",
             Self::Limit => "Purchase limit reached.",
             Self::QuotaBusy => "Account quota is busy. Retry this action.",
+            Self::IdempotencyConflict => "Key already used for a different action.",
+            Self::RequestInProgress => "Retry this action with the same key.",
             Self::MethodNotAllowed => "Method not allowed.",
             Self::PayloadTooLarge => "Request body too large.",
             Self::RateLimited => "Too many requests.",

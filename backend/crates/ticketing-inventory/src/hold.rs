@@ -58,12 +58,8 @@ async fn eligible(
     Ok(())
 }
 
-pub async fn reserve(
-    tx: &mut Transaction<'_, Postgres>,
-    account: Uuid,
-    event: Uuid,
-    requested: &[String],
-) -> Result<Hold, ApiError> {
+/// Canonicalize before claiming an idempotency key; malformed input must never bind a key.
+pub fn validate(requested: &[String]) -> Result<Vec<String>, ApiError> {
     let mut seats = requested.to_vec();
     seats.sort();
     if seats.is_empty()
@@ -80,6 +76,16 @@ pub async fn reserve(
             "must contain 1..20 distinct natural seat ids",
         ));
     }
+    Ok(seats)
+}
+
+pub async fn reserve(
+    tx: &mut Transaction<'_, Postgres>,
+    account: Uuid,
+    event: Uuid,
+    requested: &[String],
+) -> Result<Hold, ApiError> {
+    let seats = validate(requested)?;
     // A shared event lock serializes pause/repricing against the complete write, not just a cache read.
     let (limit, mode): (i16, String) = sqlx::query_as(
         "SELECT purchase_limit, sale_mode FROM event WHERE id=$1 AND status<>'DRAFT' FOR SHARE",

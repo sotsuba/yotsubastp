@@ -223,6 +223,16 @@ fn render(response: Response, id: &str) -> Response {
             out.headers_mut().insert(name, value.clone());
         }
     }
+    let retry = match code {
+        ErrorCode::RateLimited => Some("60"),
+        ErrorCode::QuotaBusy | ErrorCode::RequestInProgress => Some("1"),
+        _ => None,
+    };
+    if let Some(seconds) = retry {
+        out.headers_mut()
+            .entry(header::RETRY_AFTER)
+            .or_insert(HeaderValue::from_static(seconds));
+    }
     out
 }
 
