@@ -2,7 +2,9 @@
 #   cp .env.example .env   # optional settings; passwords are files, see .env.example
 #   docker compose --profile stores --profile ticketing up --build   # postgres, migrate, ticketing
 #   docker compose --profile stores --profile seed up --build        # postgres, migrate, seed (dev data)
+#   docker compose --profile stores --profile ticketing --profile tunnel up   # + public tunnel (README.md)
 # Ports bind to 127.0.0.1 only: nothing here is exposed beyond the host (threat model B1, B8).
+# The tunnel profile is the one outbound route to the internet (ADR 053); see infra/README.md.
 
 name: yotsubastp
 
@@ -95,7 +97,8 @@ services:
       LOG_FORMAT: ${LOG_FORMAT:-json}
       RUST_LOG: ${RUST_LOG:-info}
       APP_ENV: development
-      TUNNEL_PEER_IP: ${TUNNEL_PEER_IP:-}
+      # cloudflared's fixed address on the tunnel network, the only peer allowed to set CF-Connecting-IP (T4.1a.2).
+      TUNNEL_PEER_IP: ${TUNNEL_PEER_IP:-172.30.40.2}
       DEV_IDENTITY_ENABLED: ${DEV_IDENTITY_ENABLED:-false}
       # Public Firebase project ID; empty leaves POST /api/v1/auth/session absent.
       FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
@@ -104,6 +107,7 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+    networks: [default, tunnel]
     ports:
       - "127.0.0.1:${TICKETING_PORT:-8080}:8080"
       # Prometheus scrape target (T3.4.1); never routed to the public edge.
@@ -118,6 +122,34 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
+  # Public route to the customer API (T4.5.1). Outbound only: no published ports. Needs
+  # infra/secrets/cloudflared_credentials (README.md). The ingress allow-list is cloudflared/config.yml.
+  cloudflared:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:2026.11.2
+    command: ["tunnel", "--config", "/etc/cloudflared/config.yml", "run", "${CLOUDFLARED_TUNNEL_ID:-}"]
+    volumes:
+      - ./cloudflared/config.yml:/etc/cloudflared/config.yml:ro
+    secrets: [cloudflared_credentials]
+    networks:
+      tunnel:
+        # Fixed so ticketing can trust CF-Connecting-IP from this address only. No other container joins
+        # the tunnel network except ticketing, so nothing else can present this source IP.
+        ipv4_address: ${TUNNEL_PEER_IP:-172.30.40.2}
+    depends_on:
+      ticketing:
+        condition: service_healthy
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  tunnel:
+    ipam:
+      config:
+        - subnet: 172.30.40.0/29
+
 volumes:
   pgdata:
 
@@ -130,3 +162,5 @@ secrets:
     file: ./secrets/ticketing_owner_password
   ticketing_app_password:
     file: ./secrets/ticketing_app_password
+  cloudflared_credentials:
+    file: ./secrets/cloudflared_credentials

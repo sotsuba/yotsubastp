@@ -1,0 +1,10 @@
+# Locally managed named tunnel (T4.5.1, ADR 053). The ingress allow-list lives here so review and CI see it;
+# the Cloudflare dashboard holds no routing. Rules match top to bottom; the last rule must be a catch-all.
+# Only the customer API crosses the tunnel. /admin/v1, /dev/*, /health and /metrics get 404 at the edge of the laptop.
+credentials-file: /run/secrets/cloudflared_credentials
+no-autoupdate: true
+ingress:
+  - hostname: yotsubastp.sotsuba.id.vn
+    path: ^/api/v1(/|$)
+    service: http://ticketing:8080
+  - service: http_status:404
