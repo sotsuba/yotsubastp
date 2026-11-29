@@ -157,13 +157,15 @@ jobs:
           echo "$bin" >> "$GITHUB_PATH"
 
       - name: Spectral lint
-        run: spectral lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml --fail-severity warn
+        run: spectral lint contracts/openapi.yaml contracts/admin.yaml --ruleset contracts/.spectral.yaml --fail-severity warn
 
       - name: Breaking changes against the base branch
         if: github.event_name == 'pull_request'
         run: |
-          if [ ! -f base/contracts/openapi.yaml ]; then echo "No contract on the base branch"; exit 0; fi
-          oasdiff breaking base/contracts/openapi.yaml contracts/openapi.yaml --fail-on ERR
+          for c in openapi admin; do
+            if [ ! -f "base/contracts/$c.yaml" ]; then echo "No $c contract on the base branch"; continue; fi
+            oasdiff breaking "base/contracts/$c.yaml" "contracts/$c.yaml" --fail-on ERR
+          done
 
   services:
     runs-on: ubuntu-latest

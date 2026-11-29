@@ -1,0 +1,322 @@
+openapi: 3.1.0
+info:
+  title: yotsubastp admin API
+  version: 0.1.0
+  summary: Control plane v1 for operators (phase 04); the P11 web console consumes it.
+  description: |
+    Private: served by `ticketing` on the same listener as the buyer API, but the public tunnel
+    hostname never forwards `/admin` (T4.5.1). Conventions, IDs and the error envelope follow
+    `openapi.yaml`.
+
+    **Authorization:** a local session whose account holds the `ADMIN` role. The session and the role
+    are checked inside each write transaction, so revocation takes effect on the next write. A
+    buyer gets `403 FORBIDDEN`. The first admin is granted by the database owner role (SQL), never
+    through this API.
+
+    **Audit:** every change commits exactly one audit entry in the same transaction: actor, action,
+    target, `before`, `after`, request id and database time. A request that changes nothing
+    succeeds without an entry; a rolled-back change leaves none. Actions: `role.grant`,
+    `role.revoke`, `event.create`, `event.lifecycle`.
+
+    All responses, including errors, carry `Cache-Control: no-store`.
+  contact:
+    name: yotsubastp
+    url: https://github.com/sotsuba/yotsubastp
+servers:
+  - url: http://localhost:8080/admin/v1
+    description: Local Compose backend; never exposed through the public hostname
+security: [{ localSession: [] }]
+tags:
+  - name: access
+    description: Roles and the audit log
+  - name: events
+    description: Event creation and sale lifecycle
+paths:
+  /accounts/{accountId}/roles/{role}:
+    parameters:
+      - name: accountId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/AccountId' }
+      - name: role
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Role' }
+    put:
+      tags: [access]
+      operationId: grantRole
+      summary: Grant a role to an ACTIVE account.
+      description: Granting a role the account already holds succeeds without an audit entry; concurrent identical grants record one.
+      responses:
+        '200': { $ref: '#/components/responses/AccountRoles' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    delete:
+      tags: [access]
+      operationId: revokeRole
+      summary: Revoke a role.
+      description: Revoking an absent role succeeds without an audit entry. An admin may revoke their own role; the owner role restores access by SQL.
+      responses:
+        '200': { $ref: '#/components/responses/AccountRoles' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /audit:
+    get:
+      tags: [access]
+      operationId: listAudit
+      summary: Audit entries, newest first.
+      description: Entries are append-only; the service role cannot update or delete them.
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - name: cursor
+          in: query
+          description: '`nextCursor` of the previous page.'
+          schema: { $ref: '#/components/schemas/AuditId' }
+      responses:
+        '200':
+          description: One page of entries.
+          headers: &adminHeaders
+            Cache-Control:
+              description: Admin data is never cached.
+              schema: { type: string, const: no-store }
+            X-Request-Id:
+              description: Request id, also logged by the server.
+              schema: { type: string, maxLength: 64 }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditPage' }
+              example:
+                items:
+                  - auditId: aud_01jdx9q5m0f7c2k8r3t6v4w1yz
+                    actorId: acc_01jdx8w3k2e5r9t0b6n4c7m1qa
+                    action: event.lifecycle
+                    target: evt_01jdx8w3k2e5r9t0b6n4c7m1qb
+                    before: { status: ON_SALE }
+                    after: { status: PAUSED }
+                    requestId: 01jdx9q5m0f7c2k8r3t6v4w1yz
+                    at: '2030-01-01T00:00:00.000000Z'
+                nextCursor: null
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /events:
+    post:
+      tags: [events]
+      operationId: createEvent
+      summary: Create a DRAFT event on an existing venue layout.
+      description: |
+        DRAFT events are invisible to buyers. Pricing is attached by `PUT /events/{eventId}/pricing`
+        (T4.4.4); publishing requires it. No idempotency key in v1: a retried create may add a second
+        DRAFT, which the audit log shows and which never becomes public unless published.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EventInput' }
+            example:
+              venueId: sky-arena
+              layoutVersion: 1
+              title: Night Lights Tour
+              startsAt: '2030-03-01T12:00:00Z'
+              saleOpensAt: '2030-02-01T03:00:00Z'
+              saleClosesAt: '2030-03-01T10:00:00Z'
+              purchaseLimit: 4
+      responses:
+        '201':
+          description: The created DRAFT event.
+          headers: *adminHeaders
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminEvent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /events/{eventId}/lifecycle:
+    patch:
+      tags: [events]
+      operationId: changeEventLifecycle
+      summary: Move an event along DRAFT → PUBLISHED → ON_SALE ⇄ PAUSED → CLOSED.
+      description: |
+        Allowed: DRAFT → PUBLISHED (requires a price version), PUBLISHED → ON_SALE, ON_SALE → PAUSED,
+        PAUSED → ON_SALE, and PUBLISHED/ON_SALE/PAUSED → CLOSED. CLOSED is final. Entering ON_SALE
+        requires the database time to be before `saleClosesAt`; before `saleOpensAt` the event is
+        ON_SALE but holds still get `SALE_NOT_OPEN`. Requesting the current status changes nothing.
+
+        The change locks the event row, and every hold locks it for share before checking the sale,
+        so a hold either commits before the pause or sees it: every hold that starts after the pause
+        commits gets `409 SALE_NOT_OPEN`, whatever cached catalog a client or the edge still holds.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema: { $ref: 'openapi.yaml#/components/schemas/EventId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status: { $ref: '#/components/schemas/EventStatus' }
+            example: { status: PAUSED }
+      responses:
+        '200':
+          description: The event after the change (or unchanged).
+          headers: *adminHeaders
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminEvent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: |
+            `EVENT_STATE`: the transition is not allowed. `details.reason` is `TRANSITION`,
+            `PRICING_REQUIRED` (publish without a price version) or `SALE_CLOSED` (ON_SALE at or after
+            `saleClosesAt`). No change and no audit entry.
+          headers: *adminHeaders
+          content:
+            application/json:
+              schema: { $ref: 'openapi.yaml#/components/schemas/Error' }
+              example:
+                code: EVENT_STATE
+                message: Event state does not allow this change.
+                requestId: 01jdx9q5m0f7c2k8r3t6v4w1yz
+                details: { reason: TRANSITION, from: CLOSED, to: ON_SALE }
+        '429': { $ref: '#/components/responses/RateLimited' }
+components:
+  securitySchemes:
+    localSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: ticketing ES256 access token of an account holding the ADMIN role.
+  responses:
+    AccountRoles:
+      description: The account's roles after the request.
+      headers: *adminHeaders
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [accountId, roles]
+            properties:
+              accountId: { $ref: '#/components/schemas/AccountId' }
+              roles: { type: array, items: { $ref: '#/components/schemas/Role' }, uniqueItems: true }
+          example: { accountId: acc_01jdx8w3k2e5r9t0b6n4c7m1qa, roles: [ADMIN] }
+    BadRequest:
+      description: '`VALIDATION_FAILED` with `details.fields`.'
+      headers: *adminHeaders
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/Error' }
+    Unauthenticated:
+      description: '`UNAUTHENTICATED`: missing, invalid or expired token, or a revoked session.'
+      headers: *adminHeaders
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/Error' }
+    Forbidden:
+      description: '`FORBIDDEN`: the account does not hold the ADMIN role.'
+      headers: *adminHeaders
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/Error' }
+          example: { code: FORBIDDEN, message: Not allowed for this account., requestId: 01jdx9q5m0f7c2k8r3t6v4w1yz }
+    NotFound:
+      description: '`NOT_FOUND`: unknown or inactive account, event, venue or layout version.'
+      headers: *adminHeaders
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/Error' }
+    RateLimited:
+      description: '`RATE_LIMITED`: per-account or client-IP limit.'
+      headers: *adminHeaders
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/Error' }
+  schemas:
+    AccountId:
+      type: string
+      pattern: '^acc_[0-7][0-9a-hjkmnp-tv-z]{25}$'
+    AuditId:
+      type: string
+      pattern: '^aud_[0-7][0-9a-hjkmnp-tv-z]{25}$'
+    Role:
+      type: string
+      enum: [ADMIN]
+    EventStatus:
+      type: string
+      enum: [DRAFT, PUBLISHED, ON_SALE, PAUSED, CLOSED]
+    AuditEntry:
+      type: object
+      additionalProperties: false
+      required: [auditId, actorId, action, target, before, after, requestId, at]
+      properties:
+        auditId: { $ref: '#/components/schemas/AuditId' }
+        actorId: { $ref: '#/components/schemas/AccountId' }
+        action: { type: string, pattern: '^[a-z]+(\.[a-z]+)+$' }
+        target: { type: string, description: TypeID of the changed resource. }
+        before: { description: State before the change; null for a creation. }
+        after: { description: State after the change. }
+        requestId: { type: string, maxLength: 64 }
+        at: { type: string, format: date-time, description: Database time of the change. }
+    AuditPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AuditEntry' } }
+        nextCursor:
+          oneOf:
+            - { $ref: '#/components/schemas/AuditId' }
+            - { type: 'null' }
+    EventInput:
+      description: '`saleOpensAt` < `saleClosesAt` ≤ `startsAt`; `doorsOpenAt` ≤ `startsAt`.'
+      allOf: [{ $ref: '#/components/schemas/EventFields' }]
+      unevaluatedProperties: false
+    EventFields:
+      type: object
+      required: [venueId, layoutVersion, title, startsAt, saleOpensAt, saleClosesAt, purchaseLimit]
+      properties:
+        venueId: { $ref: 'openapi.yaml#/components/schemas/NaturalId' }
+        layoutVersion: { $ref: 'openapi.yaml#/components/schemas/Version' }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        subtitle: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 5000 }
+        genre: { type: string, maxLength: 40 }
+        startsAt: { type: string, format: date-time }
+        doorsOpenAt: { type: string, format: date-time }
+        saleOpensAt: { type: string, format: date-time }
+        saleClosesAt: { type: string, format: date-time }
+        purchaseLimit: { type: integer, minimum: 1, maximum: 20 }
+        saleMode: { type: string, enum: [NORMAL, HIGH_DEMAND], default: NORMAL }
+    AdminEvent:
+      description: '`EventInput` plus the server-owned fields.'
+      unevaluatedProperties: false
+      allOf:
+        - { $ref: '#/components/schemas/EventFields' }
+        - type: object
+          required: [eventId, status, priceVersion, saleMode]
+          properties:
+            eventId: { $ref: 'openapi.yaml#/components/schemas/EventId' }
+            status: { $ref: '#/components/schemas/EventStatus' }
+            priceVersion:
+              oneOf:
+                - { $ref: 'openapi.yaml#/components/schemas/Version' }
+                - { type: 'null' }
