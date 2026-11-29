@@ -15,6 +15,7 @@ mod events;
 pub mod firebase;
 mod identity;
 mod layouts;
+mod me;
 mod params;
 mod pricing;
 mod reservations;

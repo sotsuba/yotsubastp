@@ -197,6 +197,30 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '500': { $ref: '#/components/responses/Internal' }
+  /me:
+    get:
+      operationId: getMe
+      tags: [sessions]
+      summary: Read the caller's own account
+      description: >-
+        Requires a live session (checked in the database, so revocation applies at
+        once). DELETION_PENDING accounts can still read their status. The phone is
+        masked to its last three digits; provider subjects are never returned.
+        Shares the session rate limits.
+      security: [{ localSession: [] }]
+      responses:
+        '200':
+          description: The account of the session's owner.
+          headers:
+            Cache-Control:
+              description: Personal data must never be cached.
+              schema: { const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Internal' }
   /events:
     get:
       operationId: listEvents
@@ -730,6 +754,30 @@ components:
             properties:
               seatId: { $ref: '#/components/schemas/NaturalId' }
               priceVnd: { type: integer, minimum: 0, maximum: 1000000000 }
+    Account:
+      type: object
+      additionalProperties: false
+      required: [id, status, phoneVerified, phoneMasked, methods, deletionRequestedAt]
+      properties:
+        id: { type: string, pattern: '^acc_[0-7][0-9a-hjkmnp-tv-z]{25}$' }
+        status: { enum: [ACTIVE, DELETION_PENDING] }
+        phoneVerified: { type: boolean }
+        phoneMasked:
+          description: '`+` then one `•` per hidden digit and the last three digits, e.g. `+••••••••678`; null without a phone.'
+          type: [string, 'null']
+          pattern: '^\+•{0,12}[0-9]{3}$'
+        methods:
+          description: Linked sign-in methods. `dev` appears only on synthetic development accounts.
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [kind]
+            properties:
+              kind: { enum: [phone, google, dev] }
+        deletionRequestedAt: { type: [string, 'null'], format: date-time }
+      examples:
+        - { id: acc_01jdx8w3k2e5r9t0b6n4c7m1qa, status: ACTIVE, phoneVerified: true, phoneMasked: '+••••••••678', methods: [{ kind: phone }], deletionRequestedAt: null }
     SessionTokens:
       type: object
       additionalProperties: false
