@@ -40,6 +40,13 @@ async fn main() -> ExitCode {
         }
     }
     platform::logging::init(config.log_format);
+    let auth = match ticketing::auth::SessionAuth::from_env() {
+        Ok(auth) => auth,
+        Err(e) => {
+            tracing::error!(error = %e, "invalid session configuration");
+            return ExitCode::FAILURE;
+        }
+    };
 
     let listener = match tokio::net::TcpListener::bind(config.bind_addr).await {
         Ok(l) => l,
@@ -81,9 +88,12 @@ async fn main() -> ExitCode {
         }
     });
 
-    if let Err(e) = axum::serve(listener, ticketing::router(pool, metrics))
-        .with_graceful_shutdown(ticketing::shutdown_signal())
-        .await
+    if let Err(e) = axum::serve(
+        listener,
+        ticketing::router_with_auth(pool, metrics, Some(auth)),
+    )
+    .with_graceful_shutdown(ticketing::shutdown_signal())
+    .await
     {
         tracing::error!(error = %e, "server error");
         return ExitCode::FAILURE;

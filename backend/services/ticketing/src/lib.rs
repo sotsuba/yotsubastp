@@ -7,6 +7,7 @@ use platform::metrics::Metrics;
 use serde::Serialize;
 use sqlx::PgPool;
 
+pub mod auth;
 mod availability;
 mod events;
 mod layouts;
@@ -46,10 +47,25 @@ fn api() -> Router<PgPool> {
 /// The service with the shared HTTP edge: request ids, limits, the error envelope (T3.2.1), access logs and
 /// request metrics (T3.4.1). `/health` stays outside `/api/v1` and never touches the database (liveness).
 pub fn router(pool: PgPool, metrics: Metrics) -> Router {
+    router_with_auth(pool, metrics, None)
+}
+
+/// Explicit auth configuration; no implicit signing key or dev identity.
+pub fn router_with_auth(pool: PgPool, metrics: Metrics, auth: Option<auth::SessionAuth>) -> Router {
+    let sessions = auth
+        .clone()
+        .map(|a| auth::routes(pool.clone(), a))
+        .unwrap_or_default();
     let app = Router::new()
         .route("/health", get(health))
         .nest("/api/v1", api())
-        .with_state(pool);
+        .with_state(pool)
+        .merge(sessions);
+    let app = if let Some(auth) = auth {
+        app.layer(axum::Extension(auth))
+    } else {
+        app
+    };
     platform::http::layers(app, platform::http::Limits::default(), metrics)
 }
 
