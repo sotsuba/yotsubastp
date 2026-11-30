@@ -11,7 +11,7 @@ name: yotsubastp
 services:
   postgres:
     profiles: [stores]
-    image: postgres:18-trixie
+    image: postgres:19-trixie
     environment:
       POSTGRES_DB: ticketing
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
