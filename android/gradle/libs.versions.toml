@@ -2,7 +2,7 @@
 agp = "9.5.3"
 googleServices = "4.6.0"
 # BoM 35.x Auth 25 uses Kotlin 2.4 metadata; current AGP compiler expects 2.2.
-firebaseBom = "34.19.0"
+firebaseBom = "35.2.0"
 coreKtx = "1.10.1"
 junit = "4.13.2"
 junitVersion = "1.1.5"
