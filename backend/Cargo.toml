@@ -17,7 +17,7 @@ axum = "0.8.9"
 base64 = "0.23.1"
 http-body-util = "0.1.5"
 # Contract tests: responses validated against contracts/openapi.yaml (local $refs only, no HTTP resolving).
-jsonschema = { version = "0.63.2", default-features = false }
+jsonschema = { version = "0.64.1", default-features = false }
 # `/metrics` in the Prometheus/OpenMetrics text format (T3.4.1); explicit registry, no global recorder.
 prometheus-client = "0.26.0"
 serde = { version = "1.0.229", features = ["derive"] }
