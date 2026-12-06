@@ -126,7 +126,7 @@ services:
   # infra/secrets/cloudflared_credentials (README.md). The ingress allow-list is cloudflared/config.yml.
   cloudflared:
     profiles: [tunnel]
-    image: cloudflare/cloudflared:2026.11.2
+    image: cloudflare/cloudflared:2026.12.0
     command: ["tunnel", "--config", "/etc/cloudflared/config.yml", "run", "${CLOUDFLARED_TUNNEL_ID:-}"]
     volumes:
       - ./cloudflared/config.yml:/etc/cloudflared/config.yml:ro
